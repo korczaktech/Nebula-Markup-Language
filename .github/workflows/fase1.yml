@@ -31,23 +31,27 @@ jobs:
       - name: Baixar NML
         uses: actions/checkout@v4
 
-      - name: Instalar Nebula
+      - name: Baixar o compilador Nebula
+        uses: actions/checkout@v4
+        with:
+          repository: korczaktech/Nebula
+          path: nebula
+
+      - name: Construir o Stage2 atualizado
         run: |
-          mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/nebula"
-          curl --retry 5 --retry-all-errors --retry-delay 2 --fail --location --silent --show-error https://github.com/korczaktech/Nebula/releases/download/v0.2.0/nebula-linux-x86_64.tar.gz --output "$RUNNER_TEMP/nebula/nebula-linux-x86_64.tar.gz"
-          curl --retry 5 --retry-all-errors --retry-delay 2 --fail --location --silent --show-error https://github.com/korczaktech/Nebula/releases/download/v0.2.0/SHA256SUMS --output "$RUNNER_TEMP/nebula/SHA256SUMS"
-          grep -F "  nebula-linux-x86_64.tar.gz" "$RUNNER_TEMP/nebula/SHA256SUMS" | (cd "$RUNNER_TEMP/nebula" && sha256sum --check --status -)
-          tar -xzf "$RUNNER_TEMP/nebula/nebula-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/nebula"
-          install -m 0755 "$RUNNER_TEMP/nebula/nebula/nebula" "$HOME/.local/bin/nebula"
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          "$HOME/.local/bin/nebula" version
+          sudo apt-get update
+          sudo apt-get install --yes build-essential
+          test -x nebula/build/nebula-stage2
+          timeout 300s nebula/build/nebula-stage2 emit-c nebula/source/main.nbx -o "$RUNNER_TEMP/nebula-stage2.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nebula-stage2.c" -o "$RUNNER_TEMP/nebula-stage2" -lm
+          "$RUNNER_TEMP/nebula-stage2" version
 
       - name: Validar o projeto completo da NML
         run: |
-          nebula check source/main.nbx
+          "$RUNNER_TEMP/nebula-stage2" check source/main.nbx
 
       - name: Executar testes da Fase 1
         run: |
-          saida="$(nebula run source/main.nbx)"
+          saida="$("$RUNNER_TEMP/nebula-stage2" run source/main.nbx)"
           printf '%s\n' "$saida"
           test "$saida" = "NML_FASE1_TESTES_OK"
