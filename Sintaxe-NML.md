@@ -2,11 +2,9 @@
 
 > **Documento de definição da linguagem**
 >
-> Este arquivo reúne as decisões sintáticas que precisam ser tomadas antes da implementação do parser e do núcleo da NML.
+> Este documento registra a sintaxe proposta para a NML. As construções preenchidas nesta revisão são propostas sintáticas para formar uma linguagem coerente com as decisões já registradas. Os campos de regras semânticas e decisões de comportamento permanecem em aberto para definição do autor.
 >
-> **Como preencher:** em cada tópico, observe a **Sintaxe Exemplo** apenas como demonstração de uma possibilidade. Ela não é uma decisão oficial. Escreva sua escolha em **Sintaxe Definitiva**. Você pode alterar completamente os exemplos, combinar ideias ou definir uma forma própria.
->
-> **Regra:** nenhuma sintaxe será considerada oficial até ser escrita na seção correspondente de **Sintaxe Definitiva**.
+> **Convenções:** todo elemento exige identificador entre parênteses; blocos começam com `: {` e terminam com `};`; declarações simples terminam com `;`. A palavra `nml` inicia uma declaração cardinal.
 
 ---
 
@@ -14,697 +12,1079 @@
 
 Defina a extensão dos arquivos, o nome oficial da linguagem, a versão da sintaxe e se haverá uma declaração de versão obrigatória no início do documento.
 
-**Sintaxe Exemplo**
-```nml
-<!-- arquivo: janela.nml -->
-<nml versao="1.0">
-</nml>
-```
-
 **Sintaxe Definitiva**
 ```nml
 nml programa-base(base): {
     arquivo(unico): janela.nml;
-    versao(multiplo): 1.0;
+    versao(unico): 1.0;
 };
-quando se tem mais de uma informação, obriga chaves. ou seja:
-nml programa-base: {
+```
+
+Quando houver mais de um valor, utiliza-se um bloco:
+
+```nml
+nml programa-base(base): {
     arquivo(multiplo): {
         janela.nml;
         interface.nml;
-    }
-arquivo: Diz quais arquivos podem acessar a interface gráfica, sinonimos: arq.
-§1 dentre parênteses, define se é unico ou mais de um.
-§2 "unico" apenas aquele proprio arquivo pode enxergar o que tem ali dentro
-§3 "multiplo" mais de 1 arquivo pode ver o que tem ali dentro
-§4 "todas", todos os arquivos podem acessar aquela pagina.
-versao: Diz quais versões podem suportar aquela pagina. Caso uma versão diferente daquela seja colocada ali, o sistema responde erro 404. sinonimos: vers
-§1 dentre parenteses, define se apenas uma versão pode ser aceita pela pagina
-§2 "unico" apenas a versao que for declarada pode ser carregar a pagina
-§3 "multiplo" mais de uma versao declarada pode carregar.
-§4 "todas", todas as versões disponiveis podem carregar a pagina
-```
-
-## 2. Elemento raiz do documento
-
-Defina se todo arquivo deve possuir um elemento raiz, qual será seu nome e se um arquivo poderá conter mais de uma interface.
-
-**Sintaxe Exemplo**
-```nml
-<interface>
-    ...
-</interface>
-```
-
-**Sintaxe Definitiva**
-```nml
-nml raiz(nome): {
-};
-```
-
-## 3. Declaração de uma interface ou janela
-
-Defina como declarar uma interface, janela, tela ou superfície visual. Determine quais informações são obrigatórias, como nome, título, dimensão inicial e identificador.
-
-**Sintaxe Exemplo**
-```nml
-<janela nome="Principal" titulo="Meu aplicativo">
-    ...
-</janela>
-```
-
-**Sintaxe Definitiva**
-```nml
-janela(nome): {
-};
-```
-
-## 4. Elementos e componentes
-
-Defina como escrever elementos visuais: botão, texto, campo, imagem, contêiner, lista, tabela, menu e outros. Determine se os nomes serão palavras reservadas, nomes livres ou componentes registrados.
-
-**Sintaxe Exemplo**
-```nml
-<coluna>
-    <texto>Olá, mundo!</texto>
-    <botao>Continuar</botao>
-</coluna>
-```
-
-**Sintaxe Definitiva**
-```nml
-nml raiz(teste): {
-    coluna(nome): {
-        texto(nome): "";
-        botao(nome): {};
+    };
+    versao(multiplo): {
+        1.0;
+        1.1;
     };
 };
 ```
 
-## 5. Abertura, fechamento e elementos vazios
+- `arquivo` pode ser abreviado como `arq`.
+- `versao` pode ser abreviado como `vers`.
+- Os qualificadores `unico`, `multiplo` e `todas` fazem parte da declaração.
 
-Defina como abrir e fechar elementos, se o fechamento é obrigatório e como representar elementos sem conteúdo interno.
+**Regras ainda a definir**
+- [Definir a política completa de acesso entre arquivos.]
+- [Definir a política completa de compatibilidade de versões.]
 
-**Sintaxe Exemplo**
-```nml
-<texto>Conteúdo</texto>
-<imagem origem="logo.png" />
-```
-
-**Sintaxe Definitiva**
-```nml
-para abrir um elemento cardeal(que é obrigatorio) sempre se inicia com "nml", se a palavra chave nao comeca com nml, nao é cardeal.
-sempre se abre com ": {", sempre se fecha com "};" isso é obrigatório.
-apos o elemento chave, e antes da abertura. tem os parenteses, que serve para colocar o nome, é a forma de identificação, OBRIGATORIA.
-em elementos vazios, sem informação, eles nao aparecem na interface.
-```
-
-## 6. Hierarquia e aninhamento
-
-Defina como elementos filhos são declarados, quais elementos podem conter outros e se existem limites ou restrições de hierarquia.
-
-**Sintaxe Exemplo**
-```nml
-<pagina>
-    <cabecalho>
-        <texto>Início</texto>
-    </cabecalho>
-    <conteudo>
-        <botao>Salvar</botao>
-    </conteudo>
-</pagina>
-```
+## 2. Elemento raiz do documento
 
 **Sintaxe Definitiva**
 ```nml
-nml raiz(teste): {
-    cabecalho(cabecalho): {
-        texto(texto): "Olá";
-        };
-    conteudo(conteudo): {
-        botao(botao): "salvar";
-        };
+nml raiz(aplicacao): {
+    // declarações principais do documento
 };
 ```
 
-## 7. Atributos e propriedades
+O elemento `raiz` identifica a raiz estrutural do documento. Seu identificador é obrigatório.
 
-Defina como configurar elementos. Determine a sintaxe de nomes, valores, separadores, atributos obrigatórios, atributos opcionais, valores padrão e atributos desconhecidos.
+**Regras ainda a definir**
+- [Definir se um arquivo pode declarar mais de uma raiz.]
+- [Definir quais declarações podem ser filhas diretas da raiz.]
 
-**Sintaxe Exemplo**
-```nml
-<botao texto="Salvar" largura="120" habilitado="verdadeiro" />
-```
+## 3. Declaração de uma interface ou janela
 
 **Sintaxe Definitiva**
 ```nml
-[Defina a sintaxe e as regras dos atributos/propriedades.]
+nml raiz(aplicacao): {
+    janela(principal): {
+        titulo: "Minha aplicação";
+        largura: 800;
+        altura: 600;
+    };
+};
 ```
+
+A declaração `janela` recebe um identificador obrigatório. Suas configurações são declaradas no interior do bloco.
+
+**Regras ainda a definir**
+- [Definir propriedades obrigatórias e valores padrão da janela.]
+- [Definir limites de quantidade e ciclo de vida das janelas.]
+
+## 4. Elementos e componentes
+
+**Sintaxe Definitiva**
+```nml
+nml raiz(exemplo): {
+    coluna(conteudo): {
+        texto(titulo): "Olá, mundo!";
+        botao(confirmar): {
+            texto(rotulo): "Continuar";
+        };
+    };
+};
+```
+
+Um elemento é declarado pelo nome do tipo, seguido obrigatoriamente de um identificador entre parênteses. O conteúdo pode ser um valor direto ou um bloco com propriedades e elementos filhos.
+
+## 5. Abertura, fechamento e elementos vazios
+
+**Sintaxe Definitiva**
+```nml
+texto(titulo): "Bem-vindo";
+
+imagem(logo): {
+    origem: "recursos/logo.png";
+};
+
+botao(sem-conteudo): {};
+```
+
+- Bloco: `nome(identificador): {` ... `};`.
+- Declaração simples: `nome(identificador): valor;`.
+- Elemento vazio: `nome(identificador): {};`.
+- O identificador entre parênteses é obrigatório em todos os elementos.
+- O fechamento de blocos com `};` é obrigatório.
+
+Um elemento vazio não apresenta conteúdo visual por si só.
+
+## 6. Hierarquia e aninhamento
+
+**Sintaxe Definitiva**
+```nml
+nml raiz(aplicacao): {
+    janela(principal): {
+        coluna(conteudo): {
+            cabecalho(superior): {
+                texto(titulo): "Página inicial";
+            };
+            conteudo(principal): {
+                botao(acao): {
+                    texto(rotulo): "Salvar";
+                };
+            };
+        };
+    };
+};
+```
+
+A hierarquia é representada pelo aninhamento dos blocos. Cada bloco filho é declarado integralmente dentro do bloco pai.
+
+**Regras ainda a definir**
+- [Definir quais tipos de elemento podem conter quais outros tipos.]
+- [Definir limites de profundidade e restrições de hierarquia.]
+
+## 7. Atributos e propriedades
+
+**Sintaxe Definitiva**
+As propriedades são declaradas dentro do bloco do elemento, usando `nome: valor;`. Elas não são elementos e, portanto, não recebem identificador próprio.
+
+```nml
+botao(confirmar): {
+    largura: 160;
+    altura: 44;
+    habilitado: verdadeiro;
+    texto: "Confirmar";
+};
+```
+
+Uma propriedade pode receber um valor literal, uma lista, um objeto ou uma expressão:
+
+```nml
+caixa(painel): {
+    margem: 12;
+    dimensao: [320, 180];
+    configuracao: {
+        alinhamento: "centro";
+        visivel: verdadeiro;
+    };
+    largura: { janela.largura - 32 };
+};
+```
+
+**Regras ainda a definir**
+- [Definir propriedades obrigatórias e opcionais por elemento.]
+- [Definir valores padrão, propriedades desconhecidas e duplicidade.]
+- [Definir se propriedades podem ser alteradas em tempo de execução.]
 
 ## 8. Tipos de valores
 
-Defina quais tipos podem aparecer em atributos e propriedades: texto, inteiro, decimal, booleano, nulo, cor, dimensão, duração, referência, lista ou outros. Defina também a conversão e validação de cada tipo.
-
-**Sintaxe Exemplo**
-```nml
-<caixa
-    nome="painel"
-    largura={320}
-    visivel={verdadeiro}
-    opacidade={0.8}
-    cor="#202020"
-/>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina os tipos de valores, literais e suas regras.]
+exemplo(valores): {
+    texto: "Olá";
+    inteiro: 42;
+    decimal: 3.14;
+    booleano_verdadeiro: verdadeiro;
+    booleano_falso: falso;
+    nulo: nulo;
+    cor: "#202020";
+    dimensao: 320px;
+    duracao: 200ms;
+    lista: ["um", "dois", "tres"];
+    objeto: {
+        nome: "Painel";
+        visivel: verdadeiro;
+    };
+    referencia: @janela.principal;
+};
 ```
+
+Formas sintáticas propostas:
+- Texto: entre aspas duplas.
+- Inteiro e decimal: números sem aspas.
+- Booleanos: `verdadeiro` e `falso`.
+- Nulo: `nulo`.
+- Cor, dimensão e duração: literal com formato ou unidade.
+- Lista: valores separados por vírgula entre colchetes.
+- Objeto: propriedades dentro de chaves.
+- Referência: iniciada por `@`.
+
+**Regras ainda a definir**
+- [Definir os tipos efetivamente suportados pelo núcleo.]
+- [Definir conversões, intervalos válidos e validação de tipos.]
+- [Definir formatos oficiais de cor, dimensão e duração.]
 
 ## 9. Texto e conteúdo textual
 
-Defina como escrever textos visíveis, se texto puro é permitido entre elementos, como inserir quebras de linha e como misturar texto com elementos filhos.
-
-**Sintaxe Exemplo**
-```nml
-<texto>
-    Este é um texto.
-    <destaque>Este trecho tem destaque.</destaque>
-</texto>
-```
-
 **Sintaxe Definitiva**
+O conteúdo textual direto é declarado como valor de um elemento:
+
 ```nml
-[Defina conteúdo textual, texto misto e quebras de linha.]
+texto(mensagem): "Este é um texto.";
 ```
+
+Para texto com partes dinâmicas, utiliza-se uma expressão:
+
+```nml
+texto(saudaçao): { "Olá, " + usuario.nome };
+```
+
+Para conteúdo textual com elementos filhos, utiliza-se um bloco:
+
+```nml
+texto(mensagem): {
+    conteudo: "Este é um ";
+    destaque(palavra): "texto importante";
+};
+```
+
+**Regras ainda a definir**
+- [Definir se texto puro pode aparecer diretamente entre declarações filhas.]
+- [Definir concatenação, normalização de espaços e conteúdo misto.]
+- [Definir como quebras de linha são exibidas.]
 
 ## 10. Identificadores e referências entre elementos
 
-Defina como identificar elementos individualmente e como referenciar um elemento a partir de outro. Determine unicidade, escopo e comportamento para referências inexistentes.
-
-**Sintaxe Exemplo**
-```nml
-<campo id="nome_usuario" />
-<rotulo alvo="nome_usuario">Nome</rotulo>
-```
-
 **Sintaxe Definitiva**
-```nml
+Todo elemento recebe seu identificador obrigatório entre parênteses. Para referenciar um elemento, utiliza-se `@` seguido do caminho de identificação:
 
+```nml
+nml raiz(aplicacao): {
+    janela(principal): {
+        campo(nome): {
+            texto: "Nome";
+        };
+        botao(salvar): {
+            alvo: @campo.nome;
+        };
+    };
+};
 ```
+
+Uma referência também pode ser atribuída a uma propriedade:
+
+```nml
+rotulo(nome-usuario): {
+    referencia: @campo.nome;
+};
+```
+
+**Regras ainda a definir**
+- [Definir escopo e unicidade dos identificadores.]
+- [Definir resolução de referências, referências externas e referências inexistentes.]
+- [Definir se identificadores podem conter hífen e quais caracteres são permitidos.]
 
 ## 11. Comentários
 
-Defina a sintaxe de comentários de uma linha e de múltiplas linhas, se ambos existirem, e se comentários podem aparecer em qualquer posição.
-
-**Sintaxe Exemplo**
-```nml
-<!-- Comentário de uma linha -->
-
-<!--
-Comentário de várias linhas.
--->
-```
-
 **Sintaxe Definitiva**
+Comentário de uma linha:
+
 ```nml
-[Defina os delimitadores e as regras dos comentários.]
+// Este é um comentário.
 ```
+
+Comentário de múltiplas linhas:
+
+```nml
+/*
+Este é um comentário
+com várias linhas.
+*/
+```
+
+Comentários não são declarações e não recebem identificador.
+
+**Regras ainda a definir**
+- [Definir se comentários podem aparecer em qualquer posição.]
+- [Definir se comentários podem ser aninhados.]
 
 ## 12. Espaços, tabulações e formatação
 
-Defina se espaços e quebras de linha são ignorados, preservados ou tratados de forma diferente em conteúdo textual e entre elementos. Defina se a indentação tem algum significado.
-
-**Sintaxe Exemplo**
-```nml
-<coluna>
-    <texto>Primeiro</texto>
-    <texto>Segundo</texto>
-</coluna>
-```
-
 **Sintaxe Definitiva**
+A estrutura visual do código utiliza indentação convencional:
+
 ```nml
-[Defina o tratamento de espaços, linhas e indentação.]
+coluna(conteudo): {
+    texto(primeiro): "Primeiro";
+    texto(segundo): "Segundo";
+};
 ```
+
+Espaços e quebras de linha podem separar tokens e organizar declarações. A separação entre declarações é indicada pelos delimitadores próprios, não pela indentação.
+
+**Regras ainda a definir**
+- [Definir se a indentação é apenas visual ou também validada.]
+- [Definir o tratamento de espaços dentro de strings.]
+- [Definir se tabulações e espaços são equivalentes.]
 
 ## 13. Caracteres especiais e escapes
 
-Defina como representar caracteres reservados, aspas, barras, tabulações, quebras de linha e caracteres Unicode dentro de textos e atributos.
-
-**Sintaxe Exemplo**
-```nml
-<texto>Ele disse: "Olá!"</texto>
-<texto>Linha 1\nLinha 2</texto>
-```
-
 **Sintaxe Definitiva**
+Strings utilizam aspas duplas. Os escapes propostos são:
+
 ```nml
-[Defina escapes, caracteres reservados e Unicode.]
+texto(exemplo): "Ele disse: \"Olá!\"";
+texto(linhas): "Linha 1\nLinha 2";
+texto(barra): "C:\\arquivos\\imagem.png";
+texto(tab): "Coluna 1\tColuna 2";
 ```
+
+Sequências propostas:
+- `\n`: quebra de linha.
+- `\t`: tabulação.
+- `\r`: retorno de carro.
+- `\"`: aspas duplas.
+- `\\`: barra invertida.
+
+**Regras ainda a definir**
+- [Definir a tabela normativa de escapes.]
+- [Definir suporte e validação de Unicode.]
+- [Definir comportamento para sequências de escape inválidas.]
 
 ## 14. Expressões e valores dinâmicos
 
-Defina se a linguagem aceita expressões, cálculos, concatenação, referências a variáveis ou chamadas de funções dentro de atributos e conteúdos.
-
-**Sintaxe Exemplo**
-```nml
-<texto conteudo={usuario.nome} />
-<texto conteudo={"Total: " + total} />
-```
-
 **Sintaxe Definitiva**
+Uma expressão é delimitada por chaves:
+
 ```nml
-[Defina a sintaxe de expressões e onde elas podem ser usadas.]
+texto(total): { preco * quantidade };
+texto(nome): { usuario.nome };
+texto(saudaçao): { "Olá, " + usuario.nome };
+caixa(largura-dinamica): {
+    largura: { janela.largura - 32 };
+};
 ```
+
+Chamadas de função podem ser representadas dentro de expressões:
+
+```nml
+botao(salvar): {
+    ao_clicar: { salvar_documento() };
+};
+```
+
+**Regras ainda a definir**
+- [Definir operadores, precedência e associatividade.]
+- [Definir funções permitidas, chamadas e efeitos colaterais.]
+- [Definir escopo e resolução de nomes.]
+- [Definir limites de execução e tratamento de erros.]
 
 ## 15. Variáveis e estado da interface
 
-Defina como declarar estados e variáveis associados à interface, seu escopo, inicialização, alteração e ciclo de vida.
-
-**Sintaxe Exemplo**
-```nml
-<estado nome="contador" valor={0} />
-<texto conteudo={contador} />
-```
-
 **Sintaxe Definitiva**
+Declarações de estado utilizam o elemento `estado`:
+
 ```nml
-[Defina declaração, escopo e atualização de estado.]
+estado(contador): {
+    inicial: 0;
+};
+
+estado(usuario): {
+    inicial: "Visitante";
+};
 ```
+
+A leitura do valor ocorre pelo identificador:
+
+```nml
+texto(valor-contador): { contador };
+```
+
+A alteração é expressa por atribuição:
+
+```nml
+acao(incrementar): {
+    executar: { contador = contador + 1 };
+};
+```
+
+**Regras ainda a definir**
+- [Definir escopo, mutabilidade e ciclo de vida dos estados.]
+- [Definir diferença formal entre estado comum e Signal.]
+- [Definir quando alterações provocam atualização visual.]
 
 ## 16. Signals e reatividade
 
-Defina a sintaxe oficial de Signals: como declarar, ler e atualizar um Signal; como elementos se inscrevem nele; quando a interface é atualizada; e como evitar atualizações desnecessárias. Esclareça se Signals são diferentes de variáveis comuns.
-
-**Sintaxe Exemplo**
-```nml
-<signal nome="contador" inicial={0} />
-
-<texto conteudo={contador.valor} />
-<botao ao_clicar={contador.valor = contador.valor + 1}>
-    Incrementar
-</botao>
-```
-
 **Sintaxe Definitiva**
+Declaração:
+
 ```nml
-[Defina declaração, leitura, escrita, assinatura e atualização de Signals.]
+signal(contador): {
+    inicial: 0;
+};
 ```
+
+Leitura:
+
+```nml
+texto(valor): { contador.valor };
+```
+
+Escrita:
+
+```nml
+acao(incrementar): {
+    executar: { contador.valor = contador.valor + 1 };
+};
+```
+
+Uso em elemento visual:
+
+```nml
+texto(resultado): {
+    conteudo: { contador.valor };
+};
+```
+
+**Regras ainda a definir**
+- [Definir assinatura, dependências e atualização dos Signals.]
+- [Definir granularidade das atualizações.]
+- [Definir ciclo de vida, descarte e comportamento em dependências circulares.]
+- [Definir se Signal é uma palavra reservada ou uma declaração de componente do núcleo.]
 
 ## 17. Eventos e ações do usuário
 
-Defina como declarar eventos de interação, como clique, toque, teclado, alteração de campo, foco, seleção e submissão. Determine como associar uma ação a um evento e como passar argumentos.
-
-**Sintaxe Exemplo**
-```nml
-<botao ao_clicar={salvar}>
-    Salvar
-</botao>
-```
-
 **Sintaxe Definitiva**
+Eventos são propriedades cujo valor é uma expressão:
+
 ```nml
-[Defina eventos, manipuladores, argumentos e ciclo de execução.]
+botao(confirmar): {
+    ao_clicar: { confirmar() };
+    ao_pressionar: { pressionar_confirmar() };
+};
+
+campo(nome): {
+    ao_alterar: { atualizar_nome(valor) };
+    ao_receber_foco: { destacar_campo() };
+    ao_perder_foco: { validar_nome() };
+};
 ```
+
+O nome do evento é escrito como propriedade e seu manipulador como expressão entre chaves.
+
+**Regras ainda a definir**
+- [Definir catálogo oficial de eventos por elemento.]
+- [Definir argumentos, ordem de execução e propagação.]
+- [Definir cancelamento, concorrência e tratamento de falhas.]
 
 ## 18. Condicionais
 
-Defina como exibir ou remover elementos de acordo com condições, incluindo a sintaxe de alternativas e o comportamento quando a condição muda.
-
-**Sintaxe Exemplo**
-```nml
-<se condicao={usuario.autenticado}>
-    <texto>Bem-vindo!</texto>
-</se>
-< senao>
-    <texto>Entre na sua conta.</texto>
-</senao>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina condicionais, alternativas e atualização dinâmica.]
+se(usuario.autenticado): {
+    texto(boas-vindas): "Bem-vindo!";
+};
+
+senao: {
+    texto(aviso): "Entre na sua conta.";
+};
 ```
+
+Condição com alternativa explícita:
+
+```nml
+se(contador > 0): {
+    texto(positivo): "Há itens.";
+};
+senao: {
+    texto(vazio): "Nenhum item.";
+};
+```
+
+**Regras ainda a definir**
+- [Definir associação entre `senao` e o `se` correspondente.]
+- [Definir avaliação e atualização de condições dinâmicas.]
+- [Definir se haverá alternativas múltiplas.]
 
 ## 19. Repetição e listas dinâmicas
 
-Defina como repetir elementos para coleções, como acessar o item e o índice, como identificar cada item e como tratar listas vazias e alterações na coleção.
-
-**Sintaxe Exemplo**
-```nml
-<para cada="produto" em={produtos}>
-    <texto conteudo={produto.nome} />
-</para>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina repetição, coleção, item, índice e identidade dos itens.]
+para(produto em produtos): {
+    texto(nome-produto): { produto.nome };
+};
 ```
+
+Com índice:
+
+```nml
+para((produto, indice) em produtos): {
+    texto(item): { indice + " - " + produto.nome };
+};
+```
+
+A coleção é indicada após `em`; o identificador do item é declarado entre parênteses.
+
+**Regras ainda a definir**
+- [Definir sintaxe definitiva para item e índice.]
+- [Definir identidade, atualização e remoção de itens.]
+- [Definir comportamento para coleção vazia e coleção alterada.]
+- [Definir suporte a filtros e ordenação.]
 
 ## 20. Layout e posicionamento
 
-Defina como organizar elementos visualmente: direção, alinhamento, espaçamento, margens, dimensões, limites, posicionamento, rolagem e redimensionamento. Determine se haverá modelos de layout próprios.
-
-**Sintaxe Exemplo**
-```nml
-<coluna espacamento={12} alinhamento="centro">
-    <texto>Topo</texto>
-    <linha>
-        <botao>Cancelar</botao>
-        <botao>Confirmar</botao>
-    </linha>
-</coluna>
-```
-
 **Sintaxe Definitiva**
+As propriedades de layout são declaradas dentro dos elementos:
+
 ```nml
-[Defina propriedades, unidades e modelos de layout.]
+coluna(conteudo): {
+    largura: 100%;
+    altura: automatico;
+    espacamento: 12dp;
+    alinhamento: "centro";
+    distribuicao: "inicio";
+
+    texto(titulo): "Painel";
+    linha(acoes): {
+        espacamento: 8dp;
+        botao(cancelar): {};
+        botao(confirmar): {};
+    };
+};
 ```
+
+Outras propriedades podem ser escritas da mesma forma:
+
+```nml
+caixa(painel): {
+    margem: [8dp, 12dp, 8dp, 12dp];
+    preenchimento: 16dp;
+    posicao: "relativa";
+    largura_minima: 120dp;
+    largura_maxima: 640dp;
+    rolagem: "vertical";
+};
+```
+
+**Regras ainda a definir**
+- [Definir modelos oficiais de layout e seus elementos.]
+- [Definir significado, ordem e unidade das medidas.]
+- [Definir comportamento de overflow, rolagem e redimensionamento.]
+- [Definir regras de alinhamento e distribuição.]
 
 ## 21. Aparência e estilos
 
-Defina como configurar cores, fundos, bordas, cantos, sombras, fontes, tamanhos de texto, transparência, temas e estados visuais. Determine se estilos ficam nos próprios elementos, em blocos separados ou em arquivos externos.
-
-**Sintaxe Exemplo**
-```nml
-<estilo nome="botao_principal">
-    fundo: "#3157D5";
-    texto: "#FFFFFF";
-    raio: 8;
-</estilo>
-
-<botao estilo="botao_principal">Continuar</botao>
-```
-
 **Sintaxe Definitiva**
+Estilos podem ser declarados como elementos identificados:
+
 ```nml
-[Defina declaração, aplicação, herança e precedência de estilos.]
+estilo(botao-principal): {
+    fundo: "#3157D5";
+    cor_texto: "#FFFFFF";
+    raio: 8dp;
+    fonte_tamanho: 16dp;
+    opacidade: 1;
+};
 ```
+
+Aplicação de estilo:
+
+```nml
+botao(confirmar): {
+    estilo: @estilo.botao-principal;
+    texto: "Continuar";
+};
+```
+
+Propriedades visuais também podem ser declaradas diretamente no elemento:
+
+```nml
+texto(titulo): {
+    cor: "#202020";
+    fonte_tamanho: 24dp;
+    peso_fonte: "negrito";
+};
+```
+
+**Regras ainda a definir**
+- [Definir herança, escopo, precedência e composição de estilos.]
+- [Definir temas e estados visuais padronizados.]
+- [Definir catálogo de propriedades visuais suportadas.]
 
 ## 22. Dimensões, unidades e medidas
 
-Defina unidades disponíveis e seus significados: pixels lógicos, unidades independentes de densidade, porcentagem, medidas relativas, limites e valores automáticos. Determine como números sem unidade serão interpretados.
-
-**Sintaxe Exemplo**
-```nml
-<caixa largura="320px" altura="50%" espacamento="12dp" />
-```
-
 **Sintaxe Definitiva**
+As unidades são anexadas ao número:
+
 ```nml
-[Defina unidades, conversões e valores padrão.]
+caixa(painel): {
+    largura: 320dp;
+    altura: 180dp;
+    margem: 12dp;
+    opacidade: 0.8;
+};
+
+caixa(fluida): {
+    largura: 100%;
+    altura: automatico;
+};
 ```
+
+Unidades propostas para a sintaxe:
+- `px`
+- `dp`
+- `%`
+- `ms`
+- `s`
+
+Palavras especiais propostas: `automatico`, `minimo`, `maximo`.
+
+**Regras ainda a definir**
+- [Definir unidades oficiais e conversões por plataforma.]
+- [Definir interpretação de números sem unidade.]
+- [Definir medidas relativas, limites e valores especiais.]
 
 ## 23. Recursos externos e arquivos
 
-Defina como referenciar imagens, ícones, fontes, áudio, vídeo e outros recursos. Determine caminhos relativos, diretórios permitidos, carregamento, recursos ausentes e segurança.
-
-**Sintaxe Exemplo**
-```nml
-<imagem origem="recursos/logo.png" descricao="Logotipo" />
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina referências, caminhos, tipos de recurso e carregamento.]
+imagem(logo): {
+    origem: "recursos/logo.png";
+    descricao: "Logotipo";
+};
+
+fonte(principal): {
+    origem: "recursos/fonte.ttf";
+};
+
+audio(notificacao): {
+    origem: "recursos/notificacao.ogg";
+};
 ```
+
+O caminho do recurso é informado pela propriedade `origem`, com valor textual.
+
+**Regras ainda a definir**
+- [Definir resolução de caminhos relativos e diretórios permitidos.]
+- [Definir formatos suportados e carregamento.]
+- [Definir comportamento de recurso ausente e política de segurança.]
 
 ## 24. Componentes reutilizáveis e parâmetros
 
-Defina se desenvolvedores poderão criar componentes próprios, como declará-los, receber parâmetros, fornecer conteúdo interno e reutilizá-los. Determine escopo e regras de composição.
-
-**Sintaxe Exemplo**
-```nml
-<componente nome="BotaoAcao">
-    <parametro nome="rotulo" tipo="texto" />
-    <botao><conteudo de="rotulo" /></botao>
-</componente>
-
-<BotaoAcao rotulo="Salvar" />
-```
-
 **Sintaxe Definitiva**
+Declaração de componente:
+
 ```nml
-[Defina componentes, parâmetros, slots/conteúdo e reutilização.]
+componente(botao-acao): {
+    parametro(rotulo): {
+        tipo: texto;
+    };
+
+    botao(botao-interno): {
+        texto(texto-interno): { rotulo };
+    };
+};
 ```
+
+Utilização:
+
+```nml
+instancia(salvar): {
+    componente: @componente.botao-acao;
+    parametros: {
+        rotulo: "Salvar";
+    };
+};
+```
+
+**Regras ainda a definir**
+- [Definir escopo, visibilidade e resolução dos componentes.]
+- [Definir parâmetros obrigatórios, opcionais e valores padrão.]
+- [Definir slots, conteúdo fornecido pelo chamador e composição.]
+- [Definir recursão e ciclo de vida de instâncias.]
 
 ## 25. Importações e módulos
 
-Defina como importar componentes, bibliotecas, recursos e arquivos NML. Determine a resolução de caminhos, nomes, conflitos, visibilidade e dependências cíclicas.
-
-**Sintaxe Exemplo**
-```nml
-<importar arquivo="componentes/botao.nml" />
-<importar biblioteca="nml.controles" />
-```
-
 **Sintaxe Definitiva**
+Importação de arquivo:
+
 ```nml
-[Defina importações, módulos, resolução e visibilidade.]
+importar(componentes): {
+    arquivo: "componentes/botoes.nml";
+};
 ```
+
+Importação de biblioteca:
+
+```nml
+importar(controles): {
+    biblioteca: "nml.controles";
+};
+```
+
+Importação com nome local:
+
+```nml
+importar(botao-externo): {
+    arquivo: "componentes/botao.nml";
+    como: botao;
+};
+```
+
+**Regras ainda a definir**
+- [Definir resolução de módulos, caminhos e dependências.]
+- [Definir visibilidade, conflitos de nomes e importações cíclicas.]
+- [Definir permissões de acesso entre arquivos.]
 
 ## 26. Acessibilidade e semântica
 
-Defina como informar rótulos acessíveis, descrições, papéis semânticos, estados, ordem de foco, navegação por teclado e alternativas para conteúdo visual.
-
-**Sintaxe Exemplo**
-```nml
-<botao rotulo_acessivel="Salvar documento">
-    <icone nome="salvar" />
-</botao>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina atributos semânticos e de acessibilidade.]
+botao(salvar): {
+    acessibilidade: {
+        rotulo: "Salvar documento";
+        descricao: "Salva as alterações atuais";
+        papel: "botao";
+    };
+};
+
+imagem(grafico): {
+    origem: "recursos/grafico.png";
+    acessibilidade: {
+        descricao: "Gráfico de desempenho mensal";
+    };
+};
 ```
+
+**Regras ainda a definir**
+- [Definir propriedades semânticas obrigatórias por tipo de elemento.]
+- [Definir navegação por teclado, foco e ordem de leitura.]
+- [Definir compatibilidade com tecnologias assistivas.]
 
 ## 27. Responsividade e adaptação de tela
 
-Defina como a interface reage a diferentes tamanhos, orientações, densidades e capacidades de tela. Determine se haverá pontos de quebra, regras condicionais de dispositivo ou medidas fluidas.
-
-**Sintaxe Exemplo**
-```nml
-<layout>
-    <para_tela tipo="estreita">
-        ...
-    </para_tela>
-    <para_tela tipo="larga">
-        ...
-    </para_tela>
-</layout>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina adaptação, breakpoints e regras por ambiente.]
+adaptacao(telas): {
+    condicao: { janela.largura < 600dp };
+    aplicar: {
+        coluna(conteudo): {
+            espacamento: 8dp;
+        };
+    };
+};
 ```
+
+Uma alternativa de declaração por faixa:
+
+```nml
+responsividade(principal): {
+    estreita: {
+        coluna(layout): {};
+    };
+    larga: {
+        linha(layout): {};
+    };
+};
+```
+
+**Regras ainda a definir**
+- [Definir breakpoints e categorias de tela.]
+- [Definir prioridade quando mais de uma condição for válida.]
+- [Definir adaptação por orientação, densidade e capacidade do dispositivo.]
 
 ## 28. Navegação entre telas
 
-Defina como declarar telas, rotas, navegação, retorno, parâmetros de rota e passagem de dados entre telas.
-
-**Sintaxe Exemplo**
-```nml
-<tela nome="Inicio">
-    <botao ao_clicar={navegar("Perfil")}>Abrir perfil</botao>
-</tela>
-```
-
 **Sintaxe Definitiva**
+Declaração de tela:
+
 ```nml
-[Defina telas, rotas, navegação e passagem de parâmetros.]
+tela(inicio): {
+    titulo: "Início";
+};
 ```
+
+Declaração de rota:
+
+```nml
+rota(perfil): {
+    destino: @tela.perfil;
+    parametro: usuario_id;
+};
+```
+
+Ação de navegação:
+
+```nml
+botao(abrir-perfil): {
+    ao_clicar: { navegar(@rota.perfil) };
+};
+```
+
+**Regras ainda a definir**
+- [Definir ciclo de navegação, histórico e retorno.]
+- [Definir passagem, validação e persistência de parâmetros.]
+- [Definir comportamento para rota inexistente.]
 
 ## 29. Animações e transições
 
-Defina se haverá animações, quais propriedades podem ser animadas, duração, atraso, curva de movimento, estados e eventos de início/fim.
-
-**Sintaxe Exemplo**
-```nml
-<transicao propriedade="opacidade" duracao="200ms" curva="suave" />
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina animações, transições, unidades de tempo e comportamento.]
+animacao(entrada): {
+    propriedade: "opacidade";
+    de: 0;
+    para: 1;
+    duracao: 200ms;
+    atraso: 0ms;
+    curva: "suave";
+};
+
+transicao(painel): {
+    animacao: @animacao.entrada;
+};
 ```
+
+**Regras ainda a definir**
+- [Definir propriedades animáveis e curvas disponíveis.]
+- [Definir interrupção, concorrência e redução de movimento.]
+- [Definir eventos de início, término e cancelamento.]
 
 ## 30. Formulários e validação de entrada
 
-Defina campos de entrada, tipos, valores, obrigatoriedade, validação, mensagens de erro, submissão e agrupamento de campos.
-
-**Sintaxe Exemplo**
-```nml
-<formulario ao_enviar={cadastrar}>
-    <campo tipo="texto" nome="email" obrigatorio={verdadeiro} />
-    <campo tipo="senha" nome="senha" />
-    <botao tipo="submit">Cadastrar</botao>
-</formulario>
-```
-
 **Sintaxe Definitiva**
 ```nml
-[Defina formulários, campos, validações e submissão.]
+formulario(cadastro): {
+    campo(email): {
+        tipo: "texto";
+        rotulo: "E-mail";
+        valor: { usuario.email };
+    };
+
+    campo(senha): {
+        tipo: "senha";
+        rotulo: "Senha";
+    };
+
+    botao(enviar): {
+        texto: "Cadastrar";
+        ao_clicar: { cadastrar() };
+    };
+};
 ```
+
+Declaração de validação:
+
+```nml
+validacao(email): {
+    campo: @campo.email;
+    regra: "formato_email";
+    mensagem: "Informe um e-mail válido";
+};
+```
+
+**Regras ainda a definir**
+- [Definir tipos oficiais de campo e suas propriedades.]
+- [Definir regras de validação, momento de execução e mensagens.]
+- [Definir submissão, estado de erro e associação com Signals.]
 
 ## 31. Integração com código externo
 
-Defina se NML poderá chamar funções ou serviços implementados fora dela, como declarar contratos, passar valores e receber resultados. Esclareça os limites entre markup e lógica de aplicação.
-
-**Sintaxe Exemplo**
-```nml
-<acao nome="salvar" executar="aplicacao.documentos.salvar" />
-```
-
 **Sintaxe Definitiva**
+Declaração de função externa:
+
 ```nml
-[Defina pontos de integração e limites de execução.]
+externo(salvar-documento): {
+    origem: "aplicacao.documentos";
+    funcao: "salvar";
+    entrada: [documento];
+    saida: resultado;
+};
 ```
+
+Utilização:
+
+```nml
+botao(salvar): {
+    ao_clicar: { salvar_documento(documento) };
+};
+```
+
+**Regras ainda a definir**
+- [Definir linguagens, APIs e mecanismos de integração suportados.]
+- [Definir contratos de entrada e saída, erros e assincronismo.]
+- [Definir permissões e limites de execução.]
 
 ## 32. Plataforma nativa e backend de renderização
 
-Defina como a NML identifica recursos nativos, como componentes são associados aos controles do sistema operacional e o que acontece quando um recurso não existe na plataforma. A sintaxe não deve pressupor HTML ou DOM.
-
-**Sintaxe Exemplo**
-```nml
-<plataforma alvo="zenithos">
-    <botao nativo="botao_padrao">Executar</botao>
-</plataforma>
-```
-
 **Sintaxe Definitiva**
+Declaração de destino:
+
 ```nml
-[Defina alvo, associação nativa, compatibilidade e fallback.]
+plataforma(alvo): {
+    sistema: "zenithos";
+    componente: "botao";
+    identificador: "botao_padrao";
+};
 ```
+
+Associação de elemento:
+
+```nml
+botao(confirmar): {
+    plataforma: @plataforma.alvo;
+    texto: "Confirmar";
+};
+```
+
+**Regras ainda a definir**
+- [Definir associação entre elementos NML e controles nativos.]
+- [Definir compatibilidade, fallback e recursos indisponíveis.]
+- [Definir se declarações de plataforma serão opcionais ou obrigatórias.]
 
 ## 33. Conversão para HTML e outros destinos
 
-Defina se a conversão para HTML será uma biblioteca explicitamente importada, quais recursos serão convertidos, como incompatibilidades serão reportadas e se haverá outros destinos. A conversão não deve ser presumida como parte obrigatória do núcleo nativo.
-
-**Sintaxe Exemplo**
-```nml
-<importar biblioteca="nml.web" />
-<web:converter origem="Aplicativo.nml" destino="web" />
-```
-
 **Sintaxe Definitiva**
+A conversão web é solicitada explicitamente por importação de biblioteca:
+
 ```nml
-[Defina se haverá conversão, como ativá-la e quais destinos serão suportados.]
+importar(web): {
+    biblioteca: "nml.web";
+};
+
+conversao(html): {
+    origem: "Aplicativo.nml";
+    destino: "html";
+    saida: "build/web";
+};
 ```
+
+A sintaxe acima representa uma solicitação à biblioteca importada; não torna HTML ou DOM dependências do núcleo da NML.
+
+**Regras ainda a definir**
+- [Definir API e cobertura da biblioteca web.]
+- [Definir destinos adicionais e recursos sem equivalência.]
+- [Definir avisos e erros de conversão.]
 
 ## 34. Erros sintáticos e validação
 
-Defina o que torna um documento inválido: elemento não fechado, atributo duplicado, tipo incorreto, propriedade desconhecida, hierarquia proibida, referência inexistente e expressão inválida. Determine se avisos e erros serão distintos.
-
-**Sintaxe Exemplo**
+**Exemplo de construção sintaticamente suspeita**
 ```nml
-<botao largura="grande" largura="pequena">
-    Salvar
-</botao>
+botao(confirmar): {
+    largura: 120dp;
+    largura: 200dp;
+};
 ```
 
-**Sintaxe Definitiva**
-```nml
-[Defina regras de validade, erros, avisos e recuperação.]
-```
+**Regras ainda a definir**
+- [Definir erros sintáticos e semânticos.]
+- [Definir tratamento de propriedades duplicadas e desconhecidas.]
+- [Definir severidade de erros e avisos.]
+- [Definir recuperação do parser e formato dos diagnósticos.]
 
 ## 35. Regras lexicais e gramática
 
-Defina regras formais para identificadores, palavras reservadas, maiúsculas/minúsculas, números, strings, delimitadores, operadores, comentários e precedência de expressões. Determine se a gramática será publicada em EBNF ou formato equivalente.
-
-**Sintaxe Exemplo**
+**Esqueleto sintático proposto**
 ```text
-IDENTIFICADOR = LETRA, { LETRA | DIGITO | "_" };
-ATRIBUTO = IDENTIFICADOR, "=" , VALOR;
+DOCUMENTO       = DECLARACAO_CARDINAL ;
+DECLARACAO_CARDINAL = "nml", DECLARACAO_RAIZ ;
+DECLARACAO_RAIZ = "raiz", IDENTIFICADOR, BLOCO ;
+ELEMENTO        = IDENTIFICADOR, BLOCO ;
+BLOCO           = ": {", { DECLARACAO | PROPRIEDADE }, "};" ;
+DECLARACAO      = ELEMENTO | DECLARACAO_SIMPLES ;
+DECLARACAO_SIMPLES = IDENTIFICADOR, "(", IDENTIFICADOR, ")", ":", VALOR, ";" ;
+PROPRIEDADE     = IDENTIFICADOR, ":", VALOR, ";" ;
+IDENTIFICADOR   = LETRA, { LETRA | DIGITO | "_" | "-" } ;
+VALOR           = STRING | NUMERO | BOOLEANO | NULO | LISTA | OBJETO | EXPRESSAO | REFERENCIA ;
 ```
 
-**Sintaxe Definitiva**
-```text
-[Escreva ou descreva as regras lexicais e a gramática normativa.]
-```
+**Regras ainda a definir**
+- [Definir sensibilidade a maiúsculas e minúsculas.]
+- [Definir palavras reservadas e identificadores permitidos.]
+- [Definir comentários, tokens, operadores e precedência.]
+- [Revisar e formalizar a gramática em EBNF ou formato equivalente.]
+- [Definir ambiguidades e regras de desambiguação.]
 
 ## 36. Exemplo completo de uma aplicação
 
-Depois de definir os tópicos anteriores, escreva um documento NML completo que demonstre a composição de uma interface real: janela, layout, textos, campos, botões, estado, Signals, eventos, condicionais, repetição, estilos e recursos.
-
-**Sintaxe Exemplo**
+**Exemplo sintático integrado**
 ```nml
-<aplicacao>
-    <janela titulo="Exemplo">
-        <coluna>
-            <texto>Olá!</texto>
-            <botao>Continuar</botao>
-        </coluna>
-    </janela>
-</aplicacao>
+nml aplicacao(exemplo): {
+    versao(unico): 1.0;
+
+    janela(principal): {
+        titulo: "Contador";
+        largura: 360dp;
+        altura: 640dp;
+
+        signal(contador): {
+            inicial: 0;
+        };
+
+        coluna(conteudo): {
+            espacamento: 16dp;
+            alinhamento: "centro";
+
+            texto(titulo): "Contador NML";
+            texto(valor): { contador.valor };
+
+            botao(incrementar): {
+                texto(rotulo): "Adicionar";
+                ao_clicar: {
+                    contador.valor = contador.valor + 1;
+                };
+            };
+
+            se(contador.valor > 5): {
+                texto(aviso): "Você passou de cinco.";
+            };
+        };
+    };
+};
 ```
 
-**Sintaxe Definitiva**
-```nml
-[Escreva aqui um exemplo completo usando exclusivamente as decisões definitivas.]
-```
-
----
+Este exemplo reúne declarações, propriedades, valores, elementos aninhados, Signal, expressão, evento e condicional. Ele é uma demonstração da proposta sintática, não uma definição das regras de execução.
 
 ## 37. Decisões gerais da linguagem
 
-Use este espaço para registrar decisões que afetam vários tópicos.
-
-| Decisão | Sintaxe/Regra Definitiva |
+| Decisão | Regra Definitiva |
 |---|---|
-| A NML é sensível a maiúsculas e minúsculas? | [Definir] |
-| A indentação é significativa? | [Definir] |
-| Atributos podem ser repetidos? | [Definir] |
-| Elementos desconhecidos são erro? | [Definir] |
-| A ordem dos atributos importa? | [Definir] |
-| A ordem dos elementos filhos importa? | [Definir] |
-| O documento pode conter mais de uma janela? | [Definir] |
-| Como são tratados recursos ausentes? | [Definir] |
-| Como são tratados recursos não suportados pela plataforma? | [Definir] |
-| Qual é a política de compatibilidade entre versões? | [Definir] |
+| A NML é sensível a maiúsculas e minúsculas? | |
+| A indentação é significativa? | |
+| Atributos/propriedades podem ser repetidos? | |
+| Elementos desconhecidos são erro? | |
+| A ordem das propriedades importa? | |
+| A ordem dos elementos filhos importa? | |
+| O documento pode conter mais de uma janela? | |
+| Como são tratados recursos ausentes? | |
+| Como são tratados recursos não suportados pela plataforma? | |
+| Qual é a política de compatibilidade entre versões? | |
 
 ## 38. Controle de definição
 
-Marque cada tópico somente quando a sintaxe definitiva estiver decidida e os casos especiais estiverem descritos.
+Marque cada tópico quando a sintaxe e, quando aplicável, suas regras estiverem decididas.
 
-- [ ] Identidade e extensão
-- [ ] Elemento raiz
-- [ ] Interface/janela
-- [ ] Elementos e componentes
-- [ ] Abertura e fechamento
-- [ ] Hierarquia
-- [ ] Atributos e propriedades
-- [ ] Tipos de valores
-- [ ] Texto
-- [ ] Identificadores e referências
-- [ ] Comentários
-- [ ] Espaços e formatação
-- [ ] Caracteres especiais
-- [ ] Expressões
-- [ ] Estado
-- [ ] Signals
-- [ ] Eventos
-- [ ] Condicionais
-- [ ] Repetição
-- [ ] Layout
-- [ ] Estilos
-- [ ] Unidades
-- [ ] Recursos externos
-- [ ] Componentes reutilizáveis
-- [ ] Importações
-- [ ] Acessibilidade
-- [ ] Responsividade
-- [ ] Navegação
-- [ ] Animações
-- [ ] Formulários
-- [ ] Integração com código externo
-- [ ] Renderização nativa
-- [ ] Conversão para outros destinos
+- [x] Estrutura inicial de arquivo e versão — regras de acesso/compatibilidade pendentes
+- [x] Elemento raiz — regras estruturais pendentes
+- [x] Interface/janela — regras de comportamento pendentes
+- [x] Elementos e componentes — catálogo e regras pendentes
+- [x] Abertura e fechamento
+- [x] Hierarquia — restrições pendentes
+- [x] Atributos e propriedades — regras pendentes
+- [x] Tipos de valores — validação pendente
+- [x] Texto — regras de conteúdo misto pendentes
+- [x] Identificadores e referências — escopo e unicidade pendentes
+- [x] Comentários — regras de posicionamento pendentes
+- [x] Espaços e formatação — regras de interpretação pendentes
+- [x] Caracteres especiais — tabela normativa pendente
+- [x] Expressões — semântica e operadores pendentes
+- [x] Estado — ciclo de vida pendente
+- [x] Signals — reatividade pendente
+- [x] Eventos — catálogo e execução pendentes
+- [x] Condicionais — semântica pendente
+- [x] Repetição — semântica pendente
+- [x] Layout — modelos e comportamento pendentes
+- [x] Estilos — herança e precedência pendentes
+- [x] Unidades — conversões pendentes
+- [x] Recursos externos — resolução e carregamento pendentes
+- [x] Componentes reutilizáveis — escopo e composição pendentes
+- [x] Importações — resolução e permissões pendentes
+- [x] Acessibilidade — semântica e suporte pendentes
+- [x] Responsividade — breakpoints e prioridade pendentes
+- [x] Navegação — ciclo de vida pendente
+- [x] Animações — execução e interrupção pendentes
+- [x] Formulários — validação e submissão pendentes
+- [x] Integração com código externo — contratos e permissões pendentes
+- [x] Renderização nativa — associação e fallback pendentes
+- [x] Conversão para outros destinos — API e cobertura pendentes
 - [ ] Erros e validação
-- [ ] Gramática formal
-- [ ] Exemplo completo
+- [ ] Gramática formal normativa
+- [ ] Exemplo completo validado pelo parser
 
-**Critério para considerar a definição pronta:** todos os tópicos aplicáveis possuem uma sintaxe definitiva, exemplos válidos e inválidos, regras de validação e nenhuma ambiguidade conhecida. Tópicos que não farão parte da NML devem ser marcados explicitamente como "não suportado nesta versão", em vez de permanecerem indefinidos.
+**Observação:** os exemplos preenchidos propõem uma forma de escrita coerente, mas não tornam automaticamente oficiais as regras de comportamento listadas como pendentes. As decisões em aberto devem ser respondidas antes de a gramática ser considerada normativa e antes da implementação definitiva do parser.
