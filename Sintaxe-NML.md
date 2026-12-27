@@ -23,7 +23,26 @@ Defina a extensão dos arquivos, o nome oficial da linguagem, a versão da sinta
 
 **Sintaxe Definitiva**
 ```nml
-[Defina a extensão e a identificação oficial do arquivo.]
+nml programa-base(base): {
+    arquivo(unico): janela.nml;
+    versao(multiplo): 1.0;
+};
+quando se tem mais de uma informação, obriga chaves. ou seja:
+nml programa-base: {
+    arquivo(multiplo): {
+        janela.nml;
+        interface.nml;
+    }
+arquivo: Diz quais arquivos podem acessar a interface gráfica, sinonimos: arq.
+§1 dentre parênteses, define se é unico ou mais de um.
+§2 "unico" apenas aquele proprio arquivo pode enxergar o que tem ali dentro
+§3 "multiplo" mais de 1 arquivo pode ver o que tem ali dentro
+§4 "todas", todos os arquivos podem acessar aquela pagina.
+versao: Diz quais versões podem suportar aquela pagina. Caso uma versão diferente daquela seja colocada ali, o sistema responde erro 404. sinonimos: vers
+§1 dentre parenteses, define se apenas uma versão pode ser aceita pela pagina
+§2 "unico" apenas a versao que for declarada pode ser carregar a pagina
+§3 "multiplo" mais de uma versao declarada pode carregar.
+§4 "todas", todas as versões disponiveis podem carregar a pagina
 ```
 
 ## 2. Elemento raiz do documento
@@ -39,7 +58,8 @@ Defina se todo arquivo deve possuir um elemento raiz, qual será seu nome e se u
 
 **Sintaxe Definitiva**
 ```nml
-[Defina o elemento raiz e as regras de documento.]
+nml raiz(nome): {
+};
 ```
 
 ## 3. Declaração de uma interface ou janela
@@ -55,7 +75,8 @@ Defina como declarar uma interface, janela, tela ou superfície visual. Determin
 
 **Sintaxe Definitiva**
 ```nml
-[Defina a declaração de interface/janela.]
+janela(nome): {
+};
 ```
 
 ## 4. Elementos e componentes
@@ -72,7 +93,12 @@ Defina como escrever elementos visuais: botão, texto, campo, imagem, contêiner
 
 **Sintaxe Definitiva**
 ```nml
-[Defina a forma oficial de declarar elementos e componentes.]
+nml raiz(teste): {
+    coluna(nome): {
+        texto(nome): "";
+        botao(nome): {};
+    };
+};
 ```
 
 ## 5. Abertura, fechamento e elementos vazios
@@ -87,7 +113,10 @@ Defina como abrir e fechar elementos, se o fechamento é obrigatório e como rep
 
 **Sintaxe Definitiva**
 ```nml
-[Defina abertura, fechamento e elementos vazios.]
+para abrir um elemento cardeal(que é obrigatorio) sempre se inicia com "nml", se a palavra chave nao comeca com nml, nao é cardeal.
+sempre se abre com ": {", sempre se fecha com "};" isso é obrigatório.
+apos o elemento chave, e antes da abertura. tem os parenteses, que serve para colocar o nome, é a forma de identificação, OBRIGATORIA.
+em elementos vazios, sem informação, eles nao aparecem na interface.
 ```
 
 ## 6. Hierarquia e aninhamento
@@ -108,7 +137,14 @@ Defina como elementos filhos são declarados, quais elementos podem conter outro
 
 **Sintaxe Definitiva**
 ```nml
-[Defina as regras de hierarquia, filhos permitidos e aninhamento.]
+nml raiz(teste): {
+    cabecalho(cabecalho): {
+        texto(texto): "Olá";
+        };
+    conteudo(conteudo): {
+        botao(botao): "salvar";
+        };
+};
 ```
 
 ## 7. Atributos e propriedades
@@ -174,7 +210,7 @@ Defina como identificar elementos individualmente e como referenciar um elemento
 
 **Sintaxe Definitiva**
 ```nml
-[Defina identificadores, escopo e referências.]
+
 ```
 
 ## 11. Comentários
