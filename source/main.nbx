@@ -447,6 +447,7 @@ funcao nml_lex_simbolo() -> vazio: {
 };
 
 publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
+    exibir_linha("LEXER_INICIO");
     nml_lex_estado.codigo = codigo;
     nml_lex_estado.total = nml_tamanho_bytes(codigo);
     nml_lex_estado.posicao = 0;
@@ -457,51 +458,52 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     nml_lex_estado.diagnostico = nml_diagnostic("", "erro", "", 0, 0);
 
     se (nml_lex_estado.total > 4194304): {
-        retornar NmlLexResult(
-            ok = falso,
-            tokens = [],
-            diagnostic = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1)
-        );
+        nml_lex_estado.falhou = verdadeiro;
+        nml_lex_estado.diagnostico = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1);
+        retornar falso;
     };
 
     enquanto (nml_lex_tem_atual() e nao nml_lex_estado.falhou): {
-        nml_lex_espacos();
-        se (nao nml_lex_tem_atual()): { parar; };
-        se (nml_lex_comentario()): { continuar; };
-        var atual: car = nml_lex_atual();
-        se (nml_letra(atual)): {
-            nml_lex_identificador();
+        nml_lex_estado = nml_lex_espacos(nml_lex_estado);
+        se (nao nml_lex_tem_atual()): {
+            parar;
+        };
+
+        var comentario: NmlLexerStep = nml_lex_comentario(nml_lex_estado);
+        se (comentario.consumiu): {
+            nml_lex_estado = comentario.estado;
         };
         senao: {
-            se (nml_digito(atual)): {
-                nml_lex_numero();
+            var atual: car = nml_lex_atual(nml_lex_estado);
+            se (nml_letra(atual)): {
+                nml_lex_estado = nml_lex_identificador(nml_lex_estado);
             };
             senao: {
-                se (atual == '"'): {
-                    nml_lex_texto();
+                se (nml_digito(atual)): {
+                    nml_lex_estado = nml_lex_numero(nml_lex_estado);
                 };
                 senao: {
-                    nml_lex_simbolo();
+                    se (atual == '"'): {
+                        nml_lex_estado = nml_lex_texto(nml_lex_estado);
+                    };
+                    senao: {
+                        nml_lex_estado = nml_lex_simbolo(nml_lex_estado);
+                    };
                 };
             };
-        };
-        se (nml_contar_tokens(nml_lex_estado.tokens) > 250000): {
-            nml_lex_falhar("NML-LEX-009", "Limite de tokens excedido.", nml_lex_estado.linha, nml_lex_estado.coluna);
         };
     };
 
     se (nml_lex_estado.falhou): {
-        retornar NmlLexResult(ok = falso, tokens = [], diagnostic = nml_lex_estado.diagnostico);
+        exibir_linha("LEXER_FALHOU");
+        retornar falso;
     };
 
     nml_lex_estado.tokens = nml_lex_estado.tokens + [
         nml_token("fim", "", nml_lex_estado.linha, nml_lex_estado.coluna, nml_lex_estado.posicao, nml_lex_estado.posicao)
     ];
-    retornar NmlLexResult(
-        ok = verdadeiro,
-        tokens = nml_lex_estado.tokens,
-        diagnostic = nml_diagnostic("", "erro", "", 0, 0)
-    );
+    exibir_linha("LEXER_FIM");
+    retornar verdadeiro;
 };
 
 
@@ -895,24 +897,25 @@ funcao nml_parser_raiz() -> NmlNode: {
     retornar nml_parser_novo("document", nome, "", "", filhos, inicio);
 };
 
-publico funcao nml_parser_analisar(codigo: texto) -> NmlParseResult: {
+publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
     exibir_linha("PARSER_INICIO");
-    var lexico: NmlLexResult = nml_lexer_tokenizar(codigo);
-    exibir_linha("PARSER_LEXER_RETORNOU");
-    se (nao lexico.ok): {
-        retornar NmlParseResult(ok = falso, root = nml_node_empty(), diagnostic = lexico.diagnostic);
-    };
-    nml_parser_tokens = lexico.tokens;
-    nml_parser_indice = 0;
     nml_parser_falhou = falso;
     nml_parser_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
-    exibir_linha("PARSER_RAIZ_INICIO");
+    var lexico_ok: booleano = nml_lexer_tokenizar(codigo);
+    exibir_linha("PARSER_LEXER_RETORNOU");
+    se (nao lexico_ok): {
+        nml_parser_falhou = verdadeiro;
+        nml_parser_diagnostico = nml_lex_estado.diagnostico;
+        retornar nml_node_empty();
+    };
+    nml_parser_tokens = nml_lex_estado.tokens;
+    nml_parser_indice = 0;
     var raiz: NmlNode = nml_parser_raiz();
     exibir_linha("PARSER_RAIZ_FIM");
-    se (nml_parser_falhou): {
-        retornar NmlParseResult(ok = falso, root = nml_node_empty(), diagnostic = nml_parser_diagnostico);
+    se (nao nml_parser_falhou e nao nml_parser_fim()): {
+        nml_parser_falhar("NML-STR-003", "Conteudo extra apos a raiz.");
     };
-    retornar NmlParseResult(ok = verdadeiro, root = raiz, diagnostic = nml_diagnostic("", "erro", "", 0, 0));
+    retornar raiz;
 };
 
 
@@ -1152,29 +1155,21 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
 };
 
 
-publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlParseResult: {
+publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlNode: {
     retornar nml_parser_analisar(codigo);
 };
 
 publico funcao nml_analisar(codigo: texto) -> NmlResult: {
     exibir_linha("NML_ANALISAR_INICIO");
-    var analise: NmlParseResult = nml_parser_analisar(codigo);
+    var raiz: NmlNode = nml_parser_analisar(codigo);
     exibir_linha("NML_PARSER_RETORNOU");
-    se (nao analise.ok): {
-        retornar NmlResult(
-            ok = falso,
-            root = analise.root,
-            diagnostics = [analise.diagnostic]
-        );
+    se (nml_parser_falhou): {
+        retornar NmlResult(ok = falso, root = raiz, diagnostics = [nml_parser_diagnostico]);
     };
     exibir_linha("NML_VALIDACAO_INICIO");
-    var diagnosticos: lista_NmlDiagnostic = nml_validar(analise.root);
+    var diagnosticos: lista_NmlDiagnostic = nml_validar(raiz);
     exibir_linha("NML_VALIDACAO_RETORNOU");
-    retornar NmlResult(
-        ok = nml_contar_diagnosticos(diagnosticos) == 0,
-        root = analise.root,
-        diagnostics = diagnosticos
-    );
+    retornar NmlResult(ok = nml_contar_diagnosticos(diagnosticos) == 0, root = raiz, diagnostics = diagnosticos);
 };
 
 publico funcao nml_documento_valido(codigo: texto) -> booleano: {
