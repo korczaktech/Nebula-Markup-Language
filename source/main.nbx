@@ -176,77 +176,66 @@ publico funcao nml_contar_diagnosticos(valores: lista_NmlDiagnostic) -> u64: {
 
 
 
-estrutura NmlLexerState: {
-    codigo: texto,
-    total: u64,
-    posicao: u64,
-    linha: u64,
-    coluna: u64,
-    tokens: lista_NmlToken,
-    falhou: booleano,
-    diagnostico: NmlDiagnostic;
-};
 
-global variavel nml_lex_estado: NmlLexerState = NmlLexerState(
-    codigo = "",
-    total = 0,
-    posicao = 0,
-    linha = 1,
-    coluna = 1,
-    tokens = [],
-    falhou = falso,
-    diagnostico = NmlDiagnostic(code = "", severity = "erro", message = "", line = 0, column = 0)
-);
+
+global variavel nml_lex_codigo: texto = "";
+global variavel nml_lex_total: u64 = 0;
+global variavel nml_lex_posicao: u64 = 0;
+global variavel nml_lex_linha: u64 = 1;
+global variavel nml_lex_coluna: u64 = 1;
+global variavel nml_lex_tokens: lista_NmlToken = [];
+global variavel nml_lex_falhou: booleano = falso;
+global variavel nml_lex_diagnostico: NmlDiagnostic = NmlDiagnostic(code = "", severity = "erro", message = "", line = 0, column = 0);
 
 funcao nml_lex_tem_atual() -> booleano: {
-    retornar nml_lex_estado.posicao < nml_lex_estado.total;
+    retornar nml_lex_posicao < nml_lex_total;
 };
 
 funcao nml_lex_tem_proximo() -> booleano: {
     se (nao nml_lex_tem_atual()): { retornar falso; };
-    retornar nml_lex_estado.posicao + nml_tamanho_bytes_car(
-        nml_caractere_em_byte(nml_lex_estado.codigo, nml_lex_estado.posicao)
-    ) < nml_lex_estado.total;
+    retornar nml_lex_posicao + nml_tamanho_bytes_car(
+        nml_caractere_em_byte(nml_lex_codigo, nml_lex_posicao)
+    ) < nml_lex_total;
 };
 
 funcao nml_lex_atual() -> car: {
-    retornar nml_caractere_em_byte(nml_lex_estado.codigo, nml_lex_estado.posicao);
+    retornar nml_caractere_em_byte(nml_lex_codigo, nml_lex_posicao);
 };
 
 funcao nml_lex_proximo() -> car: {
     retornar nml_caractere_em_byte(
-        nml_lex_estado.codigo,
-        nml_lex_estado.posicao + nml_tamanho_bytes_car(nml_lex_atual())
+        nml_lex_codigo,
+        nml_lex_posicao + nml_tamanho_bytes_car(nml_lex_atual())
     );
 };
 
 funcao nml_lex_avancar() -> car: {
     var atual: car = nml_lex_atual();
     var largura: u64 = nml_tamanho_bytes_car(atual);
-    nml_lex_estado.posicao = nml_lex_estado.posicao + largura;
+    nml_lex_posicao = nml_lex_posicao + largura;
     se (atual == '\r'): {
-        nml_lex_estado.linha = nml_lex_estado.linha + 1;
-        nml_lex_estado.coluna = 1;
+        nml_lex_linha = nml_lex_linha + 1;
+        nml_lex_coluna = 1;
         se (nml_lex_tem_atual() e nml_lex_atual() == '\n'): {
-            nml_lex_estado.posicao = nml_lex_estado.posicao + 1;
+            nml_lex_posicao = nml_lex_posicao + 1;
         };
     };
     senao: {
         se (atual == '\n'): {
-            nml_lex_estado.linha = nml_lex_estado.linha + 1;
-            nml_lex_estado.coluna = 1;
+            nml_lex_linha = nml_lex_linha + 1;
+            nml_lex_coluna = 1;
         };
         senao: {
-            nml_lex_estado.coluna = nml_lex_estado.coluna + 1;
+            nml_lex_coluna = nml_lex_coluna + 1;
         };
     };
     retornar atual;
 };
 
 funcao nml_lex_falhar(codigo: texto, mensagem: texto, linha: u64, coluna: u64) -> vazio: {
-    se (nao nml_lex_estado.falhou): {
-        nml_lex_estado.falhou = verdadeiro;
-        nml_lex_estado.diagnostico = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
+    se (nao nml_lex_falhou): {
+        nml_lex_falhou = verdadeiro;
+        nml_lex_diagnostico = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
     };
 };
 
@@ -257,8 +246,8 @@ funcao nml_lex_adicionar(
     coluna: u64,
     inicio: u64
 ) -> vazio: {
-    nml_lex_estado.tokens = nml_lex_estado.tokens + [
-        nml_token(tipo, valor, linha, coluna, inicio, nml_lex_estado.posicao)
+    nml_lex_tokens = nml_lex_tokens + [
+        nml_token(tipo, valor, linha, coluna, inicio, nml_lex_posicao)
     ];
 };
 
@@ -299,8 +288,8 @@ funcao nml_lex_comentario() -> booleano: {
         retornar verdadeiro;
     };
     se (nml_lex_proximo() == '*'): {
-        var linha_inicio: u64 = nml_lex_estado.linha;
-        var coluna_inicio: u64 = nml_lex_estado.coluna;
+        var linha_inicio: u64 = nml_lex_linha;
+        var coluna_inicio: u64 = nml_lex_coluna;
         nml_lex_avancar();
         nml_lex_avancar();
         enquanto (nml_lex_tem_atual()): {
@@ -318,9 +307,9 @@ funcao nml_lex_comentario() -> booleano: {
 };
 
 funcao nml_lex_identificador() -> vazio: {
-    var linha_inicio: u64 = nml_lex_estado.linha;
-    var coluna_inicio: u64 = nml_lex_estado.coluna;
-    var inicio: u64 = nml_lex_estado.posicao;
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
     var valor: texto = "";
     enquanto (nml_lex_tem_atual() e nml_identificador_continuacao(nml_lex_atual())): {
         valor = valor + nml_car_para_texto(nml_lex_avancar());
@@ -334,9 +323,9 @@ funcao nml_lex_identificador() -> vazio: {
 };
 
 funcao nml_lex_numero() -> vazio: {
-    var linha_inicio: u64 = nml_lex_estado.linha;
-    var coluna_inicio: u64 = nml_lex_estado.coluna;
-    var inicio: u64 = nml_lex_estado.posicao;
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
     var valor: texto = "";
     var tipo: texto = "inteiro";
     enquanto (nml_lex_tem_atual() e nml_digito(nml_lex_atual())): {
@@ -378,12 +367,12 @@ funcao nml_lex_numero() -> vazio: {
 };
 
 funcao nml_lex_texto() -> vazio: {
-    var linha_inicio: u64 = nml_lex_estado.linha;
-    var coluna_inicio: u64 = nml_lex_estado.coluna;
-    var inicio: u64 = nml_lex_estado.posicao;
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
     var valor: texto = "";
     nml_lex_avancar();
-    enquanto (nml_lex_tem_atual() e nao nml_lex_estado.falhou): {
+    enquanto (nml_lex_tem_atual() e nao nml_lex_falhou): {
         var atual: car = nml_lex_avancar();
         se (atual == '"'): {
             nml_lex_adicionar("texto", valor, linha_inicio, coluna_inicio, inicio);
@@ -414,15 +403,15 @@ funcao nml_lex_texto() -> vazio: {
             valor = valor + nml_car_para_texto(atual);
         };
     };
-    se (nao nml_lex_estado.falhou): {
+    se (nao nml_lex_falhou): {
         nml_lex_falhar("NML-LEX-002", "Texto nao terminado.", linha_inicio, coluna_inicio);
     };
 };
 
 funcao nml_lex_simbolo() -> vazio: {
-    var linha_inicio: u64 = nml_lex_estado.linha;
-    var coluna_inicio: u64 = nml_lex_estado.coluna;
-    var inicio: u64 = nml_lex_estado.posicao;
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
     var valor: texto = nml_car_para_texto(nml_lex_avancar());
     se (nml_lex_tem_atual()): {
         var par: texto = valor + nml_car_para_texto(nml_lex_atual());
@@ -448,22 +437,22 @@ funcao nml_lex_simbolo() -> vazio: {
 
 publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     exibir_linha("LEXER_INICIO");
-    nml_lex_estado.codigo = codigo;
-    nml_lex_estado.total = nml_tamanho_bytes(codigo);
-    nml_lex_estado.posicao = 0;
-    nml_lex_estado.linha = 1;
-    nml_lex_estado.coluna = 1;
-    nml_lex_estado.tokens = [];
-    nml_lex_estado.falhou = falso;
-    nml_lex_estado.diagnostico = nml_diagnostic("", "erro", "", 0, 0);
+    nml_lex_codigo = codigo;
+    nml_lex_total = nml_tamanho_bytes(codigo);
+    nml_lex_posicao = 0;
+    nml_lex_linha = 1;
+    nml_lex_coluna = 1;
+    nml_lex_tokens = [];
+    nml_lex_falhou = falso;
+    nml_lex_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
 
-    se (nml_lex_estado.total > 4194304): {
-        nml_lex_estado.falhou = verdadeiro;
-        nml_lex_estado.diagnostico = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1);
+    se (nml_lex_total > 4194304): {
+        nml_lex_falhou = verdadeiro;
+        nml_lex_diagnostico = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1);
         retornar falso;
     };
 
-    enquanto (nml_lex_tem_atual() e nao nml_lex_estado.falhou): {
+    enquanto (nml_lex_tem_atual() e nao nml_lex_falhou): {
         nml_lex_espacos();
         se (nao nml_lex_tem_atual()): {
             parar;
@@ -492,12 +481,12 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
         };
     };
 
-    se (nml_lex_estado.falhou): {
+    se (nml_lex_falhou): {
         retornar falso;
     };
 
-    nml_lex_estado.tokens = nml_lex_estado.tokens + [
-        nml_token("fim", "", nml_lex_estado.linha, nml_lex_estado.coluna, nml_lex_estado.posicao, nml_lex_estado.posicao)
+    nml_lex_tokens = nml_lex_tokens + [
+        nml_token("fim", "", nml_lex_linha, nml_lex_coluna, nml_lex_posicao, nml_lex_posicao)
     ];
     exibir_linha("LEXER_FIM");
     retornar verdadeiro;
@@ -902,10 +891,10 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
     exibir_linha("PARSER_LEXER_RETORNOU");
     se (nao lexico_ok): {
         nml_parser_falhou = verdadeiro;
-        nml_parser_diagnostico = nml_lex_estado.diagnostico;
+        nml_parser_diagnostico = nml_lex_diagnostico;
         retornar nml_node_empty();
     };
-    nml_parser_tokens = nml_lex_estado.tokens;
+    nml_parser_tokens = nml_lex_tokens;
     nml_parser_indice = 0;
     var raiz: NmlNode = nml_parser_raiz();
     exibir_linha("PARSER_RAIZ_FIM");
