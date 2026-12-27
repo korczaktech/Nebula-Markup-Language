@@ -446,7 +446,7 @@ funcao nml_lex_simbolo() -> vazio: {
     nml_lex_falhar("NML-LEX-001", "Caractere invalido: " + valor, linha_inicio, coluna_inicio);
 };
 
-publico funcao nml_lexer_tokenizar(codigo: texto) -> NmlLexResult: {
+publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     nml_lex_estado.codigo = codigo;
     nml_lex_estado.total = nml_tamanho_bytes(codigo);
     nml_lex_estado.posicao = 0;
