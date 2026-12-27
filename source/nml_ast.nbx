@@ -1,0 +1,128 @@
+publico estrutura NmlDiagnostic: {
+    code: texto,
+    severity: texto,
+    message: texto,
+    line: u64,
+    column: u64;
+};
+
+publico estrutura NmlNode: {
+    kind: texto,
+    name: texto,
+    declared_type: texto,
+    value: texto,
+    children: lista_NmlNode,
+    line: u64,
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    start: u64,
+    finish: u64;
+};
+
+publico estrutura NmlToken: {
+    kind: texto,
+    value: texto,
+    line: u64,
+    column: u64,
+    start: u64,
+    finish: u64;
+};
+
+publico estrutura NmlLexResult: {
+    ok: booleano,
+    tokens: lista_NmlToken,
+    diagnostic: NmlDiagnostic;
+};
+
+publico estrutura NmlParseResult: {
+    ok: booleano,
+    root: NmlNode,
+    diagnostic: NmlDiagnostic;
+};
+
+publico estrutura NmlResult: {
+    ok: booleano,
+    root: NmlNode,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico funcao nml_diagnostic(
+    code: texto,
+    severity: texto,
+    message: texto,
+    line: u64,
+    column: u64
+) -> NmlDiagnostic: {
+    retornar NmlDiagnostic(
+        code = code,
+        severity = severity,
+        message = message,
+        line = line,
+        column = column
+    );
+};
+
+publico funcao nml_node(
+    kind: texto,
+    name: texto,
+    declared_type: texto,
+    value: texto,
+    children: lista_NmlNode,
+    line: u64,
+    column: u64
+) -> NmlNode: {
+    retornar NmlNode(
+        kind = kind,
+        name = name,
+        declared_type = declared_type,
+        value = value,
+        children = children,
+        line = line,
+        column = column,
+        end_line = line,
+        end_column = column,
+        start = 0,
+        finish = 0
+    );
+};
+
+publico funcao nml_node_empty() -> NmlNode: {
+    retornar nml_node("invalid", "", "", "", [], 1, 1);
+};
+
+publico funcao nml_token(
+    kind: texto,
+    value: texto,
+    line: u64,
+    column: u64,
+    start: u64,
+    finish: u64
+) -> NmlToken: {
+    retornar NmlToken(
+        kind = kind,
+        value = value,
+        line = line,
+        column = column,
+        start = start,
+        finish = finish
+    );
+};
+
+publico funcao nml_contar_tokens(valores: lista_NmlToken) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_nos(valores: lista_NmlNode) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_diagnosticos(valores: lista_NmlDiagnostic) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};

@@ -1,10 +1,10 @@
-importar ast(NmlNode);
-importar ast(NmlDiagnostic);
-importar ast(NmlResult);
-importar ast(nml_contar_diagnosticos);
-importar ast(NmlParseResult);
-importar parser(nml_parser_analisar);
-importar validacao(nml_validar);
+importar nml_ast(NmlNode);
+importar nml_ast(NmlDiagnostic);
+importar nml_ast(NmlResult);
+importar nml_ast(nml_contar_diagnosticos);
+importar nml_ast(NmlParseResult);
+importar nml_parser(nml_parser_analisar);
+importar nml_validacao(nml_validar);
 
 publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlParseResult: {
     retornar nml_parser_analisar(codigo);
