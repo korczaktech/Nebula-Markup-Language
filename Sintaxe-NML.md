@@ -91,7 +91,35 @@ nml raiz(exemplo): {
 };
 ```
 
-Um elemento é declarado pelo nome do tipo, seguido obrigatoriamente de um identificador entre parênteses. O conteúdo pode ser um valor direto ou um bloco com propriedades e elementos filhos.
+Um elemento é declarado pelo nome do tipo, seguido de um identificador obrigatório e, opcionalmente, de uma declaração de tipo após uma vírgula.
+
+A forma geral é:
+
+```nml
+elemento(identificador): {};
+elemento(identificador, declaracao): {};
+```
+
+O segundo argumento informa explicitamente a categoria sintática do conteúdo ou da estrutura declarada. Ele é opcional: quando omitido, o parser deverá inferir a categoria a partir da forma do conteúdo, conforme as regras que ainda serão definidas.
+
+Exemplos:
+
+```nml
+painel(principal, objeto): {
+    titulo: "Painel";
+    visivel: verdadeiro;
+};
+
+texto(mensagem, texto): "Olá, mundo!";
+
+texto(resultado, expressao): { usuario.nome + " - " + usuario.id };
+
+lista(produtos, lista): ["teclado", "mouse"];
+
+configuracao(aplicacao, referencia): @configuracoes.principal;
+```
+
+A declaração de tipo não substitui o identificador. O primeiro argumento continua identificando o elemento; o segundo, quando presente, declara o tipo.
 
 ## 5. Abertura, fechamento e elementos vazios
 
@@ -106,13 +134,16 @@ imagem(logo): {
 botao(sem-conteudo): {};
 ```
 
-- Bloco: `nome(identificador): {` ... `};`.
+- Bloco sem declaração explícita: `nome(identificador): {` ... `};`.
+- Bloco com declaração explícita: `nome(identificador, declaracao): {` ... `};`.
 - Declaração simples: `nome(identificador): valor;`.
-- Elemento vazio: `nome(identificador): {};`.
+- Declaração simples tipada: `nome(identificador, declaracao): valor;`.
+- Elemento vazio: `nome(identificador): {};` ou `nome(identificador, declaracao): {};`.
 - O identificador entre parênteses é obrigatório em todos os elementos.
+- A declaração de tipo, após a vírgula, é opcional.
 - O fechamento de blocos com `};` é obrigatório.
 
-Um elemento vazio não apresenta conteúdo visual por si só.
+Um elemento vazio não apresenta conteúdo visual por si só. A declaração explícita não altera o formato de abertura ou fechamento do elemento.
 
 ## 6. Hierarquia e aninhamento
 
@@ -205,6 +236,8 @@ Formas sintáticas propostas:
 - Lista: valores separados por vírgula entre colchetes.
 - Objeto: propriedades dentro de chaves.
 - Referência: iniciada por `@`.
+
+Essas categorias também podem ser informadas opcionalmente como segundo argumento do elemento, por exemplo `painel(principal, objeto)` ou `texto(saida, expressao)`. A declaração indica a categoria esperada para o conteúdo; ela não muda a representação do valor.
 
 **Regras ainda a definir**
 - [Definir os tipos efetivamente suportados pelo núcleo.]
@@ -975,16 +1008,25 @@ botao(confirmar): {
 DOCUMENTO       = DECLARACAO_CARDINAL ;
 DECLARACAO_CARDINAL = "nml", DECLARACAO_RAIZ ;
 DECLARACAO_RAIZ = "raiz", IDENTIFICADOR, BLOCO ;
-ELEMENTO        = IDENTIFICADOR, BLOCO ;
-BLOCO           = ": {", { DECLARACAO | PROPRIEDADE }, "};" ;
-DECLARACAO      = ELEMENTO | DECLARACAO_SIMPLES ;
-DECLARACAO_SIMPLES = IDENTIFICADOR, "(", IDENTIFICADOR, ")", ":", VALOR, ";" ;
+ELEMENTO        = IDENTIFICADOR, "(", IDENTIFICADOR, [ ",", TIPO_DECLARACAO ], ")", ":",
+                  ( BLOCO | VALOR, ";" ) ;
+BLOCO           = "{", { DECLARACAO | PROPRIEDADE }, "}", ";" ;
+DECLARACAO      = ELEMENTO | DECLARACAO_CARDINAL | DECLARACAO_ESPECIAL ;
 PROPRIEDADE     = IDENTIFICADOR, ":", VALOR, ";" ;
+TIPO_DECLARACAO = "texto" | "inteiro" | "decimal" | "booleano" | "nulo"
+                | "cor" | "dimensao" | "duracao" | "lista" | "objeto"
+                | "expressao" | "referencia" ;
 IDENTIFICADOR   = LETRA, { LETRA | DIGITO | "_" | "-" } ;
 VALOR           = STRING | NUMERO | BOOLEANO | NULO | LISTA | OBJETO | EXPRESSAO | REFERENCIA ;
 ```
 
+A declaração de tipo é opcional e ocupa sempre a segunda posição dos parênteses: `elemento(identificador, tipo)`. O primeiro argumento permanece reservado ao identificador.
+
 **Regras ainda a definir**
+- [Definir se os nomes de tipo serão exatamente os listados ou se haverá outros.]
+- [Definir se o tipo declarado deve ser validado contra o conteúdo.]
+- [Definir o comportamento quando o tipo declarado não corresponder ao conteúdo.]
+- [Definir se tipos compostos ou tipos definidos pelo usuário serão permitidos.]
 - [Definir sensibilidade a maiúsculas e minúsculas.]
 - [Definir palavras reservadas e identificadores permitidos.]
 - [Definir comentários, tokens, operadores e precedência.]
