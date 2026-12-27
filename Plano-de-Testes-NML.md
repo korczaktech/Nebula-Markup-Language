@@ -1,0 +1,128 @@
+# Plano de Testes da Nebula Markup Language (NML)
+
+## 1. Objetivo
+
+Definir testes de conformidade por fase. Os testes de implementação serão escritos no ecossistema Nebula quando o código existir. Este documento não implementa código e não declara fases concluídas.
+
+## 2. Regras
+
+- Cada caso possui identificador estável.
+- Testes de aceitação usam arquivos .nml reais.
+- Testes negativos verificam código e localização do diagnóstico.
+- Testes de parser não dependem de backend gráfico.
+- Layout deve ser determinístico.
+- Testes web só executam com biblioteca web explicitamente habilitada.
+- A suíte não depende de rede.
+
+## 3. Fase 1 — Fundação
+
+### Lexer
+LEX-001 palavras-chave e identificadores.
+LEX-002 identificadores com hífen e sublinhado.
+LEX-003 inteiros, decimais e unidades.
+LEX-004 strings e escapes.
+LEX-005 comentários.
+LEX-006 caractere inválido.
+LEX-007 string ou comentário não terminado.
+LEX-008 UTF-8 inválido.
+
+### Parser
+PAR-001 documento mínimo.
+PAR-002 metadados.
+PAR-003 elemento com bloco.
+PAR-004 elemento com valor.
+PAR-005 elemento vazio.
+PAR-006 tipo opcional.
+PAR-007 objeto e expressão desambiguados.
+PAR-008 listas aninhadas.
+PAR-009 condicionais.
+PAR-010 senao sem se.
+PAR-011 repetição com e sem índice.
+PAR-012 terminador ausente.
+PAR-013 raiz duplicada.
+PAR-014 conteúdo antes da raiz.
+
+### Semântica
+SEM-001 identificadores duplicados entre irmãos.
+SEM-002 identificadores iguais em escopos distintos.
+SEM-003 referência válida.
+SEM-004 referência inexistente.
+SEM-005 referência ambígua.
+SEM-006 todas as categorias de tipo declarado.
+SEM-007 tipo incompatível.
+SEM-008 propriedade duplicada.
+SEM-009 propriedade desconhecida.
+SEM-010 ciclo de importação.
+SEM-011 caminho fora da raiz.
+SEM-012 versão incompatível.
+
+Critério: todos os exemplos normativos são analisados e validados; testes negativos produzem códigos e posições estáveis; AST preserva ordem, origem e tipo declarado/inferido.
+
+## 4. Fase 2 — Motor nativo
+
+### IR e runtime
+RUN-001 IR preserva hierarquia e ordem.
+RUN-002 escopos são criados e descartados.
+RUN-003 componente expande com parâmetros.
+RUN-004 componente recursivo é rejeitado.
+RUN-005 condicional reage à mudança de dependência.
+RUN-006 coleção vazia, unitária e múltipla.
+
+### Signals
+SIG-001 leitura registra dependência.
+SIG-002 escrita invalida dependentes.
+SIG-003 atualizações são agrupadas.
+SIG-004 somente subárvore afetada é atualizada.
+SIG-005 ciclo é diagnosticado.
+SIG-006 escrita em contexto somente leitura é rejeitada.
+
+### Layout
+LAY-001 mesma entrada produz mesma geometria.
+LAY-002 dp, px e percentual.
+LAY-003 dimensão automática.
+LAY-004 limites mínimo e máximo.
+LAY-005 alinhamento e distribuição.
+LAY-006 overflow e rolagem.
+LAY-007 adaptações responsivas.
+
+### Backend nativo
+NAT-001 elementos criam controles esperados.
+NAT-002 hierarquia visual corresponde à IR.
+NAT-003 eventos chegam ao handler.
+NAT-004 acessibilidade é mapeada.
+NAT-005 recurso ausente gera diagnóstico.
+NAT-006 backend funciona sem HTML.
+
+Critério: uma aplicação deve ser construída, exibida e atualizada no ambiente nativo com layout determinístico e Signals funcionais, sem gerar ou depender de HTML.
+
+## 5. Fase 3 — Biblioteca e ecossistema
+
+STD-001 módulos públicos documentados.
+STD-002 contratos de tipos e funções validados.
+STD-003 importações resolvem versões suportadas.
+WEB-001 conversão sem importação é rejeitada.
+WEB-002 conversão após importação e chamada explícitas.
+WEB-003 HTML5 e CSS são gerados.
+WEB-004 hierarquia e ordem preservadas.
+WEB-005 recurso sem equivalência gera diagnóstico.
+WEB-006 artefatos estáticos funcionam em hospedagem simples.
+WEB-007 saída determinística.
+INT-001 aplicação completa funciona.
+INT-002 importações múltiplas e cache.
+INT-003 diagnósticos consistentes.
+INT-004 documentação corresponde ao parser.
+INT-005 suíte de regressão completa.
+
+Critério: funcionamento nativo e geração de artefatos web somente mediante importação e chamada explícitas.
+
+## 6. Regressão
+
+Toda correção executa lexer, parser, validação semântica, exemplos normativos, testes negativos e suíte da fase afetada. Integração completa é obrigatória antes de release.
+
+## 7. Casos de borda
+
+Arquivo vazio; somente comentários; delimitadores aninhados; strings longas; listas e objetos vazios; profundidade excessiva; importações circulares; referências em escopos irmãos; Signal sem observadores; dependência circular; coleção vazia e reordenada; unidade incompatível; recurso ausente; versão não suportada.
+
+## 8. Fixtures
+
+Separar em validos, invalidos/lexico, invalidos/sintaxe, invalidos/semantica, integracao/nativo e integracao/web. Nenhuma fixture depende de recurso externo não versionado ou rede.

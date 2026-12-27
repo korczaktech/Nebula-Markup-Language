@@ -1,0 +1,73 @@
+# Roadmap Oficial — Nebula Markup Language (NML)
+
+Korczak Technologies
+
+**Princípio central:** NML é uma linguagem de marcação implementada integralmente em Nebula, prioritariamente voltada a interfaces nativas, especialmente ZenithOS. Nebula e NML são linguagens diferentes.
+
+## Distribuição
+
+- Fase 1 — Fundação da linguagem: 33,33%.
+- Fase 2 — Motor de interface nativa: 33,33%.
+- Fase 3 — Biblioteca padrão e ecossistema: 33,34%.
+
+## Fase 1 — Fundação da linguagem (33,33%)
+
+Entregas:
+- gramática formal normativa;
+- estrutura de documentos NML;
+- elementos, propriedades e tipos declarados;
+- hierarquia e escopos;
+- lexer, parser e AST;
+- validação sintática e semântica;
+- resolução de referências e importações;
+- diagnósticos;
+- testes de conformidade;
+- integração com o ecossistema Nebula.
+
+Critério: interpretar e validar documentos NML de acordo com a especificação.
+
+## Fase 2 — Motor de interface nativa (33,33%)
+
+Entregas:
+- representação intermediária;
+- runtime declarativo;
+- elementos visuais;
+- layout determinístico;
+- hierarquia visual;
+- estados e Signals;
+- eventos e atualização incremental;
+- recursos e ciclo de vida;
+- integração com ZenithOS;
+- renderização nativa sem HTML.
+
+Critério: construir e executar interfaces nativas funcionais utilizando NML.
+
+## Fase 3 — Biblioteca padrão e ecossistema (33,34%)
+
+Entregas:
+- biblioteca padrão oficial;
+- biblioteca de conversão NML para HTML;
+- geração HTML5 e CSS;
+- importação e chamada explícitas dos recursos web;
+- geração de artefatos estáticos;
+- compatibilidade com GitHub Pages;
+- testes completos de integração;
+- documentação oficial;
+- estabilização e versão inicial.
+
+Critério: NML funcional no ambiente nativo e capaz de gerar artefatos web por meio da biblioteca padrão explicitamente chamada.
+
+## Regras arquiteturais permanentes
+
+- Implementação integralmente em Nebula.
+- A gramática NML não é a gramática da linguagem Nebula.
+- HTML não será dependência do núcleo NML.
+- Foco principal em ZenithOS e aplicações nativas.
+- Layout determinístico.
+- Reatividade baseada em Signals.
+- Conversão HTML somente mediante importação e chamada explícita da biblioteca web.
+- Biblioteca web não é requisito do backend nativo.
+
+## Sequência
+
+Concluir integralmente a Fase 1 antes da Fase 2 e a Fase 2 antes da Fase 3. Cada fase terá testes automatizados, exemplos de aceitação e critérios objetivos.

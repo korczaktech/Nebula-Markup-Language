@@ -1,0 +1,129 @@
+# Diagnósticos e Validação da Nebula Markup Language (NML)
+
+## 1. Formato
+
+Cada diagnóstico possui código estável, severidade, fase, mensagem, arquivo, linha e coluna inicial, intervalo final opcional, nota e sugestão opcionais.
+
+Formato textual recomendado:
+
+~~~text
+arquivo.nml:12:5: erro NML-SYN-001: esperado terminador após declaração
+~~~
+
+Códigos não mudam com idioma ou texto da mensagem.
+
+## 2. Prefixos
+
+- NML-LEX: análise léxica.
+- NML-SYN: análise sintática.
+- NML-STR: estrutura.
+- NML-SEM: semântica.
+- NML-TYP: tipos.
+- NML-REF: referências.
+- NML-IMP: importações.
+- NML-RES: recursos.
+- NML-REA: reatividade.
+- NML-LAY: layout.
+- NML-PLT: plataforma.
+- NML-WEB: conversão web.
+- NML-RUN: execução.
+
+## 3. Léxico
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-LEX-001 | erro | caractere inválido |
+| NML-LEX-002 | erro | string não terminada |
+| NML-LEX-003 | erro | escape inválido |
+| NML-LEX-004 | erro | comentário de bloco não terminado |
+| NML-LEX-005 | erro | número malformado |
+| NML-LEX-006 | erro | unidade desconhecida |
+| NML-LEX-007 | erro | UTF-8 inválido |
+
+## 4. Sintaxe e estrutura
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-SYN-001 | erro | terminador ou delimitador ausente |
+| NML-SYN-002 | erro | declaração de elemento malformada |
+| NML-SYN-003 | erro | identificador ausente |
+| NML-SYN-004 | erro | tipo em posição inválida |
+| NML-SYN-005 | erro | expressão vazia ou incompleta |
+| NML-SYN-006 | erro | lista malformada |
+| NML-SYN-007 | erro | objeto malformado |
+| NML-SYN-008 | erro | condicional malformada |
+| NML-SYN-009 | erro | repetição malformada |
+| NML-STR-001 | erro | declaração cardinal ausente |
+| NML-STR-002 | erro | raiz duplicada |
+| NML-STR-003 | erro | conteúdo antes da raiz |
+| NML-STR-004 | erro | metadado fora da raiz |
+| NML-STR-005 | erro | senao sem se associado |
+
+## 5. Semântica, tipos e referências
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-SEM-001 | erro | identificador duplicado no escopo |
+| NML-SEM-002 | erro | elemento desconhecido no esquema |
+| NML-SEM-003 | erro | propriedade duplicada |
+| NML-SEM-004 | erro | propriedade desconhecida em esquema fechado |
+| NML-SEM-005 | erro | propriedade incompatível |
+| NML-TYP-001 | erro | tipo declarado incompatível com conteúdo |
+| NML-TYP-002 | erro | operação entre tipos incompatíveis |
+| NML-TYP-003 | erro | valor fora do intervalo |
+| NML-TYP-004 | erro | conversão implícita não permitida |
+| NML-REF-001 | erro | referência não resolvida |
+| NML-REF-002 | erro | referência ambígua |
+| NML-REF-003 | erro | referência fora do escopo |
+| NML-REF-004 | erro | membro inexistente |
+
+## 6. Importações e recursos
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-IMP-001 | erro | arquivo importado ausente |
+| NML-IMP-002 | erro | ciclo de importação |
+| NML-IMP-003 | erro | caminho fora da raiz permitida |
+| NML-IMP-004 | erro | biblioteca não registrada |
+| NML-RES-001 | erro | recurso ausente |
+| NML-RES-002 | erro | formato de recurso inválido |
+| NML-RES-003 | erro | caminho fora da raiz permitida |
+| NML-RES-004 | aviso | recurso opcional não utilizado |
+
+## 7. Reatividade, layout e plataforma
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-REA-001 | erro | escrita em Signal em contexto somente leitura |
+| NML-REA-002 | erro | dependência reativa circular |
+| NML-REA-003 | erro | estado fora do ciclo de vida |
+| NML-LAY-001 | erro | unidade incompatível |
+| NML-LAY-002 | erro | restrições contraditórias |
+| NML-LAY-003 | aviso | conteúdo excede área disponível |
+| NML-PLT-001 | erro | backend sem recurso obrigatório |
+| NML-PLT-002 | aviso | suporte parcial |
+| NML-PLT-003 | erro | componente nativo não registrado |
+
+## 8. Web e runtime
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-WEB-001 | erro | biblioteca web não importada |
+| NML-WEB-002 | erro | destino não suportado |
+| NML-WEB-003 | aviso | recurso sem equivalência web |
+| NML-WEB-004 | erro | caminho de saída inválido |
+| NML-RUN-001 | erro | falha de avaliação |
+| NML-RUN-002 | erro | divisão por zero |
+| NML-RUN-003 | erro | orçamento de execução excedido |
+| NML-RUN-004 | erro | função não registrada |
+| NML-RUN-005 | erro | handler falhou |
+| NML-RUN-006 | erro | versão incompatível |
+| NML-RUN-007 | erro | expansão de componente falhou |
+
+## 9. Recuperação
+
+O parser pode continuar após erro quando encontrar ponto seguro: ponto e vírgula, fechamento de bloco, início reconhecível de declaração ou fim do arquivo. Nós recuperados são marcados como inválidos e nunca entram na IR executável.
+
+## 10. Severidade e segurança
+
+Erros impedem execução ou geração de artefatos. Avisos permitem continuar. Modo estrito pode elevar avisos selecionados a erros sem alterar seus códigos. Diagnósticos não incluem segredos, tokens ou conteúdo sensível.
