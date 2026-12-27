@@ -39,15 +39,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/nebula" version
 
-      - name: Validar modulos da NML
+      - name: Validar o projeto completo da NML
         run: |
-          nebula check source/runtime_texto.nbx
-          nebula check source/nml_runtime.nbx
-          nebula check source/nml_ast.nbx
-          nebula check source/nml_lexer.nbx
-          nebula check source/nml_parser.nbx
-          nebula check source/nml_validacao.nbx
-          nebula check source/nml.nbx
           nebula check source/testes_fase1.nbx
 
       - name: Executar testes da Fase 1
