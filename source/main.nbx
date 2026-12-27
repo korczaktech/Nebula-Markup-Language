@@ -464,38 +464,35 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     };
 
     enquanto (nml_lex_tem_atual() e nao nml_lex_estado.falhou): {
-        nml_lex_estado = nml_lex_espacos(nml_lex_estado);
+        nml_lex_espacos();
         se (nao nml_lex_tem_atual()): {
             parar;
         };
 
-        var comentario: NmlLexerStep = nml_lex_comentario(nml_lex_estado);
-        se (comentario.consumiu): {
-            nml_lex_estado = comentario.estado;
+        se (nml_lex_comentario()): {
+            continuar;
+        };
+
+        var atual: car = nml_lex_atual();
+        se (nml_letra(atual)): {
+            nml_lex_identificador();
         };
         senao: {
-            var atual: car = nml_lex_atual(nml_lex_estado);
-            se (nml_letra(atual)): {
-                nml_lex_estado = nml_lex_identificador(nml_lex_estado);
+            se (nml_digito(atual)): {
+                nml_lex_numero();
             };
             senao: {
-                se (nml_digito(atual)): {
-                    nml_lex_estado = nml_lex_numero(nml_lex_estado);
+                se (atual == '"'): {
+                    nml_lex_texto();
                 };
                 senao: {
-                    se (atual == '"'): {
-                        nml_lex_estado = nml_lex_texto(nml_lex_estado);
-                    };
-                    senao: {
-                        nml_lex_estado = nml_lex_simbolo(nml_lex_estado);
-                    };
+                    nml_lex_simbolo();
                 };
             };
         };
     };
 
     se (nml_lex_estado.falhou): {
-        exibir_linha("LEXER_FALHOU");
         retornar falso;
     };
 
