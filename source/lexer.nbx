@@ -3,6 +3,7 @@ importar ast(NmlDiagnostic);
 importar ast(NmlLexResult);
 importar ast(nml_token);
 importar ast(nml_diagnostic);
+importar ast(nml_contar_tokens);
 importar runtime(nml_tamanho_bytes);
 importar runtime(nml_caractere_em_byte);
 importar runtime(nml_tamanho_bytes_car);
@@ -317,7 +318,7 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> NmlLexResult: {
                 };
             };
         };
-        se (tamanho_lista(nml_lex_tokens) > 250000): {
+        se (nml_contar_tokens(nml_lex_tokens) > 250000): {
             nml_lex_falhar("NML-LEX-009", "Limite de tokens excedido.", nml_lex_linha, nml_lex_coluna);
         };
     };

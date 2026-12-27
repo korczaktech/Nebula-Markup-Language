@@ -108,3 +108,21 @@ publico funcao nml_token(
         finish = finish
     );
 };
+
+publico funcao nml_contar_tokens(valores: lista_NmlToken) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_nos(valores: lista_NmlNode) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_diagnosticos(valores: lista_NmlDiagnostic) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};

@@ -1,6 +1,7 @@
 importar ast(NmlNode);
 importar ast(NmlDiagnostic);
 importar ast(NmlResult);
+importar ast(nml_contar_diagnosticos);
 importar ast(NmlParseResult);
 importar parser(nml_parser_analisar);
 importar validacao(nml_validar);
@@ -20,7 +21,7 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
     };
     var diagnosticos: lista_NmlDiagnostic = nml_validar(analise.root);
     retornar NmlResult(
-        ok = tamanho_lista(diagnosticos) == 0,
+        ok = nml_contar_diagnosticos(diagnosticos) == 0,
         root = analise.root,
         diagnostics = diagnosticos
     );

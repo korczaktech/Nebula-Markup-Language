@@ -6,6 +6,7 @@ importar ast(NmlLexResult);
 importar ast(nml_node);
 importar ast(nml_node_empty);
 importar ast(nml_diagnostic);
+importar ast(nml_contar_tokens);
 importar lexer(nml_lexer_tokenizar);
 
 global variavel nml_parser_tokens: lista_NmlToken = [];
@@ -24,14 +25,14 @@ funcao nml_parser_atual() -> NmlToken: {
 };
 
 funcao nml_parser_proximo() -> NmlToken: {
-    se (nml_parser_indice + 1 >= tamanho_lista(nml_parser_tokens)): {
+    se (nml_parser_indice + 1 >= nml_contar_tokens(nml_parser_tokens)): {
         retornar nml_parser_atual();
     };
     retornar nml_parser_tokens[nml_parser_indice + 1];
 };
 
 funcao nml_parser_segundo_proximo() -> NmlToken: {
-    se (nml_parser_indice + 2 >= tamanho_lista(nml_parser_tokens)): {
+    se (nml_parser_indice + 2 >= nml_contar_tokens(nml_parser_tokens)): {
         retornar nml_parser_atual();
     };
     retornar nml_parser_tokens[nml_parser_indice + 2];

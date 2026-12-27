@@ -1,6 +1,7 @@
 importar ast(NmlNode);
 importar ast(NmlDiagnostic);
 importar ast(nml_diagnostic);
+importar ast(nml_contar_nos);
 importar runtime(nml_tamanho_bytes);
 importar runtime(nml_caractere_em_byte);
 importar runtime(nml_tamanho_bytes_car);
@@ -120,10 +121,10 @@ funcao nml_validacao_referencia(no: NmlNode) -> vazio: {
 
 funcao nml_validacao_escopo(no: NmlNode) -> vazio: {
     var indice: u64 = 0;
-    enquanto (indice < tamanho_lista(no.children)): {
+    enquanto (indice < nml_contar_nos(no.children)): {
         var atual: NmlNode = no.children[indice];
         var outro_indice: u64 = indice + 1;
-        enquanto (outro_indice < tamanho_lista(no.children)): {
+        enquanto (outro_indice < nml_contar_nos(no.children)): {
             var outro: NmlNode = no.children[outro_indice];
             se (atual.kind == "element" e outro.kind == "element" e atual.name == outro.name): {
                 nml_validacao_adicionar(
@@ -170,7 +171,7 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
             );
         };
         senao: {
-            se (tamanho_lista(no.children) == 0): {
+            se (nml_contar_nos(no.children) == 0): {
                 nml_validacao_adicionar("NML-TYP-001", "Elemento tipado sem conteudo.", no);
             };
             senao: {
@@ -197,7 +198,7 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
     };
 
     se (no.kind == "element" e no.value == "importar"): {
-        se (tamanho_lista(no.children) == 0): {
+        se (nml_contar_nos(no.children) == 0): {
             nml_validacao_adicionar("NML-IMP-005", "Importacao sem declaracao de origem.", no);
         };
         senao: {
@@ -207,7 +208,7 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
                 se (propriedade.kind == "property" e
                     (propriedade.name == "arquivo" ou propriedade.name == "biblioteca")): {
                     tem_origem = verdadeiro;
-                    se (propriedade.name == "arquivo" e tamanho_lista(propriedade.children) > 0): {
+                    se (propriedade.name == "arquivo" e nml_contar_nos(propriedade.children) > 0): {
                         var valor_caminho: NmlNode = propriedade.children[0];
                         se (valor_caminho.kind == "literal" e
                             nao nml_validacao_caminho_seguro(valor_caminho.value)): {
