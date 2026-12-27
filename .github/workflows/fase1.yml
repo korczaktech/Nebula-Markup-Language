@@ -44,10 +44,10 @@ jobs:
 
       - name: Validar o projeto completo da NML
         run: |
-          nebula check source/testes_fase1.nbx
+          nebula check source/main.nbx
 
       - name: Executar testes da Fase 1
         run: |
-          saida="$(nebula run source/testes_fase1.nbx)"
+          saida="$(nebula run source/main.nbx)"
           printf '%s\n' "$saida"
           test "$saida" = "NML_FASE1_TESTES_OK"
