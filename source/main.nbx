@@ -602,10 +602,10 @@ funcao nml_parser_novo(
 
 funcao nml_parser_precedencia(operador: texto) -> u64: {
     combinar operador: {
-        caso "=": { retornar 1; };
-        caso "ou": { retornar 2; };
-        caso "e": { retornar 3; };
-        caso "==": { retornar 4; };
+        caso "=": { retornar 11; };
+        caso "ou": { retornar 12; };
+        caso "e": { retornar 13; };
+        caso "==": { retornar 14; };
         caso "!=": { retornar 4; };
         caso "<": { retornar 5; };
         caso "<=": { retornar 5; };

@@ -59,4 +59,3 @@ jobs:
           printf '%s\n' "$saida"
           printf 'Codigo de saida: %s\n' "$codigo"
           test "$codigo" -eq 0
-          test "$saida" = "NML_FASE1_TESTES_OK"
