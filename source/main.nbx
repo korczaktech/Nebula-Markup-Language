@@ -1,3 +1,4 @@
+// Revalida a execucao do parser NML.
 importar sistema(exibir_linha);
 
 importar runtime_texto(tamanho_bytes_texto);
