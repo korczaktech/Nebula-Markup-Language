@@ -52,6 +52,11 @@ jobs:
 
       - name: Executar testes da Fase 1
         run: |
-          saida="$("$RUNNER_TEMP/nebula-stage2" run source/main.nbx)"
+          set +e
+          saida="$("$RUNNER_TEMP/nebula-stage2" run source/main.nbx 2>&1)"
+          codigo=$?
+          set -e
           printf '%s\n' "$saida"
+          printf 'Codigo de saida: %s\n' "$codigo"
+          test "$codigo" -eq 0
           test "$saida" = "NML_FASE1_TESTES_OK"
