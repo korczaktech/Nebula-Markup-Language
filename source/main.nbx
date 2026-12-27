@@ -187,7 +187,7 @@ estrutura NmlLexerState: {
     diagnostico: NmlDiagnostic;
 };
 
-variavel nml_lex_estado: NmlLexerState = NmlLexerState(
+global variavel nml_lex_estado: NmlLexerState = NmlLexerState(
     codigo = "",
     total = 0,
     posicao = 0,
@@ -504,10 +504,10 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
 };
 
 
-variavel nml_parser_tokens: lista_NmlToken = [];
-variavel nml_parser_indice: u64 = 0;
-variavel nml_parser_falhou: booleano = falso;
-variavel nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
+global variavel nml_parser_tokens: lista_NmlToken = [];
+global variavel nml_parser_indice: u64 = 0;
+global variavel nml_parser_falhou: booleano = falso;
+global variavel nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
     code = "",
     severity = "erro",
     message = "",
@@ -916,9 +916,9 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
 };
 
 
-variavel nml_validacao_diagnosticos: lista_NmlDiagnostic = [];
-variavel nml_validacao_nomes: lista_texto = [];
-variavel nml_validacao_total: u64 = 0;
+global variavel nml_validacao_diagnosticos: lista_NmlDiagnostic = [];
+global variavel nml_validacao_nomes: lista_texto = [];
+global variavel nml_validacao_total: u64 = 0;
 
 funcao nml_validacao_contem(valores: lista_texto, procurado: texto) -> booleano: {
     para (valor em valores): {
