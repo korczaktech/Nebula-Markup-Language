@@ -9,10 +9,10 @@ importar nml_ast(nml_diagnostic);
 importar nml_ast(nml_contar_tokens);
 importar nml_lexer(nml_lexer_tokenizar);
 
-global variavel nml_parser_tokens: lista_NmlToken = [];
-global variavel nml_parser_indice: u64 = 0;
-global variavel nml_parser_falhou: booleano = falso;
-global variavel nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
+global nome_iteracao nml_parser_tokens: lista_NmlToken = [];
+global nome_iteracao nml_parser_indice: u64 = 0;
+global nome_iteracao nml_parser_falhou: booleano = falso;
+global nome_iteracao nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
     code = "",
     severity = "erro",
     message = "",
@@ -338,17 +338,17 @@ funcao nml_parser_condicional() -> NmlNode: {
 funcao nml_parser_repeticao() -> NmlNode: {
     var inicio: NmlToken = nml_parser_avancar();
     nml_parser_esperar("(");
-    var variavel: texto = "";
+    var nome_iteracao: texto = "";
     var indice: texto = "";
     se (nml_parser_eh("(")): {
         nml_parser_avancar();
-        variavel = nml_parser_nome_esperado();
+        nome_iteracao = nml_parser_nome_esperado();
         nml_parser_esperar(",");
         indice = nml_parser_nome_esperado();
         nml_parser_esperar(")");
     };
     senao: {
-        variavel = nml_parser_nome_esperado();
+        nome_iteracao = nml_parser_nome_esperado();
     };
     nml_parser_esperar("em");
     var iteravel: NmlNode = nml_parser_expressao(1);
@@ -356,7 +356,7 @@ funcao nml_parser_repeticao() -> NmlNode: {
     nml_parser_esperar(":");
     var corpo: NmlNode = nml_parser_bloco_elementos();
     nml_parser_esperar(";");
-    retornar nml_parser_novo("for", variavel, indice, "", [iteravel, corpo], inicio);
+    retornar nml_parser_novo("for", nome_iteracao, indice, "", [iteravel, corpo], inicio);
 };
 
 funcao nml_parser_item(raiz: booleano) -> NmlNode: {
