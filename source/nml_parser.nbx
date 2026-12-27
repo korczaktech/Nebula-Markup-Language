@@ -9,10 +9,10 @@ importar nml_ast(nml_diagnostic);
 importar nml_ast(nml_contar_tokens);
 importar nml_lexer(nml_lexer_tokenizar);
 
-global nome_iteracao nml_parser_tokens: lista_NmlToken = [];
-global nome_iteracao nml_parser_indice: u64 = 0;
-global nome_iteracao nml_parser_falhou: booleano = falso;
-global nome_iteracao nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
+global variavel nml_parser_tokens: lista_NmlToken = [];
+global variavel nml_parser_indice: u64 = 0;
+global variavel nml_parser_falhou: booleano = falso;
+global variavel nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
     code = "",
     severity = "erro",
     message = "",
