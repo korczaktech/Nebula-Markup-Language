@@ -1,4 +1,4 @@
-importar nml(NmlResult);
+importar nml_ast(NmlResult);
 importar nml(nml_analisar);
 
 funcao principal() -> i32: {
