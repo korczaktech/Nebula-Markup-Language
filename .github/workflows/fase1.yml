@@ -39,8 +39,7 @@ jobs:
 
       - name: Construir o Stage2 atualizado
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes build-essential
+          command -v cc
           test -x nebula/build/nebula-stage2
           timeout 300s nebula/build/nebula-stage2 emit-c nebula/source/main.nbx -o "$RUNNER_TEMP/nebula-stage2.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nebula-stage2.c" -o "$RUNNER_TEMP/nebula-stage2" -lm
