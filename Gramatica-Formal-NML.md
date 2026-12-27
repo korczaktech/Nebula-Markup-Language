@@ -5,7 +5,7 @@
 ## 1. Convenções lexicais
 
 ~~~ebnf
-LETRA              = "A"…"Z" | "a"…"z" ;
+LETRA              = letra Unicode ;
 DIGITO             = "0"…"9" ;
 IDENT_INICIO       = LETRA | "_" ;
 IDENT_CONT         = LETRA | DIGITO | "_" | "-" ;

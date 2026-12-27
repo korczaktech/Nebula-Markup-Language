@@ -12,6 +12,7 @@ importar runtime(nml_espaco);
 importar runtime(nml_digito);
 importar runtime(nml_letra);
 importar runtime(nml_identificador_continuacao);
+importar runtime(nml_alfabetico);
 
 global variavel nml_lex_codigo: texto = "";
 global variavel nml_lex_total: u64 = 0;
@@ -185,10 +186,7 @@ funcao nml_lex_numero() -> vazio: {
     };
     senao: {
         var sufixo: texto = "";
-        enquanto (nml_lex_tem_atual() e (
-            (nml_lex_atual() >= 'a' e nml_lex_atual() <= 'z') ou
-            (nml_lex_atual() >= 'A' e nml_lex_atual() <= 'Z')
-        )): {
+        enquanto (nml_lex_tem_atual() e nml_alfabetico(nml_lex_atual())): {
             sufixo = sufixo + nml_car_para_texto(nml_lex_avancar());
         };
         se (sufixo == "px" ou sufixo == "dp"): {

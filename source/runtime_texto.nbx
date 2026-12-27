@@ -1,0 +1,145 @@
+publico estrutura ResultadoInteiro: {
+    ok: booleano,
+    valor: texto;
+};
+publico estrutura ResultadoDecimal: {
+    ok: booleano,
+    valor: d64,
+    finito: booleano;
+};
+funcao caractere_digito(valor: u64) -> car: {
+    combinar valor: {
+        caso 0: { retornar '0'; };
+        caso 1: { retornar '1'; };
+        caso 2: { retornar '2'; };
+        caso 3: { retornar '3'; };
+        caso 4: { retornar '4'; };
+        caso 5: { retornar '5'; };
+        caso 6: { retornar '6'; };
+        caso 7: { retornar '7'; };
+        caso 8: { retornar '8'; };
+        caso 9: { retornar '9'; };
+        padrao: { retornar '0'; };
+    };
+};
+
+publico funcao texto_de_u64(valor: u64) -> texto: {
+    se (valor < 10): {
+        retornar car_para_texto(caractere_digito(valor));
+    };
+
+    retornar texto_de_u64(valor / 10) + car_para_texto(caractere_digito(valor % 10));
+};
+
+publico funcao arquivo_anexar_texto(caminho: texto, conteudo: texto) -> booleano: {
+    retornar arquivo_anexar_texto(caminho, conteudo);
+};
+
+publico funcao texto_anexar_linha_mutavel(base: texto, nivel: u64, conteudo: texto) -> texto: {
+    retornar texto_anexar_linha_mutavel(base, nivel, conteudo);
+};
+
+publico funcao texto_liberar_mutavel(valor: texto) -> vazio: {
+    texto_liberar_mutavel(valor);
+};
+
+
+publico funcao tamanho_bytes_texto(valor: texto) -> u64: {
+    retornar tamanho_bytes_texto(valor);
+};
+
+publico funcao caractere_em_byte(valor: texto, indice: u64) -> car: {
+    retornar caractere_em_byte(valor, indice);
+};
+
+publico funcao tamanho_texto(valor: texto) -> u64: {
+    retornar tamanho_texto(valor);
+};
+
+publico funcao caracteres_texto(valor: texto) -> lista_car: {
+    retornar caracteres_texto(valor);
+};
+
+publico funcao tamanho_lista_car(valores: lista_car) -> u64: {
+    retornar tamanho_lista_car(valores);
+};
+
+publico funcao tamanho_bytes_car(valor: car) -> u64: {
+    retornar tamanho_bytes_car(valor);
+};
+
+publico funcao eh_espaco(valor: car) -> booleano: {
+    retornar eh_espaco(valor);
+};
+
+publico funcao eh_alfabetico(valor: car) -> booleano: {
+    retornar eh_alfabetico(valor);
+};
+
+publico funcao eh_digito_ascii(valor: car) -> booleano: {
+    retornar eh_digito_ascii(valor);
+};
+
+publico funcao car_para_texto(valor: car) -> texto: {
+    retornar car_para_texto(valor);
+};
+
+publico funcao juntar_caracteres(valores: lista_car) -> texto: {
+    retornar juntar_caracteres(valores);
+};
+
+publico funcao comeca_com(valor: texto, prefixo: texto) -> booleano: {
+    retornar comeca_com(valor, prefixo);
+};
+
+publico funcao remover_prefixo(valor: texto, prefixo: texto) -> texto: {
+    retornar remover_prefixo(valor, prefixo);
+};
+
+publico funcao contem_texto(valor: texto, procurado: texto) -> booleano: {
+    retornar contem_texto(valor, procurado);
+};
+
+publico funcao substituir_texto(valor: texto, origem: texto, destino: texto) -> texto: {
+    retornar substituir_texto(valor, origem, destino);
+};
+
+publico funcao converter_i128(valor: texto) -> ResultadoInteiro: {
+    retornar converter_i128(valor);
+};
+
+publico funcao operar_i128(esquerda: texto, operador: texto, direita: texto) -> ResultadoInteiro: {
+    retornar operar_i128(esquerda, operador, direita);
+};
+
+publico funcao comparar_i128(esquerda: texto, operador: texto, direita: texto) -> booleano: {
+    retornar comparar_i128(esquerda, operador, direita);
+};
+
+publico funcao texto_de_d64(valor: d64) -> texto: {
+    retornar texto_de_d64(valor);
+};
+
+publico funcao arquivo_existe(caminho: texto) -> booleano: {
+    retornar arquivo_existe(caminho);
+};
+
+publico funcao diretorio_de(caminho: texto) -> texto: {
+    retornar diretorio_de(caminho);
+};
+
+publico funcao juntar_caminho(diretorio: texto, parte: texto) -> texto: {
+    retornar juntar_caminho(diretorio, parte);
+};
+
+publico funcao caminho_canonico(caminho: texto) -> texto: {
+    retornar caminho_canonico(caminho);
+};
+
+publico funcao caminho_dentro_de(raiz: texto, caminho: texto) -> booleano: {
+    retornar caminho_dentro_de(raiz, caminho);
+};
+
+publico funcao converter_d64(valor: texto) -> ResultadoDecimal: {
+    retornar converter_d64(valor);
+};

@@ -1,3 +1,11 @@
+importar runtime_texto(tamanho_bytes_texto);
+importar runtime_texto(caractere_em_byte);
+importar runtime_texto(tamanho_bytes_car);
+importar runtime_texto(car_para_texto);
+importar runtime_texto(eh_espaco);
+importar runtime_texto(eh_digito_ascii);
+importar runtime_texto(eh_alfabetico);
+
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
     retornar tamanho_bytes_texto(valor);
 };
@@ -19,12 +27,15 @@ publico funcao nml_espaco(valor: car) -> booleano: {
 };
 
 publico funcao nml_digito(valor: car) -> booleano: {
-    retornar valor >= '0' e valor <= '9';
+    retornar eh_digito_ascii(valor);
 };
 
 publico funcao nml_letra(valor: car) -> booleano: {
-    retornar (valor >= 'a' e valor <= 'z') ou
-        (valor >= 'A' e valor <= 'Z') ou valor == '_';
+    retornar eh_alfabetico(valor) ou valor == '_';
+};
+
+publico funcao nml_alfabetico(valor: car) -> booleano: {
+    retornar eh_alfabetico(valor);
 };
 
 publico funcao nml_identificador_continuacao(valor: car) -> booleano: {

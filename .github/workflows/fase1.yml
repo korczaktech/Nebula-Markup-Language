@@ -41,6 +41,7 @@ jobs:
 
       - name: Validar modulos da NML
         run: |
+          nebula check source/runtime_texto.nbx
           nebula check source/runtime.nbx
           nebula check source/ast.nbx
           nebula check source/lexer.nbx
