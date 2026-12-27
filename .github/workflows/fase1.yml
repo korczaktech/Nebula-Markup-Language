@@ -32,10 +32,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Instalar Nebula
-        env:
-          NEBULA_VERSION: v0.2.0
         run: |
-          curl --fail --location --silent --show-error https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          mkdir -p "$HOME/.local/bin" "$RUNNER_TEMP/nebula"
+          curl --retry 5 --retry-all-errors --retry-delay 2 --fail --location --silent --show-error https://github.com/korczaktech/Nebula/releases/download/v0.2.0/nebula-linux-x86_64.tar.gz --output "$RUNNER_TEMP/nebula/nebula-linux-x86_64.tar.gz"
+          curl --retry 5 --retry-all-errors --retry-delay 2 --fail --location --silent --show-error https://github.com/korczaktech/Nebula/releases/download/v0.2.0/SHA256SUMS --output "$RUNNER_TEMP/nebula/SHA256SUMS"
+          grep -F "  nebula-linux-x86_64.tar.gz" "$RUNNER_TEMP/nebula/SHA256SUMS" | (cd "$RUNNER_TEMP/nebula" && sha256sum --check --status -)
+          tar -xzf "$RUNNER_TEMP/nebula/nebula-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/nebula"
+          install -m 0755 "$RUNNER_TEMP/nebula/nebula/nebula" "$HOME/.local/bin/nebula"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/nebula" version
 
