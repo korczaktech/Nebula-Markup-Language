@@ -1,0 +1,56 @@
+name: NML Fase 1
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "source/**"
+      - "testes/**"
+      - ".github/workflows/fase1.yml"
+      - "*.md"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "source/**"
+      - "testes/**"
+      - ".github/workflows/fase1.yml"
+      - "*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Compilar e testar a implementacao NML em Nebula
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Baixar NML
+        uses: actions/checkout@v4
+
+      - name: Instalar Nebula
+        env:
+          NEBULA_VERSION: v0.2.0
+        run: |
+          curl --fail --location --silent --show-error https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/nebula" version
+
+      - name: Validar modulos da NML
+        run: |
+          nebula check source/runtime.nbx
+          nebula check source/ast.nbx
+          nebula check source/lexer.nbx
+          nebula check source/parser.nbx
+          nebula check source/validacao.nbx
+          nebula check source/nml.nbx
+          nebula check source/testes_fase1.nbx
+
+      - name: Executar testes da Fase 1
+        run: |
+          saida="$(nebula run source/testes_fase1.nbx)"
+          printf '%s\n' "$saida"
+          test "$saida" = "NML_FASE1_TESTES_OK"

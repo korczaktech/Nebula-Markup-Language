@@ -1,0 +1,27 @@
+importar ast(NmlNode);
+importar ast(NmlDiagnostic);
+importar ast(NmlResult);
+importar ast(NmlParseResult);
+importar parser(nml_parser_analisar);
+importar validacao(nml_validar);
+
+publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlParseResult: {
+    retornar nml_parser_analisar(codigo);
+};
+
+publico funcao nml_analisar(codigo: texto) -> NmlResult: {
+    var analise: NmlParseResult = nml_parser_analisar(codigo);
+    se (nao analise.ok): {
+        retornar NmlResult(
+            ok = falso,
+            root = analise.root,
+            diagnostics = [analise.diagnostic]
+        );
+    };
+    var diagnosticos: lista_NmlDiagnostic = nml_validar(analise.root);
+    retornar NmlResult(
+        ok = tamanho_lista(diagnosticos) == 0,
+        root = analise.root,
+        diagnostics = diagnosticos
+    );
+};

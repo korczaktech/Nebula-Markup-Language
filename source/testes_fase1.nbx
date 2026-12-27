@@ -1,0 +1,54 @@
+importar nml(NmlResult);
+importar nml(nml_analisar);
+
+funcao principal() -> i32: {
+    var documento_valido: texto = "nml raiz(aplicacao): {" +
+        "arquivo(unico): \"aplicacao.nml\";" +
+        "versao(unico): \"1.0.0\";" +
+        "janela(principal): {" +
+        "titulo: \"Exemplo\";" +
+        "largura: 800dp;" +
+        "texto(titulo, texto): \"Nebula Markup Language\";" +
+        "texto(resultado, expressao): { usuario.nome + \" - \" + usuario.id };" +
+        "lista(produtos, lista): [\"teclado\", \"mouse\"];" +
+        "painel(configuracao, objeto): { alinhamento: \"centro\"; visivel: verdadeiro; };" +
+        "se(verdadeiro): { texto(ativo): \"Ativo\"; }; " +
+        "senao: { texto(inativo): \"Inativo\"; };" +
+        "para((produto, indice) em produtos): { texto(nome): { produto.nome }; };" +
+        "};" +
+        "};";
+    var resultado_valido: NmlResult = nml_analisar(documento_valido);
+    se (nao resultado_valido.ok): {
+        exibir("FALHA: documento valido foi rejeitado.");
+        retornar 1;
+    };
+
+    var documento_duplicado: texto = "nml raiz(aplicacao): {" +
+        "texto(mensagem): \"A\";" +
+        "texto(mensagem): \"B\";" +
+        "};";
+    var resultado_duplicado: NmlResult = nml_analisar(documento_duplicado);
+    se (resultado_duplicado.ok): {
+        exibir("FALHA: identificador duplicado foi aceito.");
+        retornar 2;
+    };
+
+    var documento_tipo_invalido: texto = "nml raiz(aplicacao): {" +
+        "texto(mensagem, inteiro): \"nao e inteiro\";" +
+        "};";
+    var resultado_tipo: NmlResult = nml_analisar(documento_tipo_invalido);
+    se (resultado_tipo.ok): {
+        exibir("FALHA: tipo incompatível foi aceito.");
+        retornar 3;
+    };
+
+    var documento_sintaxe_invalida: texto = "nml raiz(aplicacao) { };";
+    var resultado_sintaxe: NmlResult = nml_analisar(documento_sintaxe_invalida);
+    se (resultado_sintaxe.ok): {
+        exibir("FALHA: sintaxe invalida foi aceita.");
+        retornar 4;
+    };
+
+    exibir("NML_FASE1_TESTES_OK");
+    retornar 0;
+};

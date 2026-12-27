@@ -1,0 +1,32 @@
+publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
+    retornar tamanho_bytes_texto(valor);
+};
+
+publico funcao nml_caractere_em_byte(valor: texto, indice: u64) -> car: {
+    retornar caractere_em_byte(valor, indice);
+};
+
+publico funcao nml_tamanho_bytes_car(valor: car) -> u64: {
+    retornar tamanho_bytes_car(valor);
+};
+
+publico funcao nml_car_para_texto(valor: car) -> texto: {
+    retornar car_para_texto(valor);
+};
+
+publico funcao nml_espaco(valor: car) -> booleano: {
+    retornar valor == ' ' ou valor == '\t' ou valor == '\n' ou valor == '\r';
+};
+
+publico funcao nml_digito(valor: car) -> booleano: {
+    retornar valor >= '0' e valor <= '9';
+};
+
+publico funcao nml_letra(valor: car) -> booleano: {
+    retornar (valor >= 'a' e valor <= 'z') ou
+        (valor >= 'A' e valor <= 'Z') ou valor == '_';
+};
+
+publico funcao nml_identificador_continuacao(valor: car) -> booleano: {
+    retornar nml_letra(valor) ou nml_digito(valor) ou valor == '-';
+};
