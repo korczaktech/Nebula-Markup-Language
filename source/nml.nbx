@@ -26,3 +26,8 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
         diagnostics = diagnosticos
     );
 };
+
+publico funcao nml_documento_valido(codigo: texto) -> booleano: {
+    var resultado: NmlResult = nml_analisar(codigo);
+    retornar resultado.ok;
+};
