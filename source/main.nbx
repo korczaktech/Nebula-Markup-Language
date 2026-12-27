@@ -895,7 +895,9 @@ funcao nml_parser_raiz() -> NmlNode: {
 };
 
 publico funcao nml_parser_analisar(codigo: texto) -> NmlParseResult: {
+    exibir_linha("PARSER_INICIO");
     var lexico: NmlLexResult = nml_lexer_tokenizar(codigo);
+    exibir_linha("PARSER_LEXER_RETORNOU");
     se (nao lexico.ok): {
         retornar NmlParseResult(ok = falso, root = nml_node_empty(), diagnostic = lexico.diagnostic);
     };
@@ -903,7 +905,9 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlParseResult: {
     nml_parser_indice = 0;
     nml_parser_falhou = falso;
     nml_parser_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
+    exibir_linha("PARSER_RAIZ_INICIO");
     var raiz: NmlNode = nml_parser_raiz();
+    exibir_linha("PARSER_RAIZ_FIM");
     se (nml_parser_falhou): {
         retornar NmlParseResult(ok = falso, root = nml_node_empty(), diagnostic = nml_parser_diagnostico);
     };
