@@ -31,7 +31,10 @@ Comentários de linha começam por duas barras e terminam na quebra de linha. Co
 
 ~~~ebnf
 DOCUMENTO              = ESPACOS, DECLARACAO_CARDINAL, ESPACOS, FIM_ARQUIVO ;
-DECLARACAO_CARDINAL    = "nml", ESPACOS, "raiz", ARGUMENTOS, ":", BLOCO ;
+DECLARACAO_CARDINAL    = "nml", ESPACOS, "raiz", ARGUMENTO_RAIZ, ":", BLOCO_RAIZ ;
+ARGUMENTO_RAIZ         = "(", IDENTIFICADOR, ")" ;
+BLOCO_RAIZ             = "{", ESPACOS, { ITEM_RAIZ }, ESPACOS, "}", ";" ;
+ITEM_RAIZ              = METADADO_RAIZ | ITEM_BLOCO ;
 BLOCO                  = "{", ESPACOS, { ITEM_BLOCO }, ESPACOS, "}", ";" ;
 ITEM_BLOCO             = DECLARACAO_ELEMENTO | DECLARACAO_CONTROLE | PROPRIEDADE ;
 DECLARACAO_ELEMENTO    = IDENTIFICADOR, ARGUMENTOS, ":", CONTEUDO, ";" ;
@@ -111,7 +114,7 @@ METADADO_RAIZ          = ("arquivo" | "arq" | "versao" | "vers"),
 QUALIFICADOR           = "unico" | "multiplo" | "todas" ;
 ~~~
 
-Metadados só são reconhecidos no nível raiz.
+Metadados só são reconhecidos no nível raiz. A produção ITEM_RAIZ os permite nesse nível e os exclui de BLOCO/ITEM_BLOCO, portanto não podem aparecer dentro de janela, componente ou outro elemento.
 
 ## 8. Regras lexicais adicionais
 
