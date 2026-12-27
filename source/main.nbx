@@ -1152,7 +1152,9 @@ publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlParseResult: {
 };
 
 publico funcao nml_analisar(codigo: texto) -> NmlResult: {
+    exibir_linha("NML_ANALISAR_INICIO");
     var analise: NmlParseResult = nml_parser_analisar(codigo);
+    exibir_linha("NML_PARSER_RETORNOU");
     se (nao analise.ok): {
         retornar NmlResult(
             ok = falso,
@@ -1160,7 +1162,9 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
             diagnostics = [analise.diagnostic]
         );
     };
+    exibir_linha("NML_VALIDACAO_INICIO");
     var diagnosticos: lista_NmlDiagnostic = nml_validar(analise.root);
+    exibir_linha("NML_VALIDACAO_RETORNOU");
     retornar NmlResult(
         ok = nml_contar_diagnosticos(diagnosticos) == 0,
         root = analise.root,
@@ -1169,11 +1173,14 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
 };
 
 publico funcao nml_documento_valido(codigo: texto) -> booleano: {
+    exibir_linha("NML_DOCUMENTO_INICIO");
     var resultado: NmlResult = nml_analisar(codigo);
+    exibir_linha("NML_DOCUMENTO_RETORNOU");
     retornar resultado.ok;
 };
 
 funcao principal() -> i32: {
+    exibir_linha("NML_PRINCIPAL_INICIO");
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
         "versao(unico): \"1.0.0\";" +
@@ -1189,7 +1196,9 @@ funcao principal() -> i32: {
         "para((produto, indice) em produtos): { texto(nome): { produto.nome }; };" +
         "};" +
         "};";
+    exibir_linha("NML_CHAMANDO_DOCUMENTO_VALIDO");
     var resultado_valido: booleano = nml_documento_valido(documento_valido);
+    exibir_linha("NML_DOCUMENTO_VALIDO_CONCLUIDO");
     se (nao resultado_valido): {
         exibir_linha("FALHA: documento valido foi rejeitado.");
         retornar 1;
