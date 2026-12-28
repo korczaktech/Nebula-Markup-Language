@@ -40,11 +40,13 @@ publico funcao nml_digito(valor: car) -> booleano: {
 };
 
 publico funcao nml_letra(valor: car) -> booleano: {
-    retornar eh_alfabetico(valor) ou valor == '_';
+    retornar (valor >= 'a' e valor <= 'z') ou
+        (valor >= 'A' e valor <= 'Z') ou valor == '_';
 };
 
 publico funcao nml_alfabetico(valor: car) -> booleano: {
-    retornar eh_alfabetico(valor);
+    retornar (valor >= 'a' e valor <= 'z') ou
+        (valor >= 'A' e valor <= 'Z');
 };
 
 publico funcao nml_identificador_continuacao(valor: car) -> booleano: {
@@ -997,6 +999,26 @@ funcao nml_validacao_tipo_conhecido(tipo: texto) -> booleano: {
     };
 };
 
+funcao nml_validacao_hexadecimal(valor: car) -> booleano: {
+    retornar (valor >= '0' e valor <= '9') ou
+        (valor >= 'a' e valor <= 'f') ou
+        (valor >= 'A' e valor <= 'F');
+};
+
+funcao nml_validacao_cor_valida(valor: texto) -> booleano: {
+    var total: u64 = nml_tamanho_bytes(valor);
+    se (total != 4 e total != 7 e total != 9): { retornar falso; };
+    se (nml_caractere_em_byte(valor, 0) != '#'): { retornar falso; };
+    var indice: u64 = 1;
+    enquanto (indice < total): {
+        se (nao nml_validacao_hexadecimal(nml_caractere_em_byte(valor, indice))): {
+            retornar falso;
+        };
+        indice = indice + 1;
+    };
+    retornar verdadeiro;
+};
+
 funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano: {
     combinar tipo: {
         caso "texto": { retornar conteudo.kind == "literal" e conteudo.name == "texto"; };
@@ -1007,7 +1029,10 @@ funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano
                 (conteudo.name == "verdadeiro" ou conteudo.name == "falso");
         };
         caso "nulo": { retornar conteudo.kind == "literal" e conteudo.name == "nulo"; };
-        caso "cor": { retornar conteudo.kind == "literal" e conteudo.name == "texto"; };
+        caso "cor": {
+            retornar conteudo.kind == "literal" e conteudo.name == "texto" e
+                nml_validacao_cor_valida(conteudo.value);
+        };
         caso "dimensao": { retornar conteudo.kind == "literal" e (conteudo.name == "dimensao" ou conteudo.name == "special"); };
         caso "duracao": { retornar conteudo.kind == "literal" e conteudo.name == "duracao"; };
         caso "lista": { retornar conteudo.kind == "list"; };
@@ -1150,10 +1175,14 @@ funcao nml_validacao_escopo(no: NmlNode) -> vazio: {
                     outro
                 );
             };
-            se (atual.kind == "metadata" e outro.kind == "metadata" e atual.name == outro.name): {
+            se (atual.kind == "metadata" e outro.kind == "metadata" e
+                (((atual.name == "arquivo" ou atual.name == "arq") e
+                  (outro.name == "arquivo" ou outro.name == "arq")) ou
+                 ((atual.name == "versao" ou atual.name == "vers") e
+                  (outro.name == "versao" ou outro.name == "vers")))): {
                 nml_validacao_adicionar(
                     "NML-STR-006",
-                    "Metadado raiz duplicado: " + atual.name + ".",
+                    "Metadado raiz duplicado: " + outro.name + ".",
                     outro
                 );
             };
@@ -1380,10 +1409,6 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
                     };
                 };
             };
-        };
-        se (biblioteca.found e
-            nao nml_validacao_contem(nml_bibliotecas_registradas, biblioteca.node.value)): {
-            nml_import_adicionar("NML-IMP-004", "Biblioteca nao registrada no ambiente: " + biblioteca.node.value + ".");
         };
     };
 
