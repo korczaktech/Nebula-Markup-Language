@@ -8476,7 +8476,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "    direcao: \"vertical\";\n" +
         "    alinhamento: \"centro\";\n" +
         "    distribuicao: \"centro\";\n" +
-        "    cor_fundo: \"#10131C\";\n" +
+        "    cor_fundo: \"#E8EDF5\";\n" +
         "    texto(titulo): \"ZenithOS\";\n" +
         "  };\n" +
         "};";
@@ -8491,16 +8491,21 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     var runtime_pronto: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
     se (nao runtime_pronto.ok): { retornar -5; };
 
+    // Render at 3x logical scale so the 5x7 NML glyphs are readable on screen.
+    var largura_logica: u64 = informacoes[1] / 3;
+    var altura_logica: u64 = informacoes[2] / 3;
+    se (largura_logica == 0 ou altura_logica == 0): { retornar -6; };
+
     var layout: NmlLayoutResult = nml_layout_calcular_ir(
         ir, NmlLayoutViewport(
-            width = informacoes[1], height = informacoes[2], density_milli = 1000
+            width = largura_logica, height = altura_logica, density_milli = 1000
         )
     );
     se (nao layout.ok): { retornar -6; };
 
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
-        informacoes[1], informacoes[2], informacoes[1], informacoes[2],
-        "#10131C"
+        informacoes[1], informacoes[2], largura_logica, altura_logica,
+        "#E8EDF5"
     );
     se (nao superficie.ok): { retornar -7; };
     var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
