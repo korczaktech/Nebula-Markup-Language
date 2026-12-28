@@ -1,6 +1,6 @@
 # Biblioteca padrão e ecossistema NML
 
-**Versão da biblioteca:** 1.0.0  
+**Versão da biblioteca:** 1.0.0  \n**Status:** Fase 3 concluída e validada na CI  
 **Implementação:** Nebula  
 **Módulo web:** opcional e explicitamente chamado
 
