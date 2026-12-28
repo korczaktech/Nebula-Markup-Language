@@ -4779,7 +4779,7 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
                         se (propriedade_ir.name == "proporcao"): { convertido.aspect_ratio = valor_propriedade; };
                         se (propriedade_ir.name == "posicao_x"): { convertido.offset_x = valor_propriedade; };
                         se (propriedade_ir.name == "posicao_y"): { convertido.offset_y = valor_propriedade; };
-                        se ((propriedade_ir.name == "texto" ou propriedade_ir.name == "rotulo" or propriedade_ir.name == "valor") and
+                        se ((propriedade_ir.name == "texto" ou propriedade_ir.name == "rotulo" ou propriedade_ir.name == "valor") e
                             (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo")): {
                             convertido.text_content = valor_propriedade;
                         };
