@@ -6433,6 +6433,7 @@ funcao principal() -> i32: {
     );
     se (nao ciclo_reativo.ok ou propriedade_aplicada.property.value != "1" ou
         propriedade_aplicada.property.dirty ou
+        nml_reactive_contar_textos(ciclo_reativo.context.updated_elements) != 1 ou
         ciclo_reativo.context.updated_elements[0] != "6"): {
         exibir_linha("FALHA: ciclo de atualizacao ou escopo incremental.");
         retornar 145;
@@ -6485,7 +6486,10 @@ funcao principal() -> i32: {
     var evento_emitido: NmlReactiveResult = nml_reactive_evento_emitir(
         handler_registrado.context, 4, "clique", "clicado"
     );
-    var evento_atualizado: NmlReactiveResult = nml_reactive_atualizar(evento_emitido.context);
+    var segundo_evento_emitido: NmlReactiveResult = nml_reactive_evento_emitir(
+        evento_emitido.context, 4, "clique", "confirmado"
+    );
+    var evento_atualizado: NmlReactiveResult = nml_reactive_atualizar(segundo_evento_emitido.context);
     var estado_do_evento: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
         evento_atualizado.context, 1
     );
@@ -6493,10 +6497,11 @@ funcao principal() -> i32: {
         evento_atualizado.context, 6, "conteudo"
     );
     se (nao contexto_gravavel.ok ou nao handler_registrado.ok ou
-        nao evento_emitido.ok ou nao evento_atualizado.ok ou
-        estado_do_evento.signal.value != "clicado" ou
-        propriedade_do_evento.property.value != "clicado" ou
-        evento_atualizado.context.processed_events != 1): {
+        nao evento_emitido.ok ou nao segundo_evento_emitido.ok ou
+        nao evento_atualizado.ok ou
+        estado_do_evento.signal.value != "confirmado" ou
+        propriedade_do_evento.property.value != "confirmado" ou
+        evento_atualizado.context.processed_events != 2): {
         exibir_linha("FALHA: evento, handler, propagacao e ciclo de atualizacao.");
         retornar 148;
     };
