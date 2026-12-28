@@ -8518,14 +8518,11 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "      direcao: \"vertical\";\n" +
         "      espacamento: 8dp;\n" +
         "      cor_fundo: \"#17243A\";\n" +
-        "      texto(marca): \"ZENITHOS\";\n" +
-        "      cor_texto: \"#57D6FF\";\n" +
-        "      texto(titulo): \"BEM-VINDO\";\n" +
         "      cor_texto: \"#FFFFFF\";\n" +
+        "      texto(marca): \"ZENITHOS\";\n" +
+        "      texto(titulo): \"BEM-VINDO\";\n" +
         "      texto(subtitulo): \"ENTRE PARA CONTINUAR\";\n" +
-        "      cor_texto: \"#AAB7CC\";\n" +
         "      texto(rotulo_usuario): \"USUARIO\";\n" +
-        "      cor_texto: \"#AAB7CC\";\n" +
         "      painel(campo_usuario): {\n" +
         "        largura: \"100%\";\n" +
         "        altura: 36dp;\n" +
@@ -8535,7 +8532,6 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "        cor_texto: \"#FFFFFF\";\n" +
         "      };\n" +
         "      texto(rotulo_senha): \"SENHA\";\n" +
-        "      cor_texto: \"#AAB7CC\";\n" +
         "      painel(campo_senha): {\n" +
         "        largura: \"100%\";\n" +
         "        altura: 36dp;\n" +
