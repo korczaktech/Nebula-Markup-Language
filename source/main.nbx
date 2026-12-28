@@ -212,6 +212,7 @@ publico estrutura NmlResult: {
 
 estrutura NmlLookup: {
     found: booleano,
+    matches: u64,
     node: NmlNode;
 };
 
@@ -1313,12 +1314,17 @@ funcao nml_validacao_caminho_seguro(caminho: texto) -> booleano: {
 };
 
 funcao nml_validacao_buscar(nos: lista_NmlNode, nome: texto) -> NmlLookup: {
+    var encontrado: NmlNode = nml_node_empty();
+    var quantidade: u64 = 0;
     para (item_atual em nos): {
         se ((item_atual.kind == "element" ou item_atual.kind == "property") e item_atual.name == nome): {
-            retornar NmlLookup(found = verdadeiro, node = item_atual);
+            se (quantidade == 0): {
+                encontrado = item_atual;
+            };
+            quantidade = quantidade + 1;
         };
     };
-    retornar NmlLookup(found = falso, node = nml_node_empty());
+    retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrado);
 };
 
 funcao nml_validacao_membros(no: NmlNode) -> lista_NmlNode: {
@@ -1360,7 +1366,7 @@ funcao nml_validacao_referencia(
                 retornar;
             };
 
-            var busca: NmlLookup = NmlLookup(found = falso, node = nml_node_empty());
+            var busca: NmlLookup = NmlLookup(found = falso, matches = 0, node = nml_node_empty());
             se (primeiro): {
                 busca = nml_validacao_buscar(escopo, segmento);
                 se (nao busca.found): {
@@ -1377,11 +1383,21 @@ funcao nml_validacao_referencia(
             };
 
             se (nao busca.found): {
-                nml_validacao_adicionar(
-                    "NML-REF-001",
-                    "Referencia nao resolvida ou membro inexistente: @" + no.name + ".",
-                    no
-                );
+                se (primeiro): {
+                    se (nml_validacao_contem(nml_validacao_nomes, segmento)): {
+                        nml_validacao_adicionar("NML-REF-003", "Referencia fora do escopo permitido: @" + no.name + ".", no);
+                    };
+                    senao: {
+                        nml_validacao_adicionar("NML-REF-001", "Referencia nao resolvida: @" + no.name + ".", no);
+                    };
+                };
+                senao: {
+                    nml_validacao_adicionar("NML-REF-004", "Membro inexistente em referencia: @" + no.name + ".", no);
+                };
+                retornar;
+            };
+            se (busca.matches > 1): {
+                nml_validacao_adicionar("NML-REF-002", "Referencia ambigua: @" + no.name + ".", no);
                 retornar;
             };
             atual = busca.node;
@@ -1580,6 +1596,8 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_nomes = [];
     nml_validacao_total = 0;
     nml_validacao_total = 0;
+    nml_validacao_nomes = [];
+    nml_validacao_coletar_nomes(documento);
     nml_validacao_no(documento, documento.children, []);
     retornar nml_validacao_diagnosticos;
 };
@@ -1613,10 +1631,10 @@ funcao nml_import_propriedade(bloco: NmlNode, nome: texto) -> NmlLookup: {
     para (item_importacao em bloco.children): {
         se (item_importacao.kind == "property" e item_importacao.name == nome e
             nml_contar_nos(item_importacao.children) > 0): {
-            retornar NmlLookup(found = verdadeiro, node = item_importacao.children[0]);
+            retornar NmlLookup(found = verdadeiro, matches = 1, node = item_importacao.children[0]);
         };
     };
-    retornar NmlLookup(found = falso, node = nml_node_empty());
+    retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
 };
 
 funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: texto) -> vazio: {
