@@ -34,10 +34,10 @@ Nebula e NSL não são dependências de execução do pacote.
 
 ## Limites atuais
 
-Esta integração comprova uma renderização estática no framebuffer. Ainda não fornece:
+A função `nml_zenithos_renderizar_arquivo` comprova uma renderização estática no framebuffer. O módulo `nml_integrated_runtime` já fornece `nml_integrated_frame`, que coordena Signals/eventos, Style-IR v2, layout reativo e rasterização por frame na superfície CPU; a demonstração `source/integrated_demo.nbx` valida esse ciclo fora do ZenithOS. Essa API ainda não foi conectada ao processo gráfico freestanding. Ainda não fornece:
 - expansão de componentes importados em nós visuais;
 - event loop de janela e entrada de teclado/mouse;
-- atualização reativa de estados NSL sem novo cálculo de layout;
+- atualização contínua de estados NSL no processo ZenithOS, embora o ciclo integrado já exista na API NML;
 - ABI/IPC entre a lógica Nebula compilada e os eventos da interface;
 - carregador nativo de `.nmlapp` dentro do kernel (o pacote deve ser extraído para o filesystem/initrd pelo processo de build do OS).
 
