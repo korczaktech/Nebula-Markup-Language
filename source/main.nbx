@@ -1096,6 +1096,9 @@ global variavel nml_funcoes_registradas: lista_texto = [];
 global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
+global variavel nml_componentes_registrados: lista_NmlNode = [];
+global variavel nml_componentes_visitados: lista_texto = [];
+global variavel nml_componentes_ativos: lista_texto = [];
 
 publico funcao nml_registrar_biblioteca(nome: texto) -> vazio: {
     se (nome != "" e nao nml_validacao_contem(nml_bibliotecas_registradas, nome)): {
@@ -1683,6 +1686,115 @@ funcao nml_validacao_no(
     };
 };
 
+funcao nml_validacao_componentes_coletar(no: NmlNode) -> vazio: {
+    se (no.kind == "element" e no.value == "componente"): {
+        nml_componentes_registrados = nml_componentes_registrados + [no];
+    };
+    para (filho_componente em no.children): {
+        nml_validacao_componentes_coletar(filho_componente);
+    };
+};
+
+funcao nml_validacao_nome_final(caminho: texto) -> texto: {
+    var resultado: texto = "";
+    var indice: u64 = 0;
+    var total: u64 = nml_tamanho_bytes(caminho);
+    enquanto (indice < total): {
+        var atual: car = nml_caractere_em_byte(caminho, indice);
+        se (atual == '.'): {
+            resultado = "";
+        };
+        senao: {
+            resultado = resultado + nml_car_para_texto(atual);
+        };
+        indice = indice + nml_tamanho_bytes_car(atual);
+    };
+    retornar resultado;
+};
+
+funcao nml_validacao_componente_buscar(nome: texto) -> NmlLookup: {
+    var quantidade: u64 = 0;
+    var encontrado: NmlNode = nml_node_empty();
+    para (componente_atual em nml_componentes_registrados): {
+        se (componente_atual.name == nome): {
+            quantidade = quantidade + 1;
+            encontrado = componente_atual;
+        };
+    };
+    retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrado);
+};
+
+funcao nml_validacao_componentes_visitar(no: NmlNode) -> vazio: {
+    se (no.kind == "element" e no.value == "instancia" e nml_contar_nos(no.children) > 0): {
+        var bloco_instancia: NmlNode = no.children[0];
+        se (bloco_instancia.kind == "block"): {
+            para (propriedade_instancia em bloco_instancia.children): {
+                se (propriedade_instancia.kind == "property" e
+                    propriedade_instancia.name == "componente" e
+                    nml_contar_nos(propriedade_instancia.children) > 0 e
+                    propriedade_instancia.children[0].kind == "reference"): {
+                    var nome_componente: texto = nml_validacao_nome_final(
+                        propriedade_instancia.children[0].name
+                    );
+                    se (nml_validacao_contem(nml_componentes_ativos, nome_componente)): {
+                        nml_validacao_adicionar(
+                            "NML-SEM-007",
+                            "Ciclo de instancia de componentes detectado em '" + nome_componente + "'.",
+                            propriedade_instancia
+                        );
+                    };
+                    senao: {
+                        var componente_encontrado: NmlLookup = nml_validacao_componente_buscar(nome_componente);
+                        se (nao componente_encontrado.found): {
+                            nml_validacao_adicionar(
+                                "NML-SEM-006",
+                                "Componente nao registrado: '" + nome_componente + "'.",
+                                propriedade_instancia
+                            );
+                        };
+                        senao: {
+                            se (componente_encontrado.matches > 1): {
+                                nml_validacao_adicionar(
+                                    "NML-SEM-006",
+                                    "Identificador de componente ambiguo: '" + nome_componente + "'.",
+                                    propriedade_instancia
+                                );
+                            };
+                            senao: {
+                                se (nao nml_validacao_contem(nml_componentes_visitados, nome_componente)): {
+                                    var ativos_anteriores: lista_texto = nml_componentes_ativos;
+                                    nml_componentes_ativos = nml_componentes_ativos + [nome_componente];
+                                    nml_validacao_componentes_visitar(componente_encontrado.node);
+                                    nml_componentes_ativos = ativos_anteriores;
+                                    nml_componentes_visitados = nml_componentes_visitados + [nome_componente];
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+    };
+    para (filho_instancia em no.children): {
+        nml_validacao_componentes_visitar(filho_instancia);
+    };
+};
+
+funcao nml_validacao_componentes_analisar(documento: NmlNode) -> vazio: {
+    nml_componentes_registrados = [];
+    nml_componentes_visitados = [];
+    nml_componentes_ativos = [];
+    nml_validacao_componentes_coletar(documento);
+    para (componente_raiz em nml_componentes_registrados): {
+        se (nao nml_validacao_contem(nml_componentes_visitados, componente_raiz.name)): {
+            nml_componentes_ativos = [componente_raiz.name];
+            nml_validacao_componentes_visitar(componente_raiz);
+            nml_componentes_ativos = [];
+            nml_componentes_visitados = nml_componentes_visitados + [componente_raiz.name];
+        };
+    };
+};
+
 publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_diagnosticos = [];
     nml_validacao_nomes = [];
@@ -1702,6 +1814,7 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
         "scope", documento.name, "", "", documento.children, documento.line, documento.column
     );
     nml_validacao_no(documento, documento.children, [escopo_raiz]);
+    nml_validacao_componentes_analisar(documento);
     retornar nml_validacao_diagnosticos;
 };
 
