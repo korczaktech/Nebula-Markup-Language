@@ -9,6 +9,7 @@ importar main(NmlGraphicsContext);
 importar main(NmlGraphicsPresentResult);
 importar main(NmlGraphicsInputResult);
 importar main(NmlReactiveContext);
+importar main(NmlReactiveReadResult);
 importar main(nml_analisar);
 importar main(nml_ir_compilar_resultado);
 importar main(nml_runtime_criar);
@@ -19,6 +20,7 @@ importar main(nml_reactive_propriedade_registrar);
 importar main(nml_reactive_dependencia_adicionar);
 importar main(nml_reactive_handler_registrar);
 importar main(nml_reactive_atualizar);
+importar main(nml_reactive_sinal_ler);
 importar main(nml_layout_calcular_ir);
 importar main(nml_layout_buscar_id_por_texto);
 importar main(nml_graphics_superficie_criar);
@@ -145,6 +147,12 @@ publico funcao principal() -> i64: {
                 entrada.context
             );
             se (nao atualizado.ok): { retornar -19; };
+            var sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
+                atualizado.context, 1, 0, ""
+            );
+            se (nao sinal_lido.ok ou sinal_lido.value != "TECLA RECEBIDA"): {
+                retornar -23;
+            };
             var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
                 layout, contexto_grafico, atualizado.context
             );
