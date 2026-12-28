@@ -4638,6 +4638,105 @@ funcao principal() -> i32: {
         retornar 113;
     };
 
+    // LAY-006: unidade px convertida pela densidade logica do destino.
+    var layout_px: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "px",
+        width = "800px", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var resultado_px: NmlLayoutResult = nml_layout_calcular(
+        layout_px, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 2000)
+    );
+    se (nao resultado_px.ok ou resultado_px.root.width != 400000): {
+        exibir_linha("FALHA: conversao px para dp pela densidade.");
+        retornar 114;
+    };
+
+    // LAY-007: percentuais e limites minimo/maximo.
+    var layout_percentual: NmlLayoutNode = layout_px;
+    layout_percentual.width = "50%";
+    layout_percentual.height = "100dp";
+    layout_percentual.min_width = "300dp";
+    layout_percentual.max_width = "350dp";
+    var resultado_percentual: NmlLayoutResult = nml_layout_calcular(
+        layout_percentual, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 1000)
+    );
+    se (nao resultado_percentual.ok ou resultado_percentual.root.width != 350000): {
+        exibir_linha("FALHA: percentual com limite maximo.");
+        retornar 115;
+    };
+
+    // LAY-008: proporcao intrinseca e medidas automaticas.
+    var layout_proporcao: NmlLayoutNode = layout_px;
+    layout_proporcao.width = "automatico";
+    layout_proporcao.height = "100dp";
+    layout_proporcao.aspect_ratio = "2";
+    var medida_proporcao: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_proporcao, 800000, 600000, 1000, 0
+    );
+    se (nao medida_proporcao.ok ou medida_proporcao.width != 200000 ou
+        medida_proporcao.height != 100000): {
+        exibir_linha("FALHA: proporcao de dimensoes automaticas.");
+        retornar 116;
+    };
+
+    // LAY-009: margem, preenchimento, alinhamento e distribuicao deterministas.
+    var filho_linha_a: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "a",
+        width = "100dp", height = "40dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "10dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "5dp", offset_y = "0dp", children = []
+    );
+    var filho_linha_b: NmlLayoutNode = NmlLayoutNode(
+        id = 3, parent_id = 1, tag = "botao", name = "b",
+        width = "200dp", height = "40dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "10dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_linha: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "linha", name = "linha",
+        width = "800dp", height = "200dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "10dp", spacing = "10dp",
+        direction = "horizontal", alignment = "centro", distribution = "espaco_entre",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_linha_a, filho_linha_b]
+    );
+    var resultado_linha: NmlLayoutResult = nml_layout_calcular(
+        layout_linha, NmlLayoutViewport(width = 800000, height = 200000, density_milli = 1000)
+    );
+    se (nao resultado_linha.ok ou
+        resultado_linha.root.content_x != 10000 ou
+        resultado_linha.root.content_width != 780000 ou
+        resultado_linha.root.children[0].x != 25000 ou
+        resultado_linha.root.children[0].y != 80000 ou
+        resultado_linha.root.children[1].x != 580000): {
+        exibir_linha("FALHA: geometria horizontal, margens, padding e distribuicao.");
+        retornar 117;
+    };
+
+    // LAY-010: heranca de alinhamento/distribuicao e offsets locais.
+    var arvore_heranca: NmlLayoutNode = nml_layout_aplicar_heranca(
+        filho_linha_a, "centro", "fim"
+    );
+    se (arvore_heranca.alignment != "centro" ou
+        arvore_heranca.distribution != "fim" ou
+        arvore_heranca.offset_x != "5dp"): {
+        exibir_linha("FALHA: propagacao de propriedades visuais.");
+        retornar 118;
+    };
+
     exibir_linha("NML_TESTES_OK");
     retornar 0;
 };
