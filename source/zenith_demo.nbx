@@ -150,7 +150,9 @@ publico funcao principal() -> i64: {
             var sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
                 atualizado.context, 1, 0, ""
             );
-            se (nao sinal_lido.ok ou sinal_lido.value != "TECLA RECEBIDA"): {
+            se (nao sinal_lido.ok ou
+                (sinal_lido.value != "TECLA RECEBIDA" e
+                 sinal_lido.value != "CLIQUE RECEBIDO")): {
                 retornar -23;
             };
             var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
