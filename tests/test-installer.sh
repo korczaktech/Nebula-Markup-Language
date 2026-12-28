@@ -20,8 +20,17 @@ cat > "$TMP/mock-bin/curl" <<'CURL'
 #!/bin/bash
 set -euo pipefail
 out=""
-while (($#)); do if [[ "$1" == "-o" ]]; then out="$2"; shift 2; else shift; fi; done
-cp "$MOCK_NML_PACKAGE" "$out"
+url=""
+while (($#)); do
+  if [[ "$1" == "-o" ]]; then out="$2"; shift 2;
+  elif [[ "$1" == http* ]]; then url="$1"; shift;
+  else shift; fi
+done
+if [[ "$url" == */SHA256SUMS ]]; then
+  printf '%s  nml-linux-x86_64.tar.gz\\n' "$(sha256sum "$MOCK_NML_PACKAGE" | awk '{print $1}')" > "$out"
+else
+  cp "$MOCK_NML_PACKAGE" "$out"
+fi
 CURL
 chmod 0755 "$TMP/mock-bin/curl"
 export MOCK_NML_PACKAGE="$TMP/package.tar.gz"
