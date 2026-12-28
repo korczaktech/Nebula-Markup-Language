@@ -33,7 +33,9 @@ jobs:
       - name: Build standalone NML compiler
         run: |
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
-          "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
+          env -i "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
+          "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
+          env -i "$RUNNER_TEMP/nml" style-check tests/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
       - name: Test independent installers
         run: |
           bash -n install.sh tests/test-installer.sh tools/build-cli.sh
