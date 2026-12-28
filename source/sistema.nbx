@@ -1,5 +1,6 @@
 importar runtime_texto(arquivo_anexar_texto);
 importar runtime_texto(tamanho_lista_car);
+importar runtime_texto(caracteres_texto);
 importar runtime_texto(car_para_texto);
 importar runtime_texto(arquivo_existe);
 importar runtime_texto(diretorio_de);
@@ -53,7 +54,8 @@ publico funcao tamanho_lista_caracteres(valores: lista_car) -> u64: {
 };
 
 publico funcao tamanho_texto(valor: texto) -> u64: {
-    retornar tamanho_texto(valor);
+    var caracteres: lista_car = caracteres_texto(valor);
+    retornar tamanho_lista_car(caracteres);
 };
 
 publico funcao texto_de_caractere(valor: car) -> texto: {
