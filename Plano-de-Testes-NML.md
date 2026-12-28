@@ -193,7 +193,7 @@ LAY-006 px é convertido em dp pela densidade do viewport.
 LAY-007 percentuais respeitam a dimensão de referência e limites mínimo/máximo.
 LAY-008 dimensões automáticas e proporção são resolvidas de forma determinística.
 LAY-009 margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
-LAY-010 alinhamento e distribuição são herdados quando não há valor explícito; deslocamentos locais são preservados.
+LAY-010 alinhamento, distribuição e espaçamento são herdados quando não há valor explícito; deslocamentos locais são preservados.
 LAY-011 alinhamento, distribuição e espaçamento são propagados para descendentes sem valor explícito.
 LAY-012 percentuais são resolvidos em relação ao viewport e respeitam limites mínimo/máximo.
 LAY-013 unidades desconhecidas ou proporções inválidas geram NML-LAY-007.
@@ -201,11 +201,6 @@ LAY-014 todos os elementos visuais de primeiro nível são preservados na árvor
 LAY-015 preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
 LAY-016 filhos maiores que o container não provocam underflow em alinhamento sobreposto centralizado ou final.
 
-LAY-011 alinhamento, distribuição e espaçamento são herdados pelos descendentes quando omitidos.
-LAY-012 percentuais e limites mínimos/máximos são aplicados às duas dimensões.
-LAY-013 unidades desconhecidas e proporções inválidas são rejeitadas.
-LAY-014 todos os elementos visuais de primeiro nível são preservados na árvore de layout.
-LAY-015 preenchimento maior que a caixa resulta em área interna zero, sem underflow.
 
 A validação de medidas aceita apenas valores numéricos com dp, px ou %, além de automatico, minimo e maximo nas posições compatíveis. O motor mantém dimensões e coordenadas não negativas e em milipontos lógicos.
 
