@@ -7462,6 +7462,12 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: escrita direta no buffer ARGB32.");
         retornar 181;
     };
+    se (nml_tamanho_bytes("ABRIR") != 5 ou
+        nml_caractere_em_byte("ABRIR", 0) != 'A' ou
+        nml_graphics_glyph(nml_caractere_em_byte("ABRIR", 0))[0] != "01110"): {
+        exibir_linha("FALHA: iteracao de bytes de texto nao fornece caractere ASCII.");
+        retornar 184;
+    };
     var glyph_a: NmlGraphicsSurface = nml_graphics_texto(
         glyph_surface.context.surface, "ABRIR", 0, 0, 64000, 16000,
         4294967295, 1000, 0, 0, 64, 16
