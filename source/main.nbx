@@ -7332,6 +7332,142 @@ funcao principal() -> i32: {
     };
 
 
+    // GFX-001..GFX-012: aplicacao NML, rasterizacao, recursos, entrada e ZenithOS.
+    var demo_nml: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/aplicacao_demo_nativa.nml", "testes/fixtures"
+    );
+    var demo_ir: NmlIRDocument = nml_ir_compilar_resultado(demo_nml);
+    var demo_layout: NmlLayoutResult = nml_layout_calcular_ir(
+        demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000)
+    );
+    se (nao demo_nml.ok ou nao demo_ir.ok ou nao demo_layout.ok): {
+        exibir_linha("FALHA: aplicacao demonstrativa nao chegou ao layout nativo.");
+        retornar 160;
+    };
+    var demo_janela: NmlLayoutBox = demo_layout.root.children[0];
+    var demo_botao: NmlLayoutBox = demo_janela.children[1];
+    se (demo_botao.tag != "botao" ou demo_botao.text_content != "ABRIR" ou
+        demo_botao.background_color != "#2F80ED"): {
+        exibir_linha("FALHA: lowering de texto e estilo para a arvore de renderizacao.");
+        retornar 161;
+    };
+    var demo_superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        160, 96, 160000, 96000, "#000000"
+    );
+    var demo_recurso: NmlGraphicsResult = nml_graphics_recurso_registrar(
+        demo_superficie.context, "icone-demo", 2, 2,
+        [4294901760, 4278255360, 4278190335, 4294967040]
+    );
+    var demo_render: NmlGraphicsResult = nml_graphics_renderizar(
+        demo_layout, demo_recurso.context
+    );
+    var azul_demo: u32 = nml_graphics_cor("#2F80ED", 0);
+    se (nao demo_superficie.ok ou nao demo_recurso.ok ou nao demo_render.ok ou
+        nml_graphics_contar_cor(demo_render.context.surface, azul_demo) == 0): {
+        exibir_linha("FALHA: rasterizacao da janela e do botao.");
+        retornar 162;
+    };
+    se (nml_graphics_contar_cor(demo_render.context.surface, 4294967295) == 0): {
+        exibir_linha("FALHA: renderizacao de glifos e bordas claras.");
+        retornar 163;
+    };
+    var demo_imagem: NmlLayoutBox = demo_janela.children[2];
+    se (demo_imagem.resource_id != "icone-demo" ou
+        nml_graphics_contar_cor(demo_render.context.surface, 4294901760) == 0): {
+        exibir_linha("FALHA: registro e composicao de recurso de imagem.");
+        retornar 164;
+    };
+    var demo_frame: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
+        demo_render.context.surface, 160, 1
+    );
+    se (nao demo_frame.ok ou demo_frame.frame.lifecycle != "ready" ou
+        demo_frame.frame.width != 160 ou demo_frame.frame.height != 96 ou
+        nml_graphics_contar_u32(demo_frame.frame.pixels) != 15360): {
+        exibir_linha("FALHA: adaptacao de frame para ABI do ZenithOS.");
+        retornar 165;
+    };
+    var demo_frame_rgb: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
+        demo_render.context.surface, 160, 0
+    );
+    se (nao demo_frame_rgb.ok or
+        demo_frame_rgb.frame.pixels[0] == demo_frame.frame.pixels[0]): {
+        exibir_linha("FALHA: conversao de formato de pixel GOP RGB.");
+        retornar 166;
+    };
+    var centro_botao_x: u64 = nml_graphics_mapear_x(
+        demo_botao.x + demo_botao.width / 2, demo_render.context.surface
+    );
+    var centro_botao_y: u64 = nml_graphics_mapear_y(
+        demo_botao.y + demo_botao.height / 2, demo_render.context.surface
+    );
+    var demo_hit: NmlGraphicsHitResult = nml_graphics_hit_test(
+        demo_layout, demo_render.context, centro_botao_x, centro_botao_y
+    );
+    se (nao demo_hit.found ou demo_hit.element_id != demo_botao.id ou
+        demo_hit.tag != "botao"): {
+        exibir_linha("FALHA: hit testing do controle no topo da composicao.");
+        retornar 167;
+    };
+    var demo_runtime: NmlRuntimeResult = nml_runtime_criar(demo_ir, "demo-grafico");
+    var demo_runtime_preparado: NmlRuntimeResult = nml_runtime_preparar(demo_runtime.instance);
+    var demo_reatividade: NmlReactiveResult = nml_reactive_contexto_criar(
+        demo_runtime_preparado.instance
+    );
+    var demo_signal: NmlReactiveResult = nml_reactive_sinal_criar(
+        demo_reatividade.context, 1000, "rotulo_acao", "ABRIR"
+    );
+    var demo_propriedade: NmlReactiveResult = nml_reactive_propriedade_registrar(
+        demo_signal.context, demo_botao.id, "texto", "ABRIR"
+    );
+    var demo_leitura: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        demo_propriedade.context, 1000, demo_botao.id, "texto"
+    );
+    var demo_handler: NmlReactiveResult = nml_reactive_handler_registrar(
+        demo_leitura.context, demo_botao.id, "clique", "usar_payload", 1000, ""
+    );
+    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_handler.context,
+        NmlGraphicsInput(
+            kind = "click", x = centro_botao_x, y = centro_botao_y,
+            element_id = 0, payload = "FEITO"
+        )
+    );
+    var demo_estado_atualizado: NmlReactiveResult = nml_reactive_atualizar(
+        demo_entrada.context
+    );
+    var demo_layout_reativo: NmlLayoutResult = nml_graphics_layout_reativo(
+        demo_layout, demo_estado_atualizado.context
+    );
+    var demo_render_reativo: NmlGraphicsResult = nml_graphics_renderizar_reativo(
+        demo_layout, demo_render.context, demo_estado_atualizado.context
+    );
+    se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok or
+        nao demo_signal.ok ou nao demo_propriedade.ok ou nao demo_leitura.ok ou
+        nao demo_handler.ok ou nao demo_entrada.ok ou nao demo_estado_atualizado.ok ou
+        nao demo_layout_reativo.ok ou nao demo_render_reativo.ok ou
+        demo_layout_reativo.root.children[0].children[1].text_content != "FEITO" ou
+        nml_graphics_contar_diferencas(
+            demo_render.context.surface, demo_render_reativo.context.surface
+        ) == 0): {
+        exibir_linha("FALHA: evento nativo nao atualizou a apresentacao incremental.");
+        retornar 168;
+    };
+    var demo_render_descartado: NmlGraphicsResult = nml_graphics_descartar(
+        demo_render_reativo.context
+    );
+    se (nao demo_render_descartado.ok ou
+        demo_render_descartado.context.lifecycle != "disposed" ou
+        nml_graphics_contar_u32(demo_render_descartado.context.surface.pixels) != 0): {
+        exibir_linha("FALHA: descarte de recursos graficos.");
+        retornar 169;
+    };
+    se (nml_graphics_cor("#GGGGGG", 123) != 123 or
+        nml_graphics_blend(4294967295, 4278190080, 128) == 4294967295 or
+        nml_graphics_blend(4294967295, 4278190080, 128) == 4278190080): {
+        exibir_linha("FALHA: validacao de cor ou composicao alfa.");
+        retornar 170;
+    };
+
     // SIG-001..SIG-012: estados, dependencias, invalidacao e atualizacao incremental.
     var documento_reativo: NmlResult = nml_analisar(
         "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \"0\"; }; };"
