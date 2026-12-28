@@ -22,7 +22,7 @@ Entregas:
 - elementos, propriedades e tipos declarados;
 - hierarquia e escopos;
 - lexer, parser e AST;
-- validação sintática e semântica;
+- validação sintática e semântica, com esquemas fechados e extensíveis;
 - resolução de referências e importações;
 - diagnósticos;
 - testes de conformidade;
