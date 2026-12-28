@@ -14,6 +14,7 @@ importar runtime_texto(car_para_texto);
 importar runtime_texto(eh_espaco);
 importar runtime_texto(eh_digito_ascii);
 importar runtime_texto(eh_alfabetico);
+importar runtime_texto(texto_de_u64);
 
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
     retornar tamanho_bytes_texto(valor);
