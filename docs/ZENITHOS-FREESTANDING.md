@@ -28,7 +28,7 @@ nml_zenithos_renderizar_arquivo(
 );
 ```
 
-A função renderiza a árvore raiz do documento no framebuffer atual. Ela obtém as dimensões por `graphics_info`, analisa o documento, aplica a Style-IR v2, calcula o layout, rasteriza a superfície e apresenta o frame pelo backend `zenith_graphics`.
+A função renderiza a árvore raiz do documento no framebuffer atual. Ela obtém as dimensões por `graphics_info`, analisa o documento, aplica a Style-IR v2, calcula o layout, rasteriza a superfície e apresenta o frame pelo backend `zenith_graphics`. Como a análise usa `.` como raiz de resolução, o processo deve iniciar com o diretório de trabalho apontando para `/apps/demo` para resolver imports relativos.
 
 Nebula e NSL não são dependências de execução do pacote.
 
