@@ -26,7 +26,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 - NML-LAY: layout.
 - NML-PLT: plataforma.
 - NML-WEB: conversão web.
-- NML-RUN: execução.
+- NML-RUN: execução e compatibilidade de versão.
 
 ## 3. Léxico
 
@@ -49,10 +49,10 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-SYN-003 | erro | identificador ausente |
 | NML-SYN-004 | erro | tipo em posição inválida |
 | NML-SYN-005 | erro | expressão vazia ou incompleta |
-| NML-SYN-006 | erro | lista malformada |
-| NML-SYN-007 | erro | objeto malformado |
-| NML-SYN-008 | erro | condicional malformada |
-| NML-SYN-009 | erro | repetição malformada |
+| NML-SYN-006 | erro | fechamento de parâmetros ausente |
+| NML-SYN-007 | erro | terminador obrigatório ausente |
+| NML-SYN-008 | erro | fechamento de bloco ausente |
+| NML-SYN-009 | erro | separador de declaração ausente |
 | NML-STR-001 | erro | declaração cardinal ausente |
 | NML-STR-002 | erro | raiz duplicada |
 | NML-STR-003 | erro | conteúdo antes da raiz |
@@ -68,6 +68,8 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-SEM-003 | erro | propriedade duplicada |
 | NML-SEM-004 | erro | propriedade desconhecida em esquema fechado |
 | NML-SEM-005 | erro | propriedade incompatível |
+| NML-SEM-006 | erro | componente não registrado ou identificador de componente ambíguo |
+| NML-SEM-007 | erro | ciclo de instanciação de componentes |
 | NML-TYP-001 | erro | tipo declarado incompatível com conteúdo |
 | NML-TYP-002 | erro | operação entre tipos incompatíveis |
 | NML-TYP-003 | erro | valor fora do intervalo |
@@ -85,7 +87,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-IMP-002 | erro | ciclo de importação |
 | NML-IMP-003 | erro | caminho fora da raiz permitida |
 | NML-IMP-004 | erro | biblioteca não registrada |
-| NML-RES-001 | erro | recurso ausente |
+| NML-RES-001 | erro | caminho de recurso absoluto, inválido ou inseguro |
 | NML-RES-002 | erro | formato de recurso inválido |
 | NML-RES-003 | erro | caminho fora da raiz permitida |
 | NML-RES-004 | aviso | recurso opcional não utilizado |
