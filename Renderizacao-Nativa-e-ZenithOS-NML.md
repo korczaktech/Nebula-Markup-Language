@@ -104,7 +104,7 @@ A suíte da NML carrega a fixture `testes/fixtures/aplicacao_demo_nativa.nml`, c
 
 O repositório ZenithOS tem testes host-side para o serviço de framebuffer e para a syscall, incluindo validação de processo proprietário, tamanho, dimensões, formato, buffer truncado e cópia de pixels. O workflow isolado compila os módulos gráficos e de syscall sem depender de outras partes do kernel.
 
-- NML: GitHub Actions run #370 — análise semântica, geração do executor e execução terminada em `NML_TESTES_OK`.
+- NML: GitHub Actions run #376 — análise semântica, geração do executor e execução terminada em `NML_TESTES_OK`.
 - ZenithOS: workflow Graphics ABI Tests run #15 — build dos módulos e testes host-side aprovados.
 
 O build completo do kernel é uma validação adicional separada; no estado atual do repositório, ele também encontra um erro pré-existente e independente no avaliador AML em `kernel/power/acpi.cpp` (`evaluate_aml_dynamic` não declarado). O teste isolado de gráficos compila e executa com sucesso.
