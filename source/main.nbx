@@ -1998,10 +1998,13 @@ funcao nml_validacao_componente_buscar(nome: texto) -> NmlLookup: {
 };
 
 funcao nml_validacao_propriedade_buscar(no: NmlNode, nome: texto) -> NmlLookup: {
-    se (nml_contar_nos(no.children) == 0): {
-        retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
+    var conteudo: NmlNode = no;
+    se (no.kind != "block" e no.kind != "object"): {
+        se (nml_contar_nos(no.children) == 0): {
+            retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
+        };
+        conteudo = no.children[0];
     };
-    var conteudo: NmlNode = no.children[0];
     se (conteudo.kind != "block" e conteudo.kind != "object"): {
         retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
     };
