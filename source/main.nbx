@@ -1853,6 +1853,9 @@ funcao principal() -> i32: {
     var resultado_tipos: NmlResult = nml_analisar(documento_tipos_completos);
     se (nao resultado_tipos.ok): {
         exibir_linha("FALHA: categorias de tipos declarados.");
+        para (diagnostico_tipo em resultado_tipos.diagnostics): {
+            exibir_linha(diagnostico_tipo.code + ": " + diagnostico_tipo.message);
+        };
         retornar 5;
     };
 
