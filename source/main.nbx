@@ -874,6 +874,21 @@ funcao nml_parser_valor() -> NmlNode: {
         };
         var abertura: NmlToken = nml_parser_esperar("{");
         var expressao: NmlNode = nml_parser_expressao(1);
+        se (nml_parser_eh(";")): {
+            var instrucoes: lista_NmlNode = [expressao];
+            nml_parser_avancar();
+            enquanto (nao nml_parser_eh("}") e nao nml_parser_fim() e nao nml_parser_falhou): {
+                var instrucao_atual: NmlNode = nml_parser_expressao(1);
+                se (nao nml_parser_eh(";")): {
+                    nml_parser_falhar("NML-SYN-007", "Instrucao em bloco de codigo exige ponto e virgula.");
+                    parar;
+                };
+                instrucoes = instrucoes + [instrucao_atual];
+                nml_parser_avancar();
+            };
+            nml_parser_esperar("}");
+            retornar nml_parser_novo("code_block", "", "", "", instrucoes, abertura);
+        };
         nml_parser_esperar("}");
         retornar nml_parser_novo("expression", "", "", "", [expressao], abertura);
     };
@@ -922,6 +937,7 @@ funcao nml_parser_categoria(conteudo: NmlNode) -> texto: {
     se (conteudo.kind == "list"): { retornar "lista"; };
     se (conteudo.kind == "object"): { retornar "objeto"; };
     se (conteudo.kind == "expression"): { retornar "expressao"; };
+    se (conteudo.kind == "code_block"): { retornar "bloco_execucao"; };
     se (conteudo.kind == "reference"): { retornar "referencia"; };
     se (conteudo.kind == "block"): { retornar "bloco"; };
     se (conteudo.kind == "symbol"): { retornar "simbolo"; };
@@ -1591,6 +1607,11 @@ funcao nml_validacao_no(
     };
     se (no.kind == "expression" e nml_contar_nos(no.children) > 0): {
         nml_validacao_tipo_expressao(no.children[0]);
+    };
+    se (no.kind == "code_block"): {
+        para (instrucao_codigo em no.children): {
+            nml_validacao_tipo_expressao(instrucao_codigo);
+        };
     };
 
     se (no.kind == "element" e
