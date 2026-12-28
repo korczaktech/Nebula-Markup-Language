@@ -123,10 +123,10 @@ publico funcao principal() -> i32: {
         estilo_pressionado.text, frame_incremental.graphics, verdadeiro
     );
     se (nao frame_estilo.ok): { retornar 19; };
-    var leitura: NmlReactiveReadResult = nml_reactive_sinal_ler(
+    var resultado_sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
         frame_estilo.reactive, 1, 0, ""
     );
-    se (nao leitura.ok ou leitura.value != "Salvo incremental"): { retornar 20; };
+    se (nao resultado_sinal_lido.ok ou resultado_sinal_lido.value != "Salvo incremental"): { retornar 20; };
     se (frame_estilo.graphics.surface.generation <= frame_incremental.graphics.surface.generation): {
         retornar 21;
     };
