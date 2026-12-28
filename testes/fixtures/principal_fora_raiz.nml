@@ -1,0 +1,5 @@
+nml raiz(aplicacao): {
+    importar(fora): {
+        arquivo: "../fora.nml";
+    };
+};
