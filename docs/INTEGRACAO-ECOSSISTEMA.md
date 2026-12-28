@@ -25,10 +25,12 @@ Exemplo:
 
 O artefato .nmlapp é um arquivo tar.gz contendo:
 - app.nml: documento de origem;
-- theme.nsl: fontes NSL;
+- o arquivo NSL principal e todos os módulos importados, preservando caminhos relativos;
 - app.nslir: Style-IR v2 combinada;
 - manifest.json: metadados e viewport;
 - preview.ppm: rasterização CPU estática.
+
+O comando nsl dependencies expõe os caminhos canônicos carregados pelo module loader. O builder copia esses arquivos para o pacote e rejeita qualquer dependência que escape da raiz do projeto NSL.
 
 A compilação coordenada não exige que o usuário final tenha Nebula instalado. Os binários NML e NSL são nativos; o builder requer Python 3 e tar para mesclar e empacotar.
 
