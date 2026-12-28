@@ -48,6 +48,10 @@ jobs:
       - name: Compilar e executar testes da Fase 1
         run: |
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase1.c" -o "$RUNNER_TEMP/nml-fase1" -lm
+          set +e
           saida="$("$RUNNER_TEMP/nml-fase1" 2>&1)"
+          codigo_saida=$?
+          set -e
           printf '%s\n' "$saida"
+          test "$codigo_saida" -eq 0
           test "$saida" = "NML_FASE1_TESTES_OK"
