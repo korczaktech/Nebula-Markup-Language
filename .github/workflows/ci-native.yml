@@ -62,8 +62,12 @@ jobs:
           if [[ "$integrated_status" -ne 0 ]]; then exit "$integrated_status"; fi
           echo "$integrated_output" | grep -q "NML_INTEGRATED_FRAME_OK"
           nebula check source/integrated_demo.nbx
+          integrated_demo_c="$RUNNER_TEMP/nml-integrated-demo.c"
+          integrated_demo_bin="$RUNNER_TEMP/nml-integrated-demo"
+          nebula emit-c source/integrated_demo.nbx -o "$integrated_demo_c"
+          cc -std=c11 -O2 "$integrated_demo_c" -o "$integrated_demo_bin" -lm
           set +e
-          integrated_demo_output="$(nebula run source/integrated_demo.nbx 2>&1)"
+          integrated_demo_output="$("$integrated_demo_bin" 2>&1)"
           integrated_demo_status=$?
           set -e
           echo "$integrated_demo_output"
