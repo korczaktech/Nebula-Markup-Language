@@ -3,7 +3,17 @@ importar web(nml_web_converter_fonte);
 importar biblioteca_padrao(nml_stdlib_versao);
 importar biblioteca_padrao(nml_stdlib_modulos);
 importar biblioteca_padrao(nml_stdlib_modulo_suportado);
-importar runtime_texto(contem_texto);\nimportar sistema(arquivo_existe_no_sistema);\nimportar sistema(ler_arquivo);\nimportar web(NmlWebFilesResult);\nimportar web(nml_web_gerar_artefatos);\nimportar stdlib_cores(NmlColorResult);\nimportar stdlib_cores(nml_cores_validar);\nimportar stdlib_cores(nml_cores_normalizar);\nimportar stdlib_recursos(NmlResourceResult);\nimportar stdlib_recursos(nml_recurso_resolver);\nimportar stdlib_texto(nml_texto_escapar_html);
+importar runtime_texto(contem_texto);
+importar sistema(arquivo_existe_no_sistema);
+importar sistema(ler_arquivo);
+importar web(NmlWebFilesResult);
+importar web(nml_web_gerar_artefatos);
+importar stdlib_cores(NmlColorResult);
+importar stdlib_cores(nml_cores_validar);
+importar stdlib_cores(nml_cores_normalizar);
+importar stdlib_recursos(NmlResourceResult);
+importar stdlib_recursos(nml_recurso_resolver);
+importar stdlib_texto(nml_texto_escapar_html);
 
 publico funcao principal() -> i64: {
     se (nml_stdlib_versao() != "1.0.0"): {
