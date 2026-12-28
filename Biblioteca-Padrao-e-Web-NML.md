@@ -118,7 +118,7 @@ A conversão não promete equivalência comportamental entre uma aplicação nat
 
 Para publicar, gere os artefatos em um diretório já existente e publique esse diretório como raiz do GitHub Pages. O artefato de entrada é `index.html`; a folha `nml.css` é referenciada por caminho relativo. Recursos locais usados por imagens devem ser copiados para dentro da mesma raiz publicada.
 
-Não é necessário instalar Node.js, framework web, bundler ou dependência externa para servir os artefatos.
+Não é necessário instalar Node.js, framework web, bundler ou dependência externa para servir os artefatos.\n\nO repositório inclui o workflow manual `.github/workflows/pages.yml`. Para usá-lo, configure GitHub Pages em **Settings → Pages → Build and deployment → Source: GitHub Actions** e execute **NML - Build de site estático (GitHub Pages)** na aba Actions. O workflow compila o gerador em Nebula, gera os dois arquivos, valida o conteúdo e publica o diretório `build/site`.
 
 ## 8. Diagnósticos web
 
