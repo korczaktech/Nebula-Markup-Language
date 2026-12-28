@@ -4776,6 +4776,754 @@ publico funcao nml_layout_calcular_ir(
 };
 
 
+
+// ============================================================================
+// FASE 2 — ETAPA 4: BACKEND GRAFICO, RASTERIZACAO E ENTRADA NATIVA
+// O renderer e independente da plataforma. O backend produz uma superficie
+// ARGB32; adaptadores nativos convertem e apresentam os frames no hospedeiro.
+// ============================================================================
+
+publico estrutura NmlGraphicsSurface: {
+    width: u64,
+    height: u64,
+    logical_width: u64,
+    logical_height: u64,
+    clear_color: u32,
+    pixels: lista_u32,
+    generation: u64,
+    lifecycle: texto;
+};
+
+publico estrutura NmlGraphicsResource: {
+    id: texto,
+    width: u64,
+    height: u64,
+    pixels: lista_u32,
+    lifecycle: texto;
+};
+
+publico estrutura NmlGraphicsContext: {
+    surface: NmlGraphicsSurface,
+    resources: lista_NmlGraphicsResource,
+    lifecycle: texto,
+    generation: u64;
+};
+
+publico estrutura NmlGraphicsResult: {
+    ok: booleano,
+    context: NmlGraphicsContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlGraphicsHitResult: {
+    found: booleano,
+    element_id: u64,
+    tag: texto;
+};
+
+publico estrutura NmlGraphicsInput: {
+    kind: texto,
+    x: u64,
+    y: u64,
+    element_id: u64,
+    payload: texto;
+};
+
+publico estrutura NmlGraphicsInputResult: {
+    ok: booleano,
+    target_element_id: u64,
+    context: NmlReactiveContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlZenithOSFrame: {
+    width: u64,
+    height: u64,
+    stride: u64,
+    pixel_format: u64,
+    generation: u64,
+    pixels: lista_u32,
+    lifecycle: texto;
+};
+
+publico estrutura NmlZenithOSFrameResult: {
+    ok: booleano,
+    frame: NmlZenithOSFrame,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+funcao nml_graphics_diagnostico(codigo: texto, mensagem: texto) -> NmlDiagnostic: {
+    var d: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, 1, 1);
+    d.phase = "graphics";
+    retornar d;
+};
+
+publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
+    retornar NmlGraphicsSurface(
+        width = 0, height = 0, logical_width = 0, logical_height = 0,
+        clear_color = 0, pixels = [], generation = 0, lifecycle = "invalid"
+    );
+};
+
+publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
+    retornar NmlGraphicsContext(
+        surface = nml_graphics_superficie_vazia(),
+        resources = [], lifecycle = "invalid", generation = 0
+    );
+};
+
+funcao nml_graphics_hex(c: car) -> u64: {
+    se (c == '0'): { retornar 0; };
+    se (c == '1'): { retornar 1; };
+    se (c == '2'): { retornar 2; };
+    se (c == '3'): { retornar 3; };
+    se (c == '4'): { retornar 4; };
+    se (c == '5'): { retornar 5; };
+    se (c == '6'): { retornar 6; };
+    se (c == '7'): { retornar 7; };
+    se (c == '8'): { retornar 8; };
+    se (c == '9'): { retornar 9; };
+    se (c == 'a' ou c == 'A'): { retornar 10; };
+    se (c == 'b' ou c == 'B'): { retornar 11; };
+    se (c == 'c' ou c == 'C'): { retornar 12; };
+    se (c == 'd' ou c == 'D'): { retornar 13; };
+    se (c == 'e' ou c == 'E'): { retornar 14; };
+    se (c == 'f' ou c == 'F'): { retornar 15; };
+    retornar 99;
+};
+
+publico funcao nml_graphics_cor(valor: texto, padrao: u32) -> u32: {
+    se (nml_tamanho_bytes(valor) != 7 ou nml_caractere_em_byte(valor, 0) != '#'): {
+        retornar padrao;
+    };
+    var r1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 1));
+    var r2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 2));
+    var g1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 3));
+    var g2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 4));
+    var b1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 5));
+    var b2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 6));
+    se (r1 > 15 ou r2 > 15 ou g1 > 15 ou g2 > 15 ou b1 > 15 ou b2 > 15): {
+        retornar padrao;
+    };
+    retornar 4278190080 + (r1 * 16 + r2) * 65536 +
+        (g1 * 16 + g2) * 256 + (b1 * 16 + b2);
+};
+
+funcao nml_graphics_canal(cor: u32, canal: u64) -> u64: {
+    se (canal == 0): { retornar (cor / 65536) % 256; };
+    se (canal == 1): { retornar (cor / 256) % 256; };
+    retornar cor % 256;
+};
+
+funcao nml_graphics_blend(origem: u32, destino: u32, alpha: u64) -> u32: {
+    se (alpha == 0): { retornar destino; };
+    se (alpha >= 255): { retornar origem; };
+    var inverso: u64 = 255 - alpha;
+    var r: u64 = (nml_graphics_canal(origem, 0) * alpha +
+        nml_graphics_canal(destino, 0) * inverso) / 255;
+    var g: u64 = (nml_graphics_canal(origem, 1) * alpha +
+        nml_graphics_canal(destino, 1) * inverso) / 255;
+    var b: u64 = (nml_graphics_canal(origem, 2) * alpha +
+        nml_graphics_canal(destino, 2) * inverso) / 255;
+    retornar 4278190080 + r * 65536 + g * 256 + b;
+};
+
+publico funcao nml_graphics_superficie_criar(
+    largura: u64,
+    altura: u64,
+    largura_logica: u64,
+    altura_logica: u64,
+    cor_limpeza: texto
+) -> NmlGraphicsResult: {
+    se (largura == 0 ou altura == 0 ou largura_logica == 0 ou altura_logica == 0 ou
+        largura > 8192 ou altura > 8192 or largura * altura > 16777216): {
+        retornar NmlGraphicsResult(
+            ok = falso, context = nml_graphics_contexto_vazio(),
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-001", "Dimensoes da superficie invalidas ou acima do limite de 16 megapixels."
+            )]
+        );
+    };
+    var fundo: u32 = nml_graphics_cor(cor_limpeza, 4278190080);
+    var pixels: lista_u32 = [];
+    var total: u64 = largura * altura;
+    var indice: u64 = 0;
+    enquanto (indice < total): {
+        pixels = pixels + [fundo];
+        indice = indice + 1;
+    };
+    var superficie: NmlGraphicsSurface = NmlGraphicsSurface(
+        width = largura, height = altura,
+        logical_width = largura_logica, logical_height = altura_logica,
+        clear_color = fundo, pixels = pixels, generation = 1, lifecycle = "active"
+    );
+    retornar NmlGraphicsResult(
+        ok = verdadeiro,
+        context = NmlGraphicsContext(
+            surface = superficie, resources = [], lifecycle = "active", generation = 1
+        ),
+        diagnostics = []
+    );
+};
+
+publico funcao nml_graphics_recurso_registrar(
+    contexto: NmlGraphicsContext,
+    id: texto,
+    largura: u64,
+    altura: u64,
+    pixels: lista_u32
+) -> NmlGraphicsResult: {
+    se (contexto.lifecycle != "active" ou id == "" ou largura == 0 ou altura == 0 or
+        largura > 4096 ou altura > 4096 ou largura * altura > 4194304 ou
+        nml_contar_u64(pixels) != largura * altura): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico("NML-GFX-002", "Recurso grafico invalido ou contexto encerrado.")]);
+    };
+    para (recurso_existente em contexto.resources): {
+        se (recurso_existente.id == id e recurso_existente.lifecycle == "active"): {
+            retornar NmlGraphicsResult(ok = falso, context = contexto,
+                diagnostics = [nml_graphics_diagnostico("NML-GFX-003", "Identificador de recurso grafico duplicado.")]);
+        };
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    atualizado.resources = atualizado.resources + [NmlGraphicsResource(
+        id = id, width = largura, height = altura, pixels = pixels, lifecycle = "active"
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+funcao nml_graphics_recurso_buscar(
+    recursos: lista_NmlGraphicsResource,
+    id: texto
+) -> NmlGraphicsResource: {
+    para (recurso em recursos): {
+        se (recurso.id == id e recurso.lifecycle == "active"): { retornar recurso; };
+    };
+    retornar NmlGraphicsResource(id = "", width = 0, height = 0, pixels = [], lifecycle = "invalid");
+};
+
+funcao nml_graphics_mapear_x(valor: u64, superficie: NmlGraphicsSurface) -> u64: {
+    retornar valor * superficie.width / superficie.logical_width;
+};
+
+funcao nml_graphics_mapear_y(valor: u64, superficie: NmlGraphicsSurface) -> u64: {
+    retornar valor * superficie.height / superficie.logical_height;
+};
+
+funcao nml_graphics_pixel(
+    superficie: NmlGraphicsSurface,
+    x: u64,
+    y: u64,
+    cor: u32,
+    opacidade: u64
+) -> NmlGraphicsSurface: {
+    var atualizado: NmlGraphicsSurface = superficie;
+    se (x >= superficie.width ou y >= superficie.height ou opacidade == 0): {
+        retornar atualizado;
+    };
+    var indice: u64 = y * superficie.width + x;
+    se (indice >= nml_contar_u64(superficie.pixels)): { retornar atualizado; };
+    var alpha: u64 = opacidade;
+    se (alpha > 1000): { alpha = 1000; };
+    alpha = alpha * 255 / 1000;
+    atualizado.pixels[indice] = nml_graphics_blend(
+        cor, superficie.pixels[indice], alpha
+    );
+    retornar atualizado;
+};
+
+funcao nml_graphics_retangulo(
+    superficie: NmlGraphicsSurface,
+    x: u64,
+    y: u64,
+    largura: u64,
+    altura: u64,
+    cor: u32,
+    opacidade: u64,
+    clip_x: u64,
+    clip_y: u64,
+    clip_largura: u64,
+    clip_altura: u64
+) -> NmlGraphicsSurface: {
+    var atualizado: NmlGraphicsSurface = superficie;
+    se (largura == 0 ou altura == 0 ou clip_largura == 0 ou clip_altura == 0): {
+        retornar atualizado;
+    };
+    var inicio_x: u64 = x;
+    var inicio_y: u64 = y;
+    var fim_x: u64 = x + largura;
+    var fim_y: u64 = y + altura;
+    se (inicio_x < clip_x): { inicio_x = clip_x; };
+    se (inicio_y < clip_y): { inicio_y = clip_y; };
+    se (fim_x > clip_x + clip_largura): { fim_x = clip_x + clip_largura; };
+    se (fim_y > clip_y + clip_altura): { fim_y = clip_y + clip_altura; };
+    se (fim_x > superficie.width): { fim_x = superficie.width; };
+    se (fim_y > superficie.height): { fim_y = superficie.height; };
+    var py: u64 = inicio_y;
+    enquanto (py < fim_y): {
+        var px: u64 = inicio_x;
+        enquanto (px < fim_x): {
+            atualizado = nml_graphics_pixel(atualizado, px, py, cor, opacidade);
+            px = px + 1;
+        };
+        py = py + 1;
+    };
+    retornar atualizado;
+};
+
+funcao nml_graphics_glyph(glyph: car) -> lista_texto: {
+    se (glyph == 'a' ou glyph == 'A'): { retornar ["01110","10001","10001","11111","10001","10001","10001"]; };
+    se (glyph == 'b' ou glyph == 'B'): { retornar ["11110","10001","10001","11110","10001","10001","11110"]; };
+    se (glyph == 'c' ou glyph == 'C'): { retornar ["01111","10000","10000","10000","10000","10000","01111"]; };
+    se (glyph == 'd' ou glyph == 'D'): { retornar ["11110","10001","10001","10001","10001","10001","11110"]; };
+    se (glyph == 'e' ou glyph == 'E'): { retornar ["11111","10000","10000","11110","10000","10000","11111"]; };
+    se (glyph == 'f' ou glyph == 'F'): { retornar ["11111","10000","10000","11110","10000","10000","10000"]; };
+    se (glyph == 'g' ou glyph == 'G'): { retornar ["01111","10000","10000","10111","10001","10001","01111"]; };
+    se (glyph == 'h' ou glyph == 'H'): { retornar ["10001","10001","10001","11111","10001","10001","10001"]; };
+    se (glyph == 'i' ou glyph == 'I'): { retornar ["11111","00100","00100","00100","00100","00100","11111"]; };
+    se (glyph == 'j' ou glyph == 'J'): { retornar ["00111","00010","00010","00010","10010","10010","01100"]; };
+    se (glyph == 'k' ou glyph == 'K'): { retornar ["10001","10010","10100","11000","10100","10010","10001"]; };
+    se (glyph == 'l' ou glyph == 'L'): { retornar ["10000","10000","10000","10000","10000","10000","11111"]; };
+    se (glyph == 'm' ou glyph == 'M'): { retornar ["10001","11011","10101","10101","10001","10001","10001"]; };
+    se (glyph == 'n' ou glyph == 'N'): { retornar ["10001","11001","10101","10011","10001","10001","10001"]; };
+    se (glyph == 'o' ou glyph == 'O'): { retornar ["01110","10001","10001","10001","10001","10001","01110"]; };
+    se (glyph == 'p' ou glyph == 'P'): { retornar ["11110","10001","10001","11110","10000","10000","10000"]; };
+    se (glyph == 'q' ou glyph == 'Q'): { retornar ["01110","10001","10001","10001","10101","10010","01101"]; };
+    se (glyph == 'r' ou glyph == 'R'): { retornar ["11110","10001","10001","11110","10100","10010","10001"]; };
+    se (glyph == 's' ou glyph == 'S'): { retornar ["01111","10000","10000","01110","00001","00001","11110"]; };
+    se (glyph == 't' ou glyph == 'T'): { retornar ["11111","00100","00100","00100","00100","00100","00100"]; };
+    se (glyph == 'u' ou glyph == 'U'): { retornar ["10001","10001","10001","10001","10001","10001","01110"]; };
+    se (glyph == 'v' ou glyph == 'V'): { retornar ["10001","10001","10001","10001","10001","01010","00100"]; };
+    se (glyph == 'w' ou glyph == 'W'): { retornar ["10001","10001","10001","10101","10101","10101","01010"]; };
+    se (glyph == 'x' ou glyph == 'X'): { retornar ["10001","10001","01010","00100","01010","10001","10001"]; };
+    se (glyph == 'y' ou glyph == 'Y'): { retornar ["10001","10001","01010","00100","00100","00100","00100"]; };
+    se (glyph == 'z' ou glyph == 'Z'): { retornar ["11111","00001","00010","00100","01000","10000","11111"]; };
+    se (glyph == '0'): { retornar ["01110","10001","10011","10101","11001","10001","01110"]; };
+    se (glyph == '1'): { retornar ["00100","01100","00100","00100","00100","00100","01110"]; };
+    se (glyph == '2'): { retornar ["01110","10001","00001","00010","00100","01000","11111"]; };
+    se (glyph == '3'): { retornar ["11110","00001","00001","01110","00001","00001","11110"]; };
+    se (glyph == '4'): { retornar ["00010","00110","01010","10010","11111","00010","00010"]; };
+    se (glyph == '5'): { retornar ["11111","10000","10000","11110","00001","00001","11110"]; };
+    se (glyph == '6'): { retornar ["01110","10000","10000","11110","10001","10001","01110"]; };
+    se (glyph == '7'): { retornar ["11111","00001","00010","00100","01000","01000","01000"]; };
+    se (glyph == '8'): { retornar ["01110","10001","10001","01110","10001","10001","01110"]; };
+    se (glyph == '9'): { retornar ["01110","10001","10001","01111","00001","00001","01110"]; };
+    se (glyph == ' '): { retornar ["00000","00000","00000","00000","00000","00000","00000"]; };
+    se (glyph == '.'): { retornar ["00000","00000","00000","00000","00000","00110","00110"]; };
+    se (glyph == ','): { retornar ["00000","00000","00000","00000","00110","00110","00100"]; };
+    se (glyph == ':'): { retornar ["00000","00110","00110","00000","00110","00110","00000"]; };
+    se (glyph == '-'): { retornar ["00000","00000","00000","11111","00000","00000","00000"]; };
+    se (glyph == '_'): { retornar ["00000","00000","00000","00000","00000","00000","11111"]; };
+    se (glyph == '!'): { retornar ["00100","00100","00100","00100","00100","00000","00100"]; };
+    se (glyph == '?'): { retornar ["01110","10001","00001","00010","00100","00000","00100"]; };
+    retornar ["11111","10001","10101","10101","10101","10001","11111"];
+};
+
+funcao nml_graphics_texto(
+    superficie: NmlGraphicsSurface,
+    valor: texto,
+    x: u64,
+    y: u64,
+    largura_maxima: u64,
+    altura_maxima: u64,
+    cor: u32,
+    opacidade: u64,
+    clip_x: u64,
+    clip_y: u64,
+    clip_largura: u64,
+    clip_altura: u64
+) -> NmlGraphicsSurface: {
+    var atualizado: NmlGraphicsSurface = superficie;
+    var escala_x: u64 = superficie.width * 1000 / superficie.logical_width;
+    var escala_y: u64 = superficie.height * 1000 / superficie.logical_height;
+    var escala: u64 = escala_x;
+    se (escala_y < escala): { escala = escala_y; };
+    escala = escala / 1000;
+    se (escala == 0): { escala = 1; };
+    var cursor_x: u64 = x;
+    var cursor_y: u64 = y;
+    var inicio_x: u64 = x;
+    var passo_x: u64 = 6 * escala;
+    var passo_y: u64 = 8 * escala;
+    var indice: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(valor)): {
+        var caractere: car = nml_caractere_em_byte(valor, indice);
+        se (caractere == '\n'): {
+            cursor_x = inicio_x;
+            cursor_y = cursor_y + passo_y;
+        }; senao: {
+            var linhas: lista_texto = nml_graphics_glyph(caractere);
+            var linha: u64 = 0;
+            enquanto (linha < 7): {
+                var coluna: u64 = 0;
+                enquanto (coluna < 5): {
+                    se (nml_caractere_em_byte(linhas[linha], coluna) == '1'): {
+                        var px: u64 = cursor_x + coluna * escala;
+                        var py: u64 = cursor_y + linha * escala;
+                        atualizado = nml_graphics_retangulo(
+                            atualizado, px, py, escala, escala, cor, opacidade,
+                            clip_x, clip_y, clip_largura, clip_altura
+                        );
+                    };
+                    coluna = coluna + 1;
+                };
+                linha = linha + 1;
+            };
+            cursor_x = cursor_x + passo_x;
+            se (cursor_x >= inicio_x + largura_maxima): {
+                cursor_x = inicio_x;
+                cursor_y = cursor_y + passo_y;
+            };
+        };
+        indice = indice + 1;
+        se (cursor_y >= y + altura_maxima): { retornar atualizado; };
+    };
+    retornar atualizado;
+};
+
+funcao nml_graphics_imagem(
+    superficie: NmlGraphicsSurface,
+    recurso: NmlGraphicsResource,
+    x: u64,
+    y: u64,
+    largura: u64,
+    altura: u64,
+    opacidade: u64,
+    clip_x: u64,
+    clip_y: u64,
+    clip_largura: u64,
+    clip_altura: u64
+) -> NmlGraphicsSurface: {
+    var atualizado: NmlGraphicsSurface = superficie;
+    se (recurso.lifecycle != "active" ou recurso.width == 0 ou recurso.height == 0 ou
+        largura == 0 ou altura == 0): { retornar atualizado; };
+    var px: u64 = x;
+    enquanto (px < x + largura): {
+        var py: u64 = y;
+        enquanto (py < y + altura): {
+            se (px >= clip_x e py >= clip_y e px < clip_x + clip_largura e
+                py < clip_y + clip_altura e px < superficie.width e py < superficie.height): {
+                var origem_x: u64 = (px - x) * recurso.width / largura;
+                var origem_y: u64 = (py - y) * recurso.height / altura;
+                var indice: u64 = origem_y * recurso.width + origem_x;
+                se (indice < nml_contar_u64(recurso.pixels)): {
+                    atualizado = nml_graphics_pixel(
+                        atualizado, px, py, recurso.pixels[indice], opacidade
+                    );
+                };
+            };
+            py = py + 1;
+        };
+        px = px + 1;
+    };
+    retornar atualizado;
+};
+
+funcao nml_graphics_render_no(
+    superficie: NmlGraphicsSurface,
+    recursos: lista_NmlGraphicsResource,
+    caixa: NmlLayoutBox,
+    clip_x: u64,
+    clip_y: u64,
+    clip_largura: u64,
+    clip_altura: u64,
+    profundidade: u64
+) -> NmlGraphicsSurface: {
+    var atualizado: NmlGraphicsSurface = superficie;
+    se (profundidade > 512): { retornar atualizado; };
+    var x: u64 = nml_graphics_mapear_x(caixa.x, superficie);
+    var y: u64 = nml_graphics_mapear_y(caixa.y, superficie);
+    var largura: u64 = nml_graphics_mapear_x(caixa.width, superficie);
+    var altura: u64 = nml_graphics_mapear_y(caixa.height, superficie);
+    var opacidade: u64 = 1000;
+    se (caixa.opacity != ""): { opacidade = nml_layout_numero_milli(caixa.opacity); };
+    se (opacidade > 1000): { opacidade = 1000; };
+    var fundo: u32 = 0;
+    se (caixa.background_color != ""): {
+        fundo = nml_graphics_cor(caixa.background_color, 0);
+    }; senao: {
+        se (caixa.tag == "botao"): { fundo = 4293190887; };
+        se (caixa.tag == "campo"): { fundo = 4294967295; };
+        se (caixa.tag == "cartao"): { fundo = 4293980400; };
+        se (caixa.tag == "janela"): { fundo = 4294967295; };
+    };
+    se (fundo != 0): {
+        atualizado = nml_graphics_retangulo(
+            atualizado, x, y, largura, altura, fundo, opacidade,
+            clip_x, clip_y, clip_largura, clip_altura
+        );
+    };
+    var borda: u32 = 0;
+    se (caixa.border_color != ""): { borda = nml_graphics_cor(caixa.border_color, 0); };
+    se (caixa.tag == "botao" e borda == 0): { borda = 4286611584; };
+    se (caixa.tag == "campo" e borda == 0): { borda = 4286611584; };
+    var largura_borda: u64 = nml_layout_medida(
+        caixa.border_width, superficie.logical_width, 1000, 0
+    );
+    largura_borda = nml_graphics_mapear_x(largura_borda, superficie);
+    se (borda != 0 e largura_borda == 0): { largura_borda = 1; };
+    se (borda != 0 e largura_borda > 0): {
+        atualizado = nml_graphics_retangulo(atualizado, x, y, largura, largura_borda,
+            borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
+        atualizado = nml_graphics_retangulo(atualizado, x, y + altura - largura_borda,
+            largura, largura_borda, borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
+        atualizado = nml_graphics_retangulo(atualizado, x, y, largura_borda, altura,
+            borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
+        atualizado = nml_graphics_retangulo(atualizado, x + largura - largura_borda, y,
+            largura_borda, altura, borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
+    };
+    se (caixa.tag == "separador"): {
+        var cor_separador: u32 = nml_graphics_cor(caixa.foreground_color, 4286611584);
+        atualizado = nml_graphics_retangulo(
+            atualizado, x, y, largura, altura, cor_separador, opacidade,
+            clip_x, clip_y, clip_largura, clip_altura
+        );
+    };
+    se (caixa.tag == "imagem" e caixa.resource_id != ""): {
+        var recurso: NmlGraphicsResource = nml_graphics_recurso_buscar(
+            recursos, caixa.resource_id
+        );
+        atualizado = nml_graphics_imagem(
+            atualizado, recurso, x, y, largura, altura, opacidade,
+            clip_x, clip_y, clip_largura, clip_altura
+        );
+    };
+    se (caixa.text_content != ""): {
+        var cor_texto: u32 = nml_graphics_cor(caixa.foreground_color, 4279900698);
+        var tx: u64 = nml_graphics_mapear_x(caixa.content_x, superficie);
+        var ty: u64 = nml_graphics_mapear_y(caixa.content_y, superficie);
+        var tw: u64 = nml_graphics_mapear_x(caixa.content_width, superficie);
+        var th: u64 = nml_graphics_mapear_y(caixa.content_height, superficie);
+        atualizado = nml_graphics_texto(
+            atualizado, caixa.text_content, tx, ty, tw, th, cor_texto, opacidade,
+            clip_x, clip_y, clip_largura, clip_altura
+        );
+    };
+    para (filho_caixa em caixa.children): {
+        atualizado = nml_graphics_render_no(
+            atualizado, recursos, filho_caixa, clip_x, clip_y,
+            clip_largura, clip_altura, profundidade + 1
+        );
+    };
+    retornar atualizado;
+};
+
+publico funcao nml_graphics_renderizar(
+    layout: NmlLayoutResult,
+    contexto: NmlGraphicsContext
+) -> NmlGraphicsResult: {
+    se (nao layout.ok ou contexto.lifecycle != "active" or
+        contexto.surface.lifecycle != "active"): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico("NML-GFX-004", "Renderizacao exige layout valido e superficie ativa.")]);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    var superficie: NmlGraphicsSurface = contexto.surface;
+    var indice: u64 = 0;
+    enquanto (indice < nml_contar_u64(superficie.pixels)): {
+        superficie.pixels[indice] = superficie.clear_color;
+        indice = indice + 1;
+    };
+    superficie = nml_graphics_render_no(
+        superficie, contexto.resources, layout.root, 0, 0,
+        superficie.width, superficie.height, 0
+    );
+    superficie.generation = superficie.generation + 1;
+    atualizado.surface = superficie;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+funcao nml_graphics_buscar_caixa(
+    raiz: NmlLayoutBox,
+    id: u64
+) -> NmlLayoutBox: {
+    se (raiz.id == id): { retornar raiz; };
+    para (filho em raiz.children): {
+        var encontrada: NmlLayoutBox = nml_graphics_buscar_caixa(filho, id);
+        se (encontrada.id == id): { retornar encontrada; };
+    };
+    retornar nml_layout_box_vazio();
+};
+
+publico funcao nml_graphics_renderizar_incremental(
+    layout: NmlLayoutResult,
+    contexto: NmlGraphicsContext,
+    reatividade: NmlReactiveContext
+) -> NmlGraphicsResult: {
+    se (nao layout.ok ou contexto.lifecycle != "active" ou
+        reatividade.lifecycle != "active"): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico("NML-GFX-005", "Atualizacao grafica incremental exige layout, superficie e contexto reativo ativos.")]);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    para (id_texto em reatividade.updated_elements): {
+        var id: u64 = nml_layout_numero_milli(id_texto) / 1000;
+        var caixa: NmlLayoutBox = nml_graphics_buscar_caixa(layout.root, id);
+        se (caixa.id == id): {
+            var x: u64 = nml_graphics_mapear_x(caixa.x, atualizado.surface);
+            var y: u64 = nml_graphics_mapear_y(caixa.y, atualizado.surface);
+            var largura: u64 = nml_graphics_mapear_x(caixa.width, atualizado.surface);
+            var altura: u64 = nml_graphics_mapear_y(caixa.height, atualizado.surface);
+            atualizado.surface = nml_graphics_retangulo(
+                atualizado.surface, x, y, largura, altura,
+                atualizado.surface.clear_color, 1000,
+                x, y, largura, altura
+            );
+            atualizado.surface = nml_graphics_render_no(
+                atualizado.surface, atualizado.resources, layout.root,
+                x, y, largura, altura, 0
+            );
+        };
+    };
+    atualizado.surface.generation = atualizado.surface.generation + 1;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+funcao nml_graphics_hit_no(
+    caixa: NmlLayoutBox,
+    x: u64,
+    y: u64,
+    superficie: NmlGraphicsSurface,
+    profundidade: u64
+) -> NmlGraphicsHitResult: {
+    se (profundidade > 512): {
+        retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
+    };
+    var indice: u64 = nml_contar_u64(caixa.children);
+    enquanto (indice > 0): {
+        indice = indice - 1;
+        var filho: NmlGraphicsHitResult = nml_graphics_hit_no(
+            caixa.children[indice], x, y, superficie, profundidade + 1
+        );
+        se (filho.found): { retornar filho; };
+    };
+    var px: u64 = nml_graphics_mapear_x(caixa.x, superficie);
+    var py: u64 = nml_graphics_mapear_y(caixa.y, superficie);
+    var pw: u64 = nml_graphics_mapear_x(caixa.width, superficie);
+    var ph: u64 = nml_graphics_mapear_y(caixa.height, superficie);
+    se (x >= px e y >= py e x < px + pw e y < py + ph and
+        (caixa.tag == "botao" ou caixa.tag == "campo" ou
+         caixa.tag == "lista" ou caixa.tag == "controle")): {
+        retornar NmlGraphicsHitResult(found = verdadeiro, element_id = caixa.id, tag = caixa.tag);
+    };
+    retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
+};
+
+publico funcao nml_graphics_hit_test(
+    layout: NmlLayoutResult,
+    contexto: NmlGraphicsContext,
+    x: u64,
+    y: u64
+) -> NmlGraphicsHitResult: {
+    se (nao layout.ok ou contexto.lifecycle != "active" or
+        x >= contexto.surface.width ou y >= contexto.surface.height): {
+        retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
+    };
+    retornar nml_graphics_hit_no(layout.root, x, y, contexto.surface, 0);
+};
+
+publico funcao nml_graphics_entrada_processar(
+    layout: NmlLayoutResult,
+    contexto: NmlGraphicsContext,
+    reatividade: NmlReactiveContext,
+    entrada: NmlGraphicsInput
+) -> NmlGraphicsInputResult: {
+    var alvo: u64 = entrada.element_id;
+    var evento: texto = entrada.kind;
+    se (entrada.kind == "pointer_down" ou entrada.kind == "pointer_up" ou
+        entrada.kind == "click"): {
+        var hit: NmlGraphicsHitResult = nml_graphics_hit_test(
+            layout, contexto, entrada.x, entrada.y
+        );
+        se (nao hit.found): {
+            retornar NmlGraphicsInputResult(ok = falso, target_element_id = 0,
+                context = reatividade,
+                diagnostics = [nml_graphics_diagnostico("NML-GFX-006", "Entrada de ponteiro nao atingiu um controle interativo.")]);
+        };
+        alvo = hit.element_id;
+        se (entrada.kind == "pointer_down"): { evento = "pressionar"; };
+        se (entrada.kind == "pointer_up" ou entrada.kind == "click"): { evento = "clique"; };
+    };
+    se (evento != "pressionar" e evento != "clique" e
+        evento != "tecla" e evento != "foco" e evento != "desfoco"): {
+        retornar NmlGraphicsInputResult(ok = falso, target_element_id = alvo,
+            context = reatividade,
+            diagnostics = [nml_graphics_diagnostico("NML-GFX-007", "Tipo de entrada nativa nao suportado.")]);
+    };
+    var emitido: NmlReactiveResult = nml_reactive_evento_emitir(
+        reatividade, alvo, evento, entrada.payload
+    );
+    retornar NmlGraphicsInputResult(
+        ok = emitido.ok, target_element_id = alvo,
+        context = emitido.context, diagnostics = emitido.diagnostics
+    );
+};
+
+publico funcao nml_zenithos_frame_preparar(
+    superficie: NmlGraphicsSurface,
+    stride: u64,
+    formato_pixel: u64
+) -> NmlZenithOSFrameResult: {
+    se (superficie.lifecycle != "active" ou stride < superficie.width ou
+        stride > 16384 ou formato_pixel > 1 ou
+        stride * superficie.height > 16777216): {
+        retornar NmlZenithOSFrameResult(
+            ok = falso,
+            frame = NmlZenithOSFrame(width = 0, height = 0, stride = 0,
+                pixel_format = 0, generation = 0, pixels = [], lifecycle = "invalid"),
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-008", "Parametros de framebuffer ZenithOS invalidos ou formato de pixel nao suportado."
+            )]
+        );
+    };
+    var pixels: lista_u32 = [];
+    var y: u64 = 0;
+    enquanto (y < superficie.height): {
+        var x: u64 = 0;
+        enquanto (x < stride): {
+            var pixel: u32 = 4278190080;
+            se (x < superficie.width): {
+                pixel = superficie.pixels[y * superficie.width + x];
+                se (formato_pixel == 0): {
+                    var r: u64 = nml_graphics_canal(pixel, 0);
+                    var g: u64 = nml_graphics_canal(pixel, 1);
+                    var b: u64 = nml_graphics_canal(pixel, 2);
+                    pixel = 4278190080 + b * 65536 + g * 256 + r;
+                };
+            };
+            pixels = pixels + [pixel];
+            x = x + 1;
+        };
+        y = y + 1;
+    };
+    retornar NmlZenithOSFrameResult(
+        ok = verdadeiro,
+        frame = NmlZenithOSFrame(
+            width = superficie.width, height = superficie.height, stride = stride,
+            pixel_format = formato_pixel, generation = superficie.generation,
+            pixels = pixels, lifecycle = "ready"
+        ),
+        diagnostics = []
+    );
+};
+
+publico funcao nml_graphics_descartar(contexto: NmlGraphicsContext) -> NmlGraphicsResult: {
+    se (contexto.lifecycle == "disposed"): {
+        retornar NmlGraphicsResult(ok = verdadeiro, context = contexto, diagnostics = []);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    atualizado.surface.pixels = [];
+    atualizado.surface.lifecycle = "disposed";
+    atualizado.resources = [];
+    atualizado.lifecycle = "disposed";
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
