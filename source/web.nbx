@@ -1,0 +1,369 @@
+// Biblioteca web opcional da NML.
+// O modulo so e utilizado quando a aplicacao importa nml.web e chama
+// explicitamente uma das funcoes de conversao.
+importar main(NmlNode);
+importar main(NmlResult);
+importar main(nml_analisar);
+importar main(nml_registrar_biblioteca);
+importar sistema(escrever_arquivo);
+importar sistema(juntar_caminho_no_sistema);
+importar runtime_texto(substituir_texto);
+importar runtime_texto(comeca_com);
+
+publico estrutura NmlWebResult: {
+    ok: booleano,
+    html: texto,
+    css: texto,
+    diagnostics: lista_texto;
+};
+
+publico estrutura NmlWebFilesResult: {
+    ok: booleano,
+    html_path: texto,
+    css_path: texto,
+    diagnostics: lista_texto;
+};
+
+global variavel nml_web_css_atual: texto = "";
+global variavel nml_web_identificador_atual: u64 = 0;
+global variavel nml_web_diagnosticos_atuais: lista_texto = [];
+
+funcao nml_web_escapar(valor: texto) -> texto: {
+    var seguro: texto = substituir_texto(valor, "&", "&amp;");
+    seguro = substituir_texto(seguro, "<", "&lt;");
+    seguro = substituir_texto(seguro, ">", "&gt;");
+    seguro = substituir_texto(seguro, "\"", "&quot;");
+    seguro = substituir_texto(seguro, "'", "&#39;");
+    retornar seguro;
+};
+
+funcao nml_web_valor(no: NmlNode, nome: texto) -> texto: {
+    se (no.kind != "element" ou nml_web_contar(no.children) == 0): {
+        retornar "";
+    };
+    var conteudo: NmlNode = no.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar "";
+    };
+    para (item em conteudo.children): {
+        se (item.kind == "property" e item.name == nome e
+            nml_web_contar(item.children) > 0): {
+            retornar item.children[0].value;
+        };
+    };
+    retornar "";
+};
+
+funcao nml_web_contar(nos: lista_NmlNode) -> u64: {
+    var total: u64 = 0;
+    para (no em nos): { total = total + 1; };
+    retornar total;
+};
+
+funcao nml_web_tem_propriedade(no: NmlNode, nome: texto) -> booleano: {
+    se (no.kind != "element" ou nml_web_contar(no.children) == 0): {
+        retornar falso;
+    };
+    var conteudo: NmlNode = no.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar falso;
+    };
+    para (item em conteudo.children): {
+        se (item.kind == "property" e item.name == nome): { retornar verdadeiro; };
+    };
+    retornar falso;
+};
+
+funcao nml_web_medida(valor: texto) -> texto: {
+    var resultado: texto = substituir_texto(valor, "dp", "px");
+    resultado = substituir_texto(resultado, "automatico", "auto");
+    resultado = substituir_texto(resultado, "minimo", "min-content");
+    resultado = substituir_texto(resultado, "maximo", "max-content");
+    retornar resultado;
+};
+
+funcao nml_web_alinhamento(valor: texto) -> texto: {
+    combinar valor: {
+        caso "inicio": { retornar "flex-start"; };
+        caso "centro": { retornar "center"; };
+        caso "fim": { retornar "flex-end"; };
+        caso "esticar": { retornar "stretch"; };
+        padrao: { retornar valor; };
+    };
+};
+
+funcao nml_web_distribuicao(valor: texto) -> texto: {
+    combinar valor: {
+        caso "inicio": { retornar "flex-start"; };
+        caso "centro": { retornar "center"; };
+        caso "fim": { retornar "flex-end"; };
+        caso "espaco_entre": { retornar "space-between"; };
+        padrao: { retornar valor; };
+    };
+};
+
+funcao nml_web_css_propriedade(css: texto, nome_css: texto, valor: texto) -> texto: {
+    se (valor == "") { retornar css; };
+    retornar css + nome_css + ":" + valor + ";";
+};
+
+funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
+    var regra: texto = "." + classe + "{";
+    regra = nml_web_css_propriedade(regra, "width", nml_web_medida(nml_web_valor(no, "largura")));
+    regra = nml_web_css_propriedade(regra, "height", nml_web_medida(nml_web_valor(no, "altura")));
+    regra = nml_web_css_propriedade(regra, "min-width", nml_web_medida(nml_web_valor(no, "min_largura")));
+    regra = nml_web_css_propriedade(regra, "max-width", nml_web_medida(nml_web_valor(no, "max_largura")));
+    regra = nml_web_css_propriedade(regra, "min-height", nml_web_medida(nml_web_valor(no, "min_altura")));
+    regra = nml_web_css_propriedade(regra, "max-height", nml_web_medida(nml_web_valor(no, "max_altura")));
+    regra = nml_web_css_propriedade(regra, "margin", nml_web_medida(nml_web_valor(no, "margem")));
+    regra = nml_web_css_propriedade(regra, "padding", nml_web_medida(nml_web_valor(no, "preenchimento")));
+    regra = nml_web_css_propriedade(regra, "gap", nml_web_medida(nml_web_valor(no, "espacamento")));
+    regra = nml_web_css_propriedade(regra, "background-color", nml_web_valor(no, "cor_fundo"));
+    regra = nml_web_css_propriedade(regra, "color", nml_web_valor(no, "cor_texto"));
+    regra = nml_web_css_propriedade(regra, "border-radius", nml_web_medida(nml_web_valor(no, "raio")));
+    regra = nml_web_css_propriedade(regra, "opacity", nml_web_valor(no, "opacidade"));
+    regra = nml_web_css_propriedade(regra, "font-size", nml_web_medida(nml_web_valor(no, "fonte_tamanho")));
+    regra = nml_web_css_propriedade(regra, "border-color", nml_web_valor(no, "borda_cor"));
+    regra = nml_web_css_propriedade(regra, "border-width", nml_web_medida(nml_web_valor(no, "borda_espessura")));
+    var direcao: texto = nml_web_valor(no, "direcao");
+    se (direcao != "") {
+        se (direcao == "horizontal") { regra = regra + "flex-direction:row;"; };
+        se (direcao == "vertical") { regra = regra + "flex-direction:column;"; };
+        se (direcao == "sobreposicao") { regra = regra + "position:relative;"; };
+    };
+    var alinhamento: texto = nml_web_valor(no, "alinhamento");
+    se (alinhamento != "") {
+        regra = regra + "align-items:" + nml_web_alinhamento(alinhamento) + ";";
+    };
+    var distribuicao: texto = nml_web_valor(no, "distribuicao");
+    se (distribuicao != "") {
+        regra = regra + "justify-content:" + nml_web_distribuicao(distribuicao) + ";";
+    };
+    se (no.value == "janela" ou no.value == "painel" ou
+        no.value == "coluna" ou no.value == "linha" ou
+        no.value == "formulario" ou no.value == "cartao") {
+        regra = regra + "display:flex;";
+        se (direcao == "") {
+            se (no.value == "linha") { regra = regra + "flex-direction:row;"; };
+            senao { regra = regra + "flex-direction:column;"; };
+        };
+    };
+    nml_web_css_atual = nml_web_css_atual + regra + "}\n";
+};
+
+funcao nml_web_tag(no: NmlNode) -> texto: {
+    combinar no.value: {
+        caso "janela": { retornar "main"; };
+        caso "painel": { retornar "section"; };
+        caso "coluna": { retornar "div"; };
+        caso "linha": { retornar "div"; };
+        caso "cartao": { retornar "article"; };
+        caso "formulario": { retornar "form"; };
+        caso "texto": { retornar "span"; };
+        caso "botao": { retornar "button"; };
+        caso "campo": { retornar "input"; };
+        caso "imagem": { retornar "img"; };
+        caso "separador": { retornar "hr"; };
+        padrao: { retornar "div"; };
+    };
+};
+
+funcao nml_web_renderizar_conteudo(no: NmlNode) -> texto: {
+    se (nml_web_contar(no.children) == 0): { retornar ""; };
+    var conteudo: NmlNode = no.children[0];
+    se (conteudo.kind == "literal"): {
+        se (conteudo.name == "texto"): { retornar nml_web_escapar(conteudo.value); };
+        retornar "";
+    };
+    se (conteudo.kind == "block" ou conteudo.kind == "object"): {
+        retornar nml_web_renderizar_lista(conteudo.children);
+    };
+    se (conteudo.kind == "list" ou conteudo.kind == "symbol"): {
+        retornar "";
+    };
+    se (conteudo.kind == "expression" ou conteudo.kind == "reference" ou
+        conteudo.kind == "code_block"): {
+        nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+            ["WEB-005: expressao dinamica nao pode ser materializada como artefato estatico: " + no.name + "."];
+        retornar "";
+    };
+    retornar "";
+};
+
+funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
+    se (no.kind == "conditional" ou no.kind == "for"): {
+        nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+            ["WEB-005: controle dinamico exige avaliacao de runtime e nao pode ser exportado estaticamente."];
+        retornar "";
+    };
+    se (no.kind != "element"): { retornar ""; };
+    se (no.value == "importar" ou no.value == "conversao"): { retornar ""; };
+    se (no.value == "estado" ou no.value == "signal" ou no.value == "componente" ou
+        no.value == "instancia" ou no.value == "externo" ou no.value == "plataforma" ou
+        no.value == "animacao" ou no.value == "rota" ou no.value == "tela" ou
+        no.value == "adaptacao") {
+        nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+            ["WEB-005: recurso '" + no.value + "' nao possui equivalencia estatica nesta versao."];
+        retornar "";
+    };
+    nml_web_identificador_atual = nml_web_identificador_atual + 1;
+    var classe: texto = "nml-node-" + nml_web_numero(nml_web_identificador_atual);
+    nml_web_css_elemento(no, classe);
+    var tag: texto = nml_web_tag(no);
+    var html: texto = "<" + tag + " id=\"nml-" + nml_web_escapar(no.name) +
+        "\" class=\"" + classe + "\"";
+    se (no.value == "imagem") {
+        var origem: texto = nml_web_valor(no, "origem");
+        se (origem == "" ou comeca_com(origem, "/") ou
+            comeca_com(origem, "javascript:") ou comeca_com(origem, "data:") or
+            comeca_com(origem, "http:") or comeca_com(origem, "https:")) {
+            nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+                ["WEB-005: imagem exige recurso local relativo e seguro: " + no.name + "."];
+            retornar "";
+        };
+        html = html + " src=\"" + nml_web_escapar(origem) + "\"";
+        html = html + " alt=\"" + nml_web_escapar(nml_web_valor(no, "descricao")) + "\"";
+    };
+    se (no.value == "campo") {
+        html = html + " placeholder=\"" + nml_web_escapar(nml_web_valor(no, "placeholder")) + "\"";
+        html = html + " value=\"" + nml_web_escapar(nml_web_valor(no, "valor")) + "\"";
+    };
+    se (no.value == "botao") {
+        html = html + " type=\"button\"";
+        se (nml_web_valor(no, "habilitado") == "falso") { html = html + " disabled"; };
+    };
+    html = html + ">";
+    se (no.value == "imagem" ou no.value == "campo" ou no.value == "separador") {
+        retornar substituir_texto(html, ">", " />");
+    };
+    se (no.value == "texto" e nml_web_valor(no, "texto") != "") {
+        html = html + nml_web_escapar(nml_web_valor(no, "texto"));
+    };
+    senao {
+        html = html + nml_web_renderizar_conteudo(no);
+    };
+    retornar html + "</" + tag + ">";
+};
+
+funcao nml_web_renderizar_lista(nos: lista_NmlNode) -> texto: {
+    var html: texto = "";
+    para (no em nos): {
+        html = html + nml_web_renderizar_no(no);
+    };
+    retornar html;
+};
+
+funcao nml_web_numero(valor: u64) -> texto: {
+    se (valor < 10) {
+        combinar valor: {
+            caso 0: { retornar "0"; };
+            caso 1: { retornar "1"; };
+            caso 2: { retornar "2"; };
+            caso 3: { retornar "3"; };
+            caso 4: { retornar "4"; };
+            caso 5: { retornar "5"; };
+            caso 6: { retornar "6"; };
+            caso 7: { retornar "7"; };
+            caso 8: { retornar "8"; };
+            caso 9: { retornar "9"; };
+            padrao: { retornar ""; };
+        };
+    };
+    retornar nml_web_numero(valor / 10) + nml_web_numero(valor % 10);
+};
+
+funcao nml_web_importacao_explicita(raiz: NmlNode) -> booleano: {
+    var encontrou: booleano = falso;
+    para (no em raiz.children): {
+        se (no.kind == "element" e no.value == "importar") {
+            var biblioteca: texto = nml_web_valor(no, "biblioteca");
+            se (biblioteca == "nml.web") { encontrou = verdadeiro; };
+        };
+    };
+    retornar encontrou;
+};
+
+funcao nml_web_chamada_explicita(raiz: NmlNode) -> booleano: {
+    var encontrou: booleano = falso;
+    para (no em raiz.children): {
+        se (no.kind == "element" e no.value == "conversao") {
+            var destino: texto = nml_web_valor(no, "destino");
+            se (destino == "html") { encontrou = verdadeiro; };
+        };
+    };
+    retornar encontrou;
+};
+
+publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
+    nml_registrar_biblioteca("nml.web");
+    var analise: NmlResult = nml_analisar(fonte);
+    se (nao analise.ok) {
+        retornar NmlWebResult(
+            ok = falso, html = "", css = "",
+            diagnostics = ["WEB-001: documento NML invalido ou biblioteca web nao registrada."]
+        );
+    };
+    se (nao nml_web_importacao_explicita(analise.root)) {
+        retornar NmlWebResult(
+            ok = falso, html = "", css = "",
+            diagnostics = ["WEB-001: importar(nml.web) e obrigatorio antes da conversao."]
+        );
+    };
+    se (nao nml_web_chamada_explicita(analise.root)) {
+        retornar NmlWebResult(
+            ok = falso, html = "", css = "",
+            diagnostics = ["WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria."]
+        );
+    };
+    nml_web_css_atual = "*,*::before,*::after{box-sizing:border-box;}\nhtml,body{margin:0;min-height:100%;font-family:Arial,sans-serif;}\nbody{padding:0;}\nimg{max-width:100%;height:auto;}\nbutton,input{font:inherit;}\n";
+    nml_web_identificador_atual = 0;
+    nml_web_diagnosticos_atuais = [];
+    var corpo: texto = nml_web_renderizar_lista(analise.root.children);
+    se (nml_web_contar_textos(nml_web_diagnosticos_atuais) > 0) {
+        retornar NmlWebResult(
+            ok = falso, html = "", css = "",
+            diagnostics = nml_web_diagnosticos_atuais
+        );
+    };
+    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
+        "<meta charset=\"utf-8\">\n" +
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+        "<title>NML</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
+        "</head>\n<body>\n" + corpo + "\n</body>\n</html>\n";
+    retornar NmlWebResult(
+        ok = verdadeiro, html = html, css = nml_web_css_atual, diagnostics = []
+    );
+};
+
+funcao nml_web_contar_textos(valores: lista_texto) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_web_gerar_artefatos(
+    fonte: texto,
+    diretorio_saida: texto
+) -> NmlWebFilesResult: {
+    var convertido: NmlWebResult = nml_web_converter_fonte(fonte);
+    se (nao convertido.ok) {
+        retornar NmlWebFilesResult(
+            ok = falso, html_path = "", css_path = "",
+            diagnostics = convertido.diagnostics
+        );
+    };
+    var html_path: texto = juntar_caminho_no_sistema(diretorio_saida, "index.html");
+    var css_path: texto = juntar_caminho_no_sistema(diretorio_saida, "nml.css");
+    var html_escrito = escrever_arquivo(html_path, convertido.html);
+    var css_escrito = escrever_arquivo(css_path, convertido.css);
+    se (nao html_escrito.ok ou nao css_escrito.ok) {
+        retornar NmlWebFilesResult(
+            ok = falso, html_path = html_path, css_path = css_path,
+            diagnostics = ["WEB-006: nao foi possivel gravar os artefatos estaticos."]
+        );
+    };
+    retornar NmlWebFilesResult(
+        ok = verdadeiro, html_path = html_path, css_path = css_path,
+        diagnostics = []
+    );
+};
