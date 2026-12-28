@@ -77,7 +77,7 @@ Critério atendido: a IR de uma interface é convertida em uma árvore visual e 
 
 ### Etapa 3 — Reatividade e eventos (25% da Fase 2)
 
-**Status: Concluída — 100% da etapa (75% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #334, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`.
+**Status: Concluída — 100% da etapa (75% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #341, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`.
 
 - contexto reativo isolado, vinculado a uma instância de runtime preparada;
 - Signals identificados por ID e nome, com valor, versão e ciclo de vida;
