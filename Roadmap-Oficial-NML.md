@@ -62,7 +62,7 @@ Critério atendido: documentos semanticamente válidos são convertidos em árvo
 - margens e preenchimentos uniformes;
 - fluxos horizontal, vertical e sobreposição;
 - alinhamento, distribuição e espaçamento;
-- propagação herdada de alinhamento e distribuição;
+- propagação herdada de alinhamento, distribuição e espaçamento;
 - cálculo determinístico de caixas e coordenadas;
 - diagnósticos e testes LAY-001 a LAY-010.
 
