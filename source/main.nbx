@@ -1880,7 +1880,7 @@ funcao principal() -> i32: {
         "duracao(dt, duracao): 250ms;" +
         "lista(l, lista): [1, \"x\", falso];" +
         "objeto(o, objeto): { chave: \"valor\"; };" +
-        "expressao(e, expressao): { 1 + 2 * 3 };" +
+        "calculo(e, expressao): { 1 + 2 * 3 };" +
         "referencia(r, referencia): @texto1;" +
         "texto(texto1): \"alvo\";" +
         "};";
