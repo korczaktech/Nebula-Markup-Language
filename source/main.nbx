@@ -5995,6 +5995,10 @@ funcao nml_external_style_desescapar(valor: texto) -> texto: {
     resultado = substituir_texto(resultado, "%0D", "\r");
     resultado = substituir_texto(resultado, "%7C", "|");
     resultado = substituir_texto(resultado, "%5C", "\\");
+    resultado = substituir_texto(resultado, "%2C", ",");
+    resultado = substituir_texto(resultado, "%3A", ":");
+    resultado = substituir_texto(resultado, "%5B", "[");
+    resultado = substituir_texto(resultado, "%5D", "]");
     resultado = substituir_texto(resultado, "%25", "%");
     retornar resultado;
 };
@@ -6053,13 +6057,21 @@ publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExtern
                                 se (id_elemento == 0): {
                                     diagnosticos = diagnosticos + [nml_external_style_diagnostico("Propriedade aponta para nó inexistente na Style-IR.")];
                                 }; senao: {
-                                    propriedades = propriedades + [NmlExternalStyleProperty(
-                                        element_id = id_elemento,
-                                        name = nml_external_style_desescapar(nml_external_style_campo(linha, 2)),
-                                        value_kind = nml_external_style_desescapar(nml_external_style_campo(linha, 3)),
-                                        value = nml_external_style_desescapar(nml_external_style_campo(linha, 4)),
-                                        priority = nml_external_style_numero(nml_external_style_campo(linha, 5))
-                                    )];
+                                    var tipo_valor_estilo: texto = nml_external_style_desescapar(nml_external_style_campo(linha, 3));
+                                    se (tipo_valor_estilo != "texto" e tipo_valor_estilo != "numero" e
+                                        tipo_valor_estilo != "booleano" e tipo_valor_estilo != "nulo" e
+                                        tipo_valor_estilo != "identificador" e tipo_valor_estilo != "referencia" e
+                                        tipo_valor_estilo != "lista" e tipo_valor_estilo != "chamada"): {
+                                        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Tipo de valor desconhecido na Style-IR.")];
+                                    }; senao: {
+                                        propriedades = propriedades + [NmlExternalStyleProperty(
+                                            element_id = id_elemento,
+                                            name = nml_external_style_desescapar(nml_external_style_campo(linha, 2)),
+                                            value_kind = tipo_valor_estilo,
+                                            value = nml_external_style_desescapar(nml_external_style_campo(linha, 4)),
+                                            priority = nml_external_style_numero(nml_external_style_campo(linha, 5))
+                                        )];
+                                    };
                                 };
                             }; senao: {
                                 diagnosticos = diagnosticos + [nml_external_style_diagnostico("Registro desconhecido ou incompleto na Style-IR.")];
@@ -6107,7 +6119,9 @@ funcao nml_layout_aplicar_external_style(
     var atualizado: NmlLayoutNode = no;
     se (profundidade > 512): { retornar atualizado; };
     para (propriedade_estilo em estilos.properties): {
-        se (propriedade_estilo.element_id == atualizado.id): {
+        se (propriedade_estilo.element_id == atualizado.id e
+            propriedade_estilo.value_kind != "lista" e propriedade_estilo.value_kind != "chamada" e
+            propriedade_estilo.value_kind != "referencia"): {
             se (propriedade_estilo.name == "cor_fundo" ou propriedade_estilo.name == "fundo"): { atualizado.background_color = propriedade_estilo.value; };
             se (propriedade_estilo.name == "cor_texto"): { atualizado.foreground_color = propriedade_estilo.value; };
             se (propriedade_estilo.name == "cor_borda"): { atualizado.border_color = propriedade_estilo.value; };
