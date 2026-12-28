@@ -35,11 +35,11 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - escopos e resolução de referências por identificador e caminho;
 - registro de bibliotecas, funções e esquemas de elementos (fechados ou extensíveis);
 - resolução recursiva de arquivos importados, detecção de ciclos e confinamento à raiz;
-- verificação de dependências e ciclos de componentes;
+- verificação de dependências, ciclos e contratos de parâmetros de componentes;
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, `nml_registrar_biblioteca`, `nml_registrar_funcao` e `nml_registrar_esquema_elemento` e `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`.
 
 A Fase 1 não implementa renderização gráfica. Runtime visual, Signals, layout e backend nativo continuam pertencendo à Fase 2.
 
