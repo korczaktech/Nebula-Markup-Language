@@ -23,7 +23,7 @@ Entregas:
 - hierarquia e escopos;
 - lexer, parser e AST;
 - validação sintática e semântica, com esquemas fechados e extensíveis;
-- resolução de referências e importações;
+- resolução de referências, importações e aliases de módulos;
 - diagnósticos com localização e códigos estáveis;
 - testes de conformidade;
 - integração com o ecossistema Nebula.
