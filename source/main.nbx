@@ -8551,7 +8551,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "      };\n" +
         "      painel(campo_senha): {\n" +
         "        largura: \"100%\";\n" +
-        "        altura: 36dp;\n" +
+        "        altura: 32dp;\n" +
         "        preenchimento: 8dp;\n" +
         "        cor_fundo: \"#0B1020\";\n" +
         "        texto(placeholder_senha): {\n" +
