@@ -49,3 +49,13 @@ O leitor aceita Style-IR v1 e v2. O formato textual e as tabelas especializadas 
 ## Limites atuais
 
 A distribuição integrada Linux x86_64 gera um bundle de fontes + IR + preview, não um executável universal de aplicação. A integração com o framebuffer ZenithOS está exposta por API, mas exige que o sistema hospede a chamada no processo gráfico. GPU e janela Linux nativa não são prometidas por este builder.
+
+## Runtime integrado — Etapa 2
+
+O módulo `source/nml_integrated_runtime.nbx` expõe `nml_integrated_frame`. Ele recebe uma instância NML preparada, o contexto reativo, o viewport, a Style-IR v2 vigente e o contexto gráfico compartilhado. O ciclo processa eventos e Signals, recalcula o layout com estilos, aplica propriedades reativas e escolhe entre redraw completo (quando o host sinaliza mudança de estilo/viewport) e atualização incremental (quando somente elementos reativos foram alterados).
+
+O host Nebula mantém a lógica de aplicação e chama as APIs públicas NML para criar Signals, dependências, propriedades, handlers e eventos. A NSL expõe `nsl_runtime_emitir_style_ir_v2`, que resolve a cascata com a lista atual de estados e emite uma nova Style-IR v2. O host entrega essa IR ao frame NML; uma mudança de estado exige redraw completo para que todas as propriedades visuais e a geometria sejam recompostas.
+
+A demonstração executável em `source/integrated_demo.nbx` usa as três linguagens: a lógica do fluxo está em Nebula, a árvore e a reatividade em NML, e os estilos/estados em NSL. O workflow `.github/workflows/integration-runtime.yml` compila os módulos e executa a aplicação como um único binário nativo. O teste verifica evento, atualização de Signal, propriedade visual, troca de estado NSL, geração de uma segunda Style-IR, segundo frame e descarte dos recursos.
+
+O backend de referência deste fluxo é a superfície de software NML, com armazenamento ARGB32 e renderer de texto/recursos já fornecido pela NML. O mesmo contexto gráfico mantém o registro de recursos entre frames. Não é criado um segundo motor de layout: a NML continua calculando a geometria. A apresentação de janela e o event loop específico de cada sistema operacional permanecem responsabilidades do host da plataforma; esta etapa fornece o ciclo integrado e verificável sem introduzir HTML, CSS ou navegador.
