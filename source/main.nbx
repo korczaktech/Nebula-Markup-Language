@@ -2371,6 +2371,40 @@ funcao principal() -> i32: {
         retornar 41;
     };
 
+    var documento_sem_identificador: NmlResult = nml_analisar("nml raiz(): {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_identificador, "NML-SYN-003")): {
+        exibir_linha("FALHA: identificador obrigatorio.");
+        retornar 51;
+    };
+
+    var documento_sem_tipo: NmlResult = nml_analisar(
+        "nml raiz(t): { texto(x,): \"valor\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_sem_tipo, "NML-SYN-004")): {
+        exibir_linha("FALHA: declaracao de tipo incompleta.");
+        retornar 52;
+    };
+
+    var documento_sem_parentese: NmlResult = nml_analisar("nml raiz(t: {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_parentese, "NML-SYN-006")): {
+        exibir_linha("FALHA: fechamento de parametros.");
+        retornar 53;
+    };
+
+    var documento_sem_dois_pontos: NmlResult = nml_analisar("nml raiz(t) {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_dois_pontos, "NML-SYN-009")): {
+        exibir_linha("FALHA: separador da raiz.");
+        retornar 54;
+    };
+
+    var documento_expressao_incompleta: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { 1 + }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_expressao_incompleta, "NML-SYN-005")): {
+        exibir_linha("FALHA: expressao incompleta.");
+        retornar 55;
+    };
+
     var documento_sem_ponto_virgula: NmlResult = nml_analisar("nml raiz(t): { texto(x): \"sem terminador\" };");
     se (nao nml_teste_tem_diagnostico(documento_sem_ponto_virgula, "NML-SYN-007")): {
         exibir_linha("FALHA: terminador obrigatorio.");
