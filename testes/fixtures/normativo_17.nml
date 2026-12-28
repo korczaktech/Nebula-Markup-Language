@@ -1,0 +1,21 @@
+nml raiz(aceitacao_17): {
+formulario(cadastro): {
+    campo(email): {
+        tipo: "texto";
+        rotulo: "E-mail";
+        valor: { usuario.email };
+    };
+
+    botao(enviar): {
+        texto: "Cadastrar";
+        ao_clicar: { cadastrar() };
+    };
+};
+
+externo(salvar_documento): {
+    origem: "aplicacao.documentos";
+    funcao: "salvar";
+    entrada: [documento];
+    saida: resultado;
+};
+};
