@@ -12,7 +12,8 @@ A integração de projeto com Nebula e NSL segue o contrato central em INTEGRACA
 ## Build coordenado
 
 O CLI nativo exporta bindings estáveis em percurso pré-ordem:
-- nml elements arquivo.nml: imprime NML-ELEMENT|id|tag|name;
+- nml elements arquivo.nml: imprime NML-ELEMENT|id|tag|name, sem diretivas de importação ou declarações de recurso;
+- nml resources arquivo.nml: imprime NML-RESOURCE|arquivo-origem|caminho-relativo para cada recurso declarado;
 - nml check arquivo.nml: valida o documento e os imports;
 - nml style-check arquivo.nml arquivo.nslir: valida a Style-IR e os IDs associados;
 - nml render arquivo.nml arquivo.nslir 1280 800: calcula layout, rasteriza em CPU e emite imagem PPM P3 em stdout.
@@ -24,13 +25,14 @@ Exemplo:
     nml build projeto.nsl cartao build/app.nmlapp - 1280 800 paisagem 1000
 
 O artefato .nmlapp é um arquivo tar.gz contendo:
-- app.nml: documento de origem;
+- app.nml e todos os documentos NML importados, preservando caminhos relativos;
+- todos os recursos declarados por `recurso`, `imagem`, `fonte` e `audio`, com caminhos relativos preservados;
 - o arquivo NSL principal e todos os módulos importados, preservando caminhos relativos;
 - app.nslir: Style-IR v2 combinada;
 - manifest.json: metadados e viewport;
 - preview.ppm: rasterização CPU estática.
 
-O comando nsl dependencies expõe os caminhos canônicos carregados pelo module loader. O builder copia esses arquivos para o pacote e rejeita qualquer dependência que escape da raiz do projeto NSL.
+O comando nsl dependencies expõe os caminhos canônicos carregados pelo module loader. O builder copia esses arquivos para o pacote e rejeita qualquer dependência que escape da raiz do projeto NSL. A CLI NML enumera os recursos por arquivo de origem; o builder resolve cada caminho em relação ao documento que o declarou, copia o arquivo e rejeita recursos inexistentes ou fora da raiz autorizada.
 
 A forma recomendada é nml build projeto.nsl cartao saida.nmlapp; a forma direta com app.nml + visual.nsl continua disponível para projetos simples. A compilação coordenada não exige que o usuário final tenha Nebula instalado. Os binários NML e NSL são nativos; o builder requer Python 3 e tar para mesclar e empacotar.
 
@@ -38,7 +40,7 @@ A forma recomendada é nml build projeto.nsl cartao saida.nmlapp; a forma direta
 
 A API nml_zenithos_renderizar_arquivo(caminho_nml, caminho_style_ir) carrega o documento e a Style-IR, calcula o layout e apresenta o frame no framebuffer do ZenithOS. No host Linux, nml render fornece a saída PPM estática para inspeção e testes automatizados.
 
-O preview PPM não é um executável interativo. O ciclo de vida interativo de Signals e eventos permanece nas APIs de runtime NML e precisa ser ligado ao event loop do host para cada plataforma.
+A API `nml_integrated_frame` coordena, por frame, o processamento de eventos/Signals, a aplicação da Style-IR v2, o layout reativo e a rasterização. `source/integrated_demo.nbx` demonstra a geração de estilos NSL para estados normal/pressionado, a entrega de um evento ao runtime NML e dois frames consecutivos. O preview PPM continua sendo estático; a API de frame não cria uma janela nem substitui o event loop e a captura de entrada do host.
 
 ## Style-IR
 
