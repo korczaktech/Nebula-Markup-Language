@@ -4395,7 +4395,7 @@ funcao principal() -> i32: {
         retornar 34;
     };
 
-    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \\\"aspas\\\"\"; };";
+    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \"aspas\"\"; };";
     se (nao nml_documento_valido(documento_escape_valido)): {
         exibir_linha("FALHA: escape de aspas.");
         retornar 35;
@@ -5644,8 +5644,8 @@ funcao principal() -> i32: {
         "min_largura: 10dp; max_largura: 190dp;" +
         "min_altura: 20dp; max_altura: 90dp;" +
         "margem: 5dp; preenchimento: 8dp; espacamento: 4dp;" +
-        "direcao: \\\"horizontal\\\"; alinhamento: \\\"centro\\\";" +
-        "distribuicao: \\\"fim\\\"; proporcao: 2;" +
+        "direcao: \"horizontal\"; alinhamento: \"centro\";" +
+        "distribuicao: \"fim\"; proporcao: 2;" +
         "posicao_x: 3dp; posicao_y: 6dp;" +
         "}; };"
     );
