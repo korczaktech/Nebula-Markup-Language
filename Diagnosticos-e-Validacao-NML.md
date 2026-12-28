@@ -64,6 +64,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | Código | Severidade | Condição |
 |---|---|---|
 | NML-SEM-001 | erro | identificador duplicado no escopo |
+| NML-SEM-002 | erro | elemento não registrado em esquema fechado |
 | NML-SEM-002 | erro | elemento desconhecido no esquema |
 | NML-SEM-003 | erro | propriedade duplicada |
 | NML-SEM-004 | erro | propriedade desconhecida em esquema fechado |
