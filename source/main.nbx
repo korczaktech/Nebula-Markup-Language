@@ -2738,6 +2738,28 @@ funcao principal() -> i32: {
     nml_limpar_funcoes_registradas();
     nml_limpar_bibliotecas_registradas();
 
+    nml_registrar_esquema_elemento("botao", ["texto", "estilo"], verdadeiro);
+    var documento_esquema_fechado: NmlResult = nml_analisar(
+        "nml raiz(t): { botao(x): { texto: \"OK\"; desconhecida: 1; }; };"
+    );
+    se (documento_esquema_fechado.ok ou
+        nao nml_teste_tem_diagnostico(documento_esquema_fechado, "NML-SEM-004")): {
+        exibir_linha("FALHA: propriedade fora de esquema fechado.");
+        retornar 59;
+    };
+
+    nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("painel", ["titulo"], falso);
+    var documento_esquema_extensivel: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(x): { titulo: \"OK\"; extra: 1; }; };"
+    );
+    se (nao documento_esquema_extensivel.ok ou
+        nao nml_teste_tem_diagnostico(documento_esquema_extensivel, "NML-SEM-008")): {
+        exibir_linha("FALHA: aviso em esquema extensivel.");
+        retornar 60;
+    };
+    nml_limpar_esquemas_elementos();
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
