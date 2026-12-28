@@ -47,4 +47,4 @@ A Fase 1 não implementa renderização gráfica. Runtime visual, Signals, layou
 
 O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checkout do repositório Nebula. O backend C11 é usado somente para compilar e executar o programa de testes da implementação NML; não é backend de produto da NML.
 
-**Fase 1 concluída (100%).** A suíte de conformidade passou no GitHub Actions, run #156. Essa conclusão cobre a linguagem, parser, AST e validação; não representa a existência do motor gráfico, que pertence à Fase 2.
+**Fase 1 concluída (100%).** A suíte de conformidade passou no GitHub Actions, run #193. Essa conclusão cobre a linguagem, parser, AST e validação; não representa a existência do motor gráfico, que pertence à Fase 2.
