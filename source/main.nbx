@@ -1062,8 +1062,6 @@ funcao nml_parser_repeticao() -> NmlNode: {
 
 funcao nml_parser_item(raiz: booleano) -> NmlNode: {
     var token: NmlToken = nml_parser_atual();
-    se (token.value == "se"): { retornar nml_parser_condicional(); };
-    se (token.value == "para"): { retornar nml_parser_repeticao(); };
     se (token.value == "senao"): {
         nml_parser_falhar("NML-STR-005", "senao sem se associado.");
         retornar nml_node_empty();
@@ -1071,6 +1069,8 @@ funcao nml_parser_item(raiz: booleano) -> NmlNode: {
     se (nml_parser_proximo().value == ":"): {
         retornar nml_parser_propriedade();
     };
+    se (token.value == "se"): { retornar nml_parser_condicional(); };
+    se (token.value == "para"): { retornar nml_parser_repeticao(); };
     se (raiz e (token.value == "arquivo" ou token.value == "arq" ou
         token.value == "versao" ou token.value == "vers")): {
         retornar nml_parser_metadado();
