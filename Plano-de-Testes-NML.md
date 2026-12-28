@@ -79,9 +79,9 @@ Critério: todos os exemplos normativos são analisados e validados; testes nega
 
 ### IR e runtime
 RUN-001 conversão AST → IR preserva hierarquia e ordem.
-RUN-002 IDs determinísticos em pré-ordem, sem duplicidade, com parent_id correto.
+RUN-002 IDs determinísticos em pré-ordem, sem duplicidade, com parent_id correto e opcodes normalizados.
 RUN-003 arquivo, localização, intervalos, valores e tipos declarado/inferido são preservados.
-RUN-004 validador rejeita raiz inválida, tipo de nó desconhecido, forma inválida e relações pai-filho inconsistentes.
+RUN-004 validador rejeita raiz inválida, tipo de nó desconhecido, opcode inconsistente, forma inválida e relações pai-filho inconsistentes.
 RUN-005 consultas encontram nós por ID e propriedades por nome.
 RUN-006 resultados semanticamente inválidos não geram IR.
 RUN-007 instâncias são criadas com contextos independentes.
