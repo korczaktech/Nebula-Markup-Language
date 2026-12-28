@@ -8,7 +8,7 @@ NML é a linguagem de marcação. Nebula é a linguagem de programação. São l
 
 1. Leitor de fonte: UTF-8, arquivos, offsets e localização.
 2. Lexer: tokens, comentários, literais e localização.
-3. Parser: gramática NML, recuperação e AST.
+3. Parser: gramática NML, AST e diagnóstico sintático fail-fast.
 4. AST: nós, valores, expressões, origem e hierarquia.
 5. Validador semântico: escopos, tipos, propriedades e referências.
 6. Resolvedor: importações, bibliotecas, componentes e recursos.
@@ -49,6 +49,7 @@ IR validada
 
 - Lexer não resolve nomes.
 - Parser não consulta plataforma.
+- Parser reporta o primeiro erro sintático fatal nesta versão; recuperação multipla de erros fica fora do contrato da Fase 1 atual.
 - AST preserva origem e não depende de backend.
 - Validador não renderiza.
 - Resolvedor não executa handlers.
