@@ -31,6 +31,7 @@ if [[ ${1:-} == *.nsl && ${2:-} != *.nsl ]]; then
   density="${8:-1000}"
   style_input="$project_manifest"
   project_root="$(dirname "$project_manifest")"
+  app_source_root="$project_root"
 else
   if [[ $# -lt 4 || $# -gt 9 ]]; then usage; exit 2; fi
   app="$(realpath "$1")"
@@ -61,17 +62,20 @@ trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/ir" "$tmp/package"
 : > "$tmp/application-files.txt"
 : > "$tmp/visual-files.txt"
+: > "$tmp/resource-files.txt"
 : > "$tmp/copied-files.txt"
 
-copy_project_file() {
+copy_file_from_root() {
   local source="$1"
-  local category="$2"
+  local root="$2"
+  local category="$3"
   source="$(realpath "$source")"
+  root="$(realpath "$root")"
   case "$source" in
-    "$project_root"/*) ;;
+    "$root"/*) ;;
     *) echo "Arquivo do projeto fora da raiz autorizada: $source" >&2; return 1 ;;
   esac
-  local relative="${source#"$project_root"/}"
+  local relative="$(realpath --relative-to="$root" "$source")"
   if grep -Fxq "$relative" "$tmp/copied-files.txt"; then return 0; fi
   mkdir -p "$tmp/package/$(dirname "$relative")"
   cp "$source" "$tmp/package/$relative"
@@ -80,7 +84,13 @@ copy_project_file() {
     printf '%s\n' "$relative" >> "$tmp/application-files.txt"
   elif [[ "$category" == "visual" ]]; then
     printf '%s\n' "$relative" >> "$tmp/visual-files.txt"
+  elif [[ "$category" == "resource" ]]; then
+    printf '%s\n' "$relative" >> "$tmp/resource-files.txt"
   fi
+}
+
+copy_project_file() {
+  copy_file_from_root "$1" "$project_root" "$2"
 }
 
 if [[ "$mode" == "manifest" ]]; then
@@ -114,13 +124,15 @@ if [[ "$mode" == "manifest" ]]; then
   nsl_entry="$(basename "$project_manifest")"
   project_entry="$nsl_entry"
 else
-  app_entry="app.nml"
-  app_root="$(dirname "$app")"
+  app_source_root="$(dirname "$app")"
+  app_root="$app_source_root"
+  app_entry="$(basename "$app")"
   if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; fi
   project_root="$styles_root"
-  mkdir -p "$tmp/package"
-  cp "$app" "$tmp/package/$app_entry"
-  printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
+  copy_file_from_root "$app" "$app_source_root" application
+  while IFS= read -r -d '' source; do
+    copy_file_from_root "$source" "$app_source_root" application
+  done < <(find "$app_source_root" -type f -name '*.nml' -not -path '*/.git/*' -not -path '*/build/*' -not -path '*/dist/*' -print0)
   copy_project_file "$style_input" visual
   "$NSL_BIN" dependencies "$style_input" > "$tmp/dependencies.txt"
   mapfile -t dependency_paths < <(sed -n 's/^NSL-DEPENDENCY|//p' "$tmp/dependencies.txt")
@@ -143,6 +155,22 @@ if [[ "$mode" == "direct" ]]; then app_root="$(dirname "$app")"; fi
   cd "$app_root"
   "$NML_BIN" check "$app"
 )
+
+mapfile -t resource_rows < <(cd "$app_root" && "$NML_BIN" resources "$app")
+for row in "${resource_rows[@]}"; do
+  IFS='|' read -r marker owner_file resource_path <<<"$row"
+  [[ "$marker" == "NML-RESOURCE" && -n "$owner_file" && -n "$resource_path" ]] || {
+    echo "Recurso NML inválido: $row" >&2
+    exit 1
+  }
+  [[ "$owner_file" == /* ]] || owner_file="$app_root/$owner_file"
+  resource_source="$(dirname "$owner_file")/$resource_path"
+  if [[ "$mode" == "manifest" ]]; then
+    copy_project_file "$resource_source" resource
+  else
+    copy_file_from_root "$resource_source" "$app_source_root" resource
+  fi
+done
 
 mapfile -t elements < <(cd "$app_root" && "$NML_BIN" elements "$app" | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p')
 [[ ${#elements[@]} -gt 0 ]] || { echo "NML não exportou elementos visuais." >&2; exit 1; }
@@ -196,7 +224,7 @@ grep -q '^P3$' "$tmp/package/preview.ppm"
 python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" <<'PY'
 import json, sys
 from pathlib import Path
-target, style, theme, width, height, orientation, density, count, nml_entry, nsl_entry, project_entry, app_file, visual_file = sys.argv[1:]
+target, style, theme, width, height, orientation, density, count, nml_entry, nsl_entry, project_entry, app_file, visual_file, resource_file = sys.argv[1:]
 read_list = lambda path: Path(path).read_text(encoding="utf-8").splitlines()
 Path(target).write_text(json.dumps({
   "format": "NML-APP",
@@ -206,6 +234,7 @@ Path(target).write_text(json.dumps({
   "project_manifest": project_entry or None,
   "nsl": nsl_entry,
   "visual_files": read_list(visual_file),
+  "resources": read_list(resource_file),
   "style_ir": "app.nslir",
   "style_ir_version": 2,
   "default_style": style,
