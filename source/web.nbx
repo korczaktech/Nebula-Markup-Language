@@ -253,7 +253,8 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
             ["WEB-005: recurso '" + no.value + "' nao possui equivalencia estatica nesta versao."];
         retornar "";
     };
-    se (nao nml_web_propriedades_estaticas(no)): { retornar ""; };\n    nml_web_identificador_atual = nml_web_identificador_atual + 1;
+    se (nao nml_web_propriedades_estaticas(no)): { retornar ""; };
+    nml_web_identificador_atual = nml_web_identificador_atual + 1;
     var classe: texto = "nml-node-" + nml_web_numero(nml_web_identificador_atual);
     nml_web_css_elemento(no, classe);
     var tag: texto = nml_web_tag(no);
