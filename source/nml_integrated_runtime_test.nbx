@@ -53,7 +53,7 @@ publico funcao principal() -> i32: {
         verdadeiro
     );
     se (nao frame.ok ou frame.graphics.lifecycle != "active" ou
-        frame.graphics.surface.width != 96 or frame.graphics.surface.height != 64): {
+        frame.graphics.surface.width != 96 ou frame.graphics.surface.height != 64): {
         exibir_linha("FALHA: composição de frame integrado.");
         retornar 5;
     };
