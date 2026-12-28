@@ -6,6 +6,7 @@ importar main(NmlGraphicsResult);
 importar main(NmlLayoutViewport);
 importar main(nml_analisar);
 importar main(nml_tamanho_bytes);
+importar main(nml_tamanho_bytes_car);
 importar main(nml_caractere_em_byte);
 importar main(nml_car_para_texto);
 importar main(nml_texto_de_u64);
@@ -26,6 +27,10 @@ publico funcao principal() -> i32: {
     var caractere_utf8_um: car = nml_caractere_em_byte("AçB", 1);
     var caractere_utf8_tres: car = nml_caractere_em_byte("AçB", 3);
     exibir_linha("DIAG_UTF8_BYTES=" + nml_texto_de_u64(bytes_utf8));
+    exibir_linha("DIAG_WIDTH_A=" + nml_texto_de_u64(nml_tamanho_bytes_car('A')));
+    exibir_linha("DIAG_WIDTH_CEDILLA=" + nml_texto_de_u64(nml_tamanho_bytes_car('ç')));
+    exibir_linha("DIAG_WIDTH_B=" + nml_texto_de_u64(nml_tamanho_bytes_car('B')));
+    exibir_linha("DIAG_ONLY_CEDILLA=" + nml_texto_de_u64(nml_tamanho_bytes("ç")));
     exibir_linha("DIAG_UTF8_BYTE_1=" + nml_car_para_texto(caractere_utf8_um));
     exibir_linha("DIAG_UTF8_BYTE_3=" + nml_car_para_texto(caractere_utf8_tres));
     se (bytes_utf8 != 4 ou caractere_utf8_um != 'ç' ou caractere_utf8_tres != 'B'): {
