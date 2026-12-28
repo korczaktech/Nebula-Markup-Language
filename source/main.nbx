@@ -1997,6 +1997,88 @@ funcao nml_validacao_componente_buscar(nome: texto) -> NmlLookup: {
     retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrado);
 };
 
+funcao nml_validacao_propriedade_buscar(no: NmlNode, nome: texto) -> NmlLookup: {
+    se (nml_contar_nos(no.children) == 0): {
+        retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
+    };
+    var conteudo: NmlNode = no.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar NmlLookup(found = falso, matches = 0, node = nml_node_empty());
+    };
+    var quantidade: u64 = 0;
+    var encontrada: NmlNode = nml_node_empty();
+    para (propriedade_atual em conteudo.children): {
+        se (propriedade_atual.kind == "property" e propriedade_atual.name == nome): {
+            quantidade = quantidade + 1;
+            encontrada = propriedade_atual;
+        };
+    };
+    retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrada);
+};
+
+funcao nml_validacao_componentes_parametros(instancia: NmlNode, componente: NmlNode) -> vazio: {
+    var parametros_instancia: NmlNode = nml_node_empty();
+    var busca_parametros: NmlLookup = nml_validacao_propriedade_buscar(instancia, "parametros");
+    se (busca_parametros.found e nml_contar_nos(busca_parametros.node.children) > 0): {
+        parametros_instancia = busca_parametros.node.children[0];
+    };
+    var nomes_parametros: lista_texto = [];
+    se (nml_contar_nos(componente.children) == 0): { retornar; };
+    var bloco_componente: NmlNode = componente.children[0];
+    se (bloco_componente.kind != "block"): { retornar; };
+    para (declaracao_parametro em bloco_componente.children): {
+        se (declaracao_parametro.kind == "element" e declaracao_parametro.value == "parametro"): {
+            nomes_parametros = nomes_parametros + [declaracao_parametro.name];
+            var tipo_parametro: texto = "";
+            var busca_tipo: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "tipo");
+            se (busca_tipo.found e nml_contar_nos(busca_tipo.node.children) > 0): {
+                se (busca_tipo.node.children[0].kind == "symbol"): {
+                    tipo_parametro = busca_tipo.node.children[0].value;
+                };
+            };
+            var obrigatorio: booleano = verdadeiro;
+            var busca_obrigatorio: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "obrigatorio");
+            se (busca_obrigatorio.found e nml_contar_nos(busca_obrigatorio.node.children) > 0): {
+                se (busca_obrigatorio.node.children[0].kind == "literal" e
+                    busca_obrigatorio.node.children[0].name == "falso"): {
+                    obrigatorio = falso;
+                };
+            };
+            var busca_padrao: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "padrao");
+            se (busca_padrao.found): { obrigatorio = falso; };
+            var valor_passado: NmlLookup = nml_validacao_propriedade_buscar(parametros_instancia, declaracao_parametro.name);
+            se (nao valor_passado.found e obrigatorio): {
+                nml_validacao_adicionar(
+                    "NML-SEM-009",
+                    "Parametro obrigatorio ausente na instancia: " + declaracao_parametro.name + ".",
+                    instancia
+                );
+            };
+            se (valor_passado.found e tipo_parametro != "" e
+                nml_contar_nos(valor_passado.node.children) > 0 e
+                nao nml_validacao_tipo_compativel(tipo_parametro, valor_passado.node.children[0])): {
+                nml_validacao_adicionar(
+                    "NML-SEM-011",
+                    "Tipo incompativel para o parametro '" + declaracao_parametro.name + "'.",
+                    valor_passado.node
+                );
+            };
+        };
+    };
+    se (parametros_instancia.kind == "object"): {
+        para (parametro_passado em parametros_instancia.children): {
+            se (parametro_passado.kind == "property" e
+                nao nml_validacao_contem(nomes_parametros, parametro_passado.name)): {
+                nml_validacao_adicionar(
+                    "NML-SEM-010",
+                    "Parametro extra nao declarado pelo componente: " + parametro_passado.name + ".",
+                    parametro_passado
+                );
+            };
+        };
+    };
+};
+
 funcao nml_validacao_componentes_visitar(no: NmlNode) -> vazio: {
     se (no.kind == "element" e no.value == "instancia" e nml_contar_nos(no.children) > 0): {
         var bloco_instancia: NmlNode = no.children[0];
@@ -2034,6 +2116,7 @@ funcao nml_validacao_componentes_visitar(no: NmlNode) -> vazio: {
                                 );
                             };
                             senao: {
+                                nml_validacao_componentes_parametros(no, componente_encontrado.node);
                                 se (nao nml_validacao_contem(nml_componentes_visitados, nome_componente)): {
                                     var ativos_anteriores: lista_texto = nml_componentes_ativos;
                                     nml_componentes_ativos = nml_componentes_ativos + [nome_componente];
