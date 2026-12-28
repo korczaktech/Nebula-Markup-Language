@@ -136,3 +136,12 @@ Arquivo vazio; somente comentários; delimitadores aninhados; strings longas; li
 ## 8. Fixtures
 
 Separar em validos, invalidos/lexico, invalidos/sintaxe, invalidos/semantica, integracao/nativo e integracao/web. Nenhuma fixture depende de recurso externo não versionado ou rede.
+
+
+## Corpus de aceitação executado
+
+A suíte da Fase 1 também carrega os exemplos normativos da documentação em `testes/fixtures/normativo_*.nml` e os valida por meio da API de arquivo. O exemplo de importações é validado com as bibliotecas explicitamente registradas no ambiente de teste.
+
+A suíte negativa cobre, entre outros pontos, raiz ausente ou duplicada, conteúdo fora da raiz, identificadores e propriedades duplicados, tipos incompatíveis ou desconhecidos, referências ausentes/ambíguas/fora de escopo, comparações encadeadas, operadores incompatíveis, divisão por zero, escapes inválidos, unidades desconhecidas, caminhos de recursos inseguros, importações ausentes/fora da raiz/cíclicas, bibliotecas e funções não registradas, ciclos de componentes e blocos de execução em handlers.
+
+O workflow instala Nebula pelo instalador oficial e compila o executor de testes da NML. A compilação C11 é exclusivamente o mecanismo de execução do harness de testes, não um backend de produto da NML.
