@@ -61,7 +61,7 @@ O hit testing percorre os filhos em ordem inversa de composição, retornando o 
 - `tecla` → evento de teclado no elemento de destino informado;
 - `foco` e `desfoco` → transições de foco.
 
-A NML não lê hardware diretamente. O sistema hospedeiro ou os drivers do kernel fornecem os eventos já normalizados. A fila, o foco por processo, o ABI de polling e o adaptador NML estão implementados; drivers físicos PS/2/USB ainda precisam publicar eventos. A Etapa 4 estabelece o contrato e a integração para esses produtores.
+A NML não lê hardware diretamente. O sistema hospedeiro ou os drivers do kernel fornecem os eventos já normalizados. A fila, o foco por processo, o ABI de polling e o adaptador NML estão implementados. O kernel faz polling do controlador PS/2 i8042 e normaliza scancodes de teclado e transições de botão do mouse. USB HID, movimento contínuo do ponteiro, layout de teclado/Unicode e hotplug não fazem parte do suporte inicial.
 
 ## Backend ZenithOS
 
