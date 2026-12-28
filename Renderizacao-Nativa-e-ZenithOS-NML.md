@@ -88,7 +88,7 @@ No backend C da Nebula, `graphics_info()` retorna uma lista com status, largura,
 
 O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, aceleração GPU, múltiplas janelas, composição entre processos e gerenciamento de display hotplug permanecem fora deste contrato inicial.
 
-## APIs NML
+## Aplicação demonstrativa\n\nA aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot do ZenithOS também gera um ELF freestanding e o executa como processo de user space, com evento de teclado sintético para validar a atualização.\n\n## APIs NML
 
 - `nml_graphics_superficie_criar`
 - `nml_graphics_superficie_clonar`
