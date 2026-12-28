@@ -50,7 +50,7 @@ IR validada
 - IR é uma árvore tipada independente da plataforma, com opcode normalizado, identidade determinística, relação pai-filho e origem preservada.
 - Conversão para IR só ocorre após validação semântica bem-sucedida quando usada pela API de alto nível.
 - Runtime recebe IR validada e cria instâncias isoladas; não reinterpreta a fonte NML.
-- Ciclo de vida inicial da instância: created → prepared → disposed.
+- Ciclo de vida inicial da instância e de cada elemento: created → prepared → disposed.
 - Descarte limpa a raiz e a contagem da instância, sem alterar outras instâncias.
 - Nesta etapa, preparar uma instância não executa handlers, Signals, layout ou renderização.
 
