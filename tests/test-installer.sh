@@ -3,7 +3,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-mkdir -p "$TMP/package/nml/bin" "$TMP/mock-bin" "$TMP/home"
+mkdir -p "$TMP/package/nml/bin" "$TMP/package/nml/tools" "$TMP/mock-bin" "$TMP/home"
 cat > "$TMP/package/nml/bin/nml" <<'NML'
 #!/bin/bash
 if [[ "${1:-}" == "help" ]]; then exit 0; fi
@@ -39,6 +39,7 @@ export NML_PREFIX="$HOME/.local"
 export PATH="$TMP/mock-bin:/usr/bin:/bin"
 bash "$ROOT/install.sh"
 "$HOME/.local/bin/nml" --version | grep -Fq "NML native test"
+"$HOME/.local/bin/nml" build demo.nml tema.nsl cartao demo.nmlapp | grep -Fq "NML build test"
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
 "$HOME/.local/bin/nml" update
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
