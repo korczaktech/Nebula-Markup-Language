@@ -39,7 +39,7 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, `nml_registrar_biblioteca`, `nml_registrar_funcao` e `nml_registrar_esquema_elemento`.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, `nml_registrar_biblioteca`, `nml_registrar_funcao` e `nml_registrar_esquema_elemento` e `nml_registrar_tipo_propriedade_esquema`.
 
 A Fase 1 não implementa renderização gráfica. Runtime visual, Signals, layout e backend nativo continuam pertencendo à Fase 2.
 
