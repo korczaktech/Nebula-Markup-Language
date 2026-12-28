@@ -1,11 +1,13 @@
 importar main(NmlResult);
-importar main(nml_analisar_arquivo);
+importar main(nml_analisar);
 importar sistema(obter_argumentos_cli);
 importar sistema(exibir_linha);
 importar sistema(tamanho_lista);
+importar sistema(ler_arquivo);
 
 funcao comando_check(caminho: texto) -> i32: {
-    var resultado: NmlResult = nml_analisar_arquivo(caminho, ".");
+    var codigo: texto = ler_arquivo(caminho);
+    var resultado: NmlResult = nml_analisar(codigo);
     se (nao resultado.ok): {
         exibir_linha("NML: análise reprovada para '" + caminho + "'.");
         para (diagnostico em resultado.diagnostics): {
