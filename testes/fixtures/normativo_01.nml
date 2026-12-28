@@ -1,0 +1,4 @@
+nml raiz(aplicacao): {
+    arquivo(unico): "janela.nml";
+    versao(unico): "1.0.0";
+};
