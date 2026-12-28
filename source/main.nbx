@@ -6026,6 +6026,7 @@ publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExtern
     var versao: u64 = 0;
     var nos_esperados: u64 = 0;
     var propriedades_esperadas: u64 = 0;
+    var encontrou_footer_v2: booleano = falso;
     enquanto (indice < nml_tamanho_bytes(serializado)): {
         var atual: car = nml_caractere_em_byte(serializado, indice);
         se (atual == '\n'): {
@@ -6074,7 +6075,19 @@ publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExtern
                                     };
                                 };
                             }; senao: {
-                                diagnosticos = diagnosticos + [nml_external_style_diagnostico("Registro desconhecido ou incompleto na Style-IR.")];
+                                se ((tipo == "C" e campos == 4) ou (tipo == "D" e campos == 5) or
+                                    (tipo == "T" e campos == 5) or (tipo == "R" e campos == 5) or
+                                    (tipo == "L" e campos == 5) or (tipo == "Y" e campos == 5) or
+                                    (tipo == "A" e campos == 5) or (tipo == "S" e campos == 6) or
+                                    (tipo == "B" e campos == 6) or (tipo == "F" e campos == 4) or
+                                    (tipo == "M" e campos == 5) or (tipo == "Q" e campos == 5)): {
+                                }; senao: {
+                                    se (tipo == "X" e campos == 3 e nml_external_style_campo(linha, 1) == "END"): {
+                                        encontrou_footer_v2 = verdadeiro;
+                                    }; senao: {
+                                        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Registro desconhecido ou incompleto na Style-IR.")];
+                                    };
+                                };
                             };
                         };
                     };
@@ -6089,9 +6102,10 @@ publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExtern
     se (linha != ""): {
         diagnosticos = diagnosticos + [nml_external_style_diagnostico("A Style-IR deve terminar cada registro com quebra de linha.")];
     };
-    se (nao cabecalho ou versao != 1): {
+    se (nao cabecalho ou (versao != 1 e versao != 2)): {
         diagnosticos = diagnosticos + [nml_external_style_diagnostico("Cabeçalho ou versão da Style-IR não suportados.")];
     };
+    se (versao == 2 e nao encontrou_footer_v2): { diagnosticos = diagnosticos + [nml_external_style_diagnostico("Marcador final ausente na Style-IR v2.")]; };
     var quantidade_nos: u64 = 0;
     var quantidade_propriedades: u64 = 0;
     para (no_final em nos): { quantidade_nos = quantidade_nos + 1; };
