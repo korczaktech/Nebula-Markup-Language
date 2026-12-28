@@ -1976,11 +1976,25 @@ funcao principal() -> i32: {
         "expressao(valor, expressao): { 1 + 2 * 3 };" +
         "};";
     var arvore_precedencia: NmlNode = nml_analisar_sintaxe(documento_precedencia);
-    var raiz_precedencia: NmlNode = arvore_precedencia.children[0].children[0].children[0];
-    se (raiz_precedencia.kind != "binary" ou raiz_precedencia.name != "+" ou
+    var elemento_precedencia: NmlNode = arvore_precedencia.children[0];
+    var raiz_precedencia: NmlNode = elemento_precedencia.children[0].children[0];
+    se (elemento_precedencia.inferred_type != "expressao" ou
+        raiz_precedencia.kind != "binary" ou raiz_precedencia.name != "+" ou
         raiz_precedencia.children[1].kind != "binary" ou raiz_precedencia.children[1].name != "*"): {
         exibir_linha("FALHA: precedencia aritmetica.");
         retornar 11;
+    };
+
+    var resultado_lexer: NmlLexResult = nml_lexer_analisar("nml raiz(t): {};");
+    se (nao resultado_lexer.ok ou resultado_lexer.tokens[0].value != "nml"): {
+        exibir_linha("FALHA: API publica do lexer.");
+        retornar 29;
+    };
+
+    var resultado_parser_publico: NmlParseResult = nml_parser_resultado("nml raiz(t): {};");
+    se (nao resultado_parser_publico.ok ou resultado_parser_publico.root.kind != "document"): {
+        exibir_linha("FALHA: API publica do parser.");
+        retornar 30;
     };
 
     var documento_atribuicao: texto = "nml raiz(t): {" +
