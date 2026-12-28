@@ -30,7 +30,12 @@ assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
 mkdir -p "$TMP/project"
-cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
+{ printf 'importar("components.nml");\\n'; cat "$ROOT/tests/integration/fixtures/cli.nml"; } > "$TMP/project/app.nml"
+cat > "$TMP/project/components.nml" <<'NML'
+nml raiz(componentes): {
+    texto(exportado): "Modulo importado";
+};
+NML
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
@@ -55,6 +60,7 @@ bash "$ROOT/tools/build-app.sh" \
 mkdir -p "$TMP/manifest-unpacked"
 tar -xzf "$TMP/manifest.nmlapp" -C "$TMP/manifest-unpacked"
 test -f "$TMP/manifest-unpacked/project.nsl"
+test -f "$TMP/manifest-unpacked/components.nml"
 test -f "$TMP/manifest-unpacked/theme.nsl"
 test -f "$TMP/manifest-unpacked/alt.nsl"
 test -f "$TMP/manifest-unpacked/rules.nsl"
@@ -64,6 +70,7 @@ import json, sys
 from pathlib import Path
 manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert manifest["nml"] == "app.nml"
+assert set(manifest["nml_files"]) == {"app.nml", "components.nml"}
 assert manifest["project_manifest"] == "project.nsl"
 assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl", "rules.nsl"}
 assert manifest["style_ir_version"] == 2
