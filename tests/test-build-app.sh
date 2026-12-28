@@ -29,4 +29,35 @@ assert manifest["style_ir_version"] == 2
 assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
+mkdir -p "$TMP/project"
+cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
+cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
+cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/base.nsl" "$TMP/project/base.nsl"
+cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/alt.nsl" "$TMP/project/alt.nsl"
+cat > "$TMP/project/project.nsl" <<'MANIFEST'
+nsl programa-base(teste): {
+    arquivo(unico): "app.nml";
+    visual(claro): "theme.nsl";
+    visual(escuro): "alt.nsl";
+    versao(unico): 2.0;
+};
+MANIFEST
+bash "$ROOT/tools/build-app.sh" \
+  "$TMP/project/project.nsl" cartao "$TMP/manifest.nmlapp" - 800 600 paisagem 1000
+mkdir -p "$TMP/manifest-unpacked"
+tar -xzf "$TMP/manifest.nmlapp" -C "$TMP/manifest-unpacked"
+test -f "$TMP/manifest-unpacked/project.nsl"
+test -f "$TMP/manifest-unpacked/theme.nsl"
+test -f "$TMP/manifest-unpacked/alt.nsl"
+test -f "$TMP/manifest-unpacked/base.nsl"
+python3 - "$TMP/manifest-unpacked/manifest.json" <<'PY'
+import json, sys
+from pathlib import Path
+manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert manifest["nml"] == "app.nml"
+assert manifest["project_manifest"] == "project.nsl"
+assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl"}
+assert manifest["style_ir_version"] == 2
+assert manifest["styled_elements"] == 2
+PY
 echo "NML build integration: testes aprovados."
