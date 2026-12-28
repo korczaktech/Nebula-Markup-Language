@@ -147,26 +147,28 @@ publico funcao principal() -> i64: {
                 entrada.context
             );
             se (nao atualizado.ok): { retornar -19; };
-            var sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
-                atualizado.context, 1, 0, ""
-            );
-            se (nao sinal_lido.ok ou
-                (sinal_lido.value != "TECLA RECEBIDA" e
-                 sinal_lido.value != "CLIQUE RECEBIDO")): {
-                retornar -23;
+            se (nml_reactive_contar_textos(atualizado.context.updated_elements) > 0): {
+                var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
+                    layout, contexto_grafico, atualizado.context
+                );
+                se (nao novo_frame.ok): { retornar -20; };
+                contexto_grafico = novo_frame.context;
+                var nova_apresentacao: NmlGraphicsPresentResult =
+                    nml_graphics_backend_apresentar(contexto_grafico);
+                se (nao nova_apresentacao.ok): { retornar -21; };
             };
-            var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
-                layout, contexto_grafico, atualizado.context
-            );
-            se (nao novo_frame.ok): { retornar -20; };
-            contexto_grafico = novo_frame.context;
-            var nova_apresentacao: NmlGraphicsPresentResult =
-                nml_graphics_backend_apresentar(contexto_grafico);
-            se (nao nova_apresentacao.ok): { retornar -21; };
-            contexto_reativo = atualizado.context;
             se (entrada.event_kind == "clique" ou entrada.event_kind == "tecla"): {
+                var sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
+                    atualizado.context, 1, 0, ""
+                );
+                se (nao sinal_lido.ok ou
+                    (sinal_lido.value != "TECLA RECEBIDA" e
+                     sinal_lido.value != "CLIQUE RECEBIDO")): {
+                    retornar -23;
+                };
                 recebeu_acao = verdadeiro;
             };
+            contexto_reativo = atualizado.context;
         }; senao: {
             contexto_reativo = entrada.context;
         };
