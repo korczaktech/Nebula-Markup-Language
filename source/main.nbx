@@ -1755,6 +1755,15 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
     );
 };
 
+funcao nml_teste_tem_diagnostico(resultado: NmlResult, codigo: texto) -> booleano: {
+    para (diagnostico_teste em resultado.diagnostics): {
+        se (diagnostico_teste.code == codigo): {
+            retornar verdadeiro;
+        };
+    };
+    retornar falso;
+};
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
@@ -1801,6 +1810,156 @@ funcao principal() -> i32: {
     se (resultado_sintaxe): {
         exibir_linha("FALHA: sintaxe invalida foi aceita.");
         retornar 4;
+    };
+
+    var documento_tipos_completos: texto = "nml raiz(tipos): {" +
+        "texto(t, texto): \"valor\";" +
+        "inteiro(i, inteiro): 7;" +
+        "decimal(d, decimal): 1.5;" +
+        "booleano(b, booleano): verdadeiro;" +
+        "nulo(n, nulo): nulo;" +
+        "cor(c, cor): \"#AABBCC\";" +
+        "dimensao(w, dimensao): 10dp;" +
+        "duracao(dt, duracao): 250ms;" +
+        "lista(l, lista): [1, \"x\", falso];" +
+        "objeto(o, objeto): { chave: \"valor\"; };" +
+        "expressao(e, expressao): { 1 + 2 * 3 };" +
+        "referencia(r, referencia): @texto1;" +
+        "texto(texto1): \"alvo\";" +
+        "};";
+    var resultado_tipos: NmlResult = nml_analisar(documento_tipos_completos);
+    se (nao resultado_tipos.ok): {
+        exibir_linha("FALHA: categorias de tipos declarados.");
+        retornar 5;
+    };
+
+    var documento_cor_invalida: texto = "nml raiz(t): { cor(c, cor): \"#GGGGGG\"; };";
+    se (nml_documento_valido(documento_cor_invalida)): {
+        exibir_linha("FALHA: cor invalida foi aceita.");
+        retornar 6;
+    };
+
+    var documento_escopos_irmãos: texto = "nml raiz(t): {" +
+        "painel(a): { texto(nome): \"A\"; };" +
+        "painel(b): { texto(nome): \"B\"; };" +
+        "};";
+    se (nao nml_documento_valido(documento_escopos_irmãos)): {
+        exibir_linha("FALHA: identificadores locais em escopos diferentes.");
+        retornar 7;
+    };
+
+    var documento_referencia_local: texto = "nml raiz(t): {" +
+        "painel(p): {" +
+        "texto(origem): \"ok\";" +
+        "texto(destino, expressao): { @origem };" +
+        "};" +
+        "};";
+    se (nao nml_documento_valido(documento_referencia_local)): {
+        exibir_linha("FALHA: referencia no escopo local.");
+        retornar 8;
+    };
+
+    var documento_referencia_fora_escopo: texto = "nml raiz(t): {" +
+        "painel(a): { texto(origem): \"ok\"; };" +
+        "painel(b): { texto(destino, expressao): { @origem }; };" +
+        "};";
+    var resultado_referencia: NmlResult = nml_analisar(documento_referencia_fora_escopo);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia, "NML-REF-003")): {
+        exibir_linha("FALHA: referencia fora do escopo nao foi diagnosticada.");
+        retornar 9;
+    };
+
+    var documento_referencia_caminho: texto = "nml raiz(t): {" +
+        "painel(p): { texto(origem): \"ok\"; };" +
+        "texto(destino, expressao): { @painel.origem };" +
+        "};";
+    se (nao nml_documento_valido(documento_referencia_caminho)): {
+        exibir_linha("FALHA: referencia por caminho.");
+        retornar 10;
+    };
+
+    var documento_precedencia: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 + 2 * 3 };" +
+        "};";
+    var arvore_precedencia: NmlNode = nml_analisar_sintaxe(documento_precedencia);
+    var raiz_precedencia: NmlNode = arvore_precedencia.children[0].children[0].children[0];
+    se (raiz_precedencia.kind != "binary" ou raiz_precedencia.name != "+" ou
+        raiz_precedencia.children[1].kind != "binary" ou raiz_precedencia.children[1].name != "*"): {
+        exibir_linha("FALHA: precedencia aritmetica.");
+        retornar 11;
+    };
+
+    var documento_atribuicao: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { a = b = 1 };" +
+        "};";
+    var arvore_atribuicao: NmlNode = nml_analisar_sintaxe(documento_atribuicao);
+    var raiz_atribuicao: NmlNode = arvore_atribuicao.children[0].children[0].children[0];
+    se (raiz_atribuicao.name != "=" ou raiz_atribuicao.children[1].kind != "binary" ou
+        raiz_atribuicao.children[1].name != "="): {
+        exibir_linha("FALHA: associatividade da atribuicao.");
+        retornar 12;
+    };
+
+    var documento_comparacao_encadeada: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 < 2 < 3 };" +
+        "};";
+    var resultado_comparacao: NmlResult = nml_analisar(documento_comparacao_encadeada);
+    se (nao nml_teste_tem_diagnostico(resultado_comparacao, "NML-SYN-005")): {
+        exibir_linha("FALHA: comparacao encadeada.");
+        retornar 13;
+    };
+
+    var documento_operacao_invalida: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 + \"texto\" };" +
+        "};";
+    var resultado_operacao: NmlResult = nml_analisar(documento_operacao_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_operacao, "NML-TYP-002")): {
+        exibir_linha("FALHA: operacao entre tipos incompativeis.");
+        retornar 14;
+    };
+
+    var documento_divisao_zero: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 10 / 0 };" +
+        "};";
+    var resultado_divisao: NmlResult = nml_analisar(documento_divisao_zero);
+    se (nao nml_teste_tem_diagnostico(resultado_divisao, "NML-RUN-002")): {
+        exibir_linha("FALHA: divisao por zero.");
+        retornar 15;
+    };
+
+    var documento_versao_invalida: texto = "nml raiz(t): { versao(unico): \"2.0.0\"; };";
+    var resultado_versao: NmlResult = nml_analisar(documento_versao_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_versao, "NML-RUN-006")): {
+        exibir_linha("FALHA: versao incompativel.");
+        retornar 16;
+    };
+
+    var documento_metadado_duplicado: texto = "nml raiz(t): {" +
+        "arquivo(unico): \"a.nml\";" +
+        "arq(unico): \"b.nml\";" +
+        "};";
+    var resultado_metadado: NmlResult = nml_analisar(documento_metadado_duplicado);
+    se (nao nml_teste_tem_diagnostico(resultado_metadado, "NML-STR-006")): {
+        exibir_linha("FALHA: metadados equivalentes duplicados.");
+        retornar 17;
+    };
+
+    var resultado_arquivo_importado: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_importacao.nml",
+        "testes/fixtures"
+    );
+    se (nao resultado_arquivo_importado.ok): {
+        exibir_linha("FALHA: resolucao de importacao valida.");
+        retornar 18;
+    };
+
+    var resultado_ciclo_importacao: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/ciclo_a.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_ciclo_importacao, "NML-IMP-002")): {
+        exibir_linha("FALHA: ciclo de importacao nao detectado.");
+        retornar 19;
     };
 
     exibir_linha("NML_FASE1_TESTES_OK");
