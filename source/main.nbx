@@ -5356,6 +5356,20 @@ funcao nml_graphics_buscar_caixa(
     retornar nml_layout_box_vazio();
 };
 
+funcao nml_graphics_buscar_caixa_texto(
+    raiz: NmlLayoutBox,
+    id_texto: texto
+) -> NmlLayoutBox: {
+    se (texto_de_u64(raiz.id) == id_texto): { retornar raiz; };
+    para (filho em raiz.children): {
+        var encontrada: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
+            filho, id_texto
+        );
+        se (texto_de_u64(encontrada.id) == id_texto): { retornar encontrada; };
+    };
+    retornar nml_layout_box_vazio();
+};
+
 publico funcao nml_graphics_renderizar_incremental(
     layout: NmlLayoutResult,
     contexto: NmlGraphicsContext,
@@ -5368,8 +5382,9 @@ publico funcao nml_graphics_renderizar_incremental(
     };
     var atualizado: NmlGraphicsContext = contexto;
     para (id_texto em reatividade.updated_elements): {
-        var id: u64 = nml_layout_numero_milli(id_texto) / 1000;
-        var caixa: NmlLayoutBox = nml_graphics_buscar_caixa(layout.root, id);
+        var caixa: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
+            layout.root, id_texto
+        );
         se (caixa.id == id): {
             var x: u64 = nml_graphics_mapear_x(caixa.x, atualizado.surface);
             var y: u64 = nml_graphics_mapear_y(caixa.y, atualizado.surface);
