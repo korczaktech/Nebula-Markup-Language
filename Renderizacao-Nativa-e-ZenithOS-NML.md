@@ -1,0 +1,114 @@
+# Renderização nativa e integração com ZenithOS
+
+## Escopo da Etapa 4
+
+A Etapa 4 conclui a Fase 2 com uma saída gráfica nativa. O núcleo do renderer é escrito em Nebula dentro de `source/main.nbx`. O renderer não gera HTML, CSS ou DOM e não depende de navegador. O C11 permanece restrito ao executor de testes.
+
+O caminho de apresentação é:
+
+`NML → AST → IR → árvore visual/layout → rasterizador de software → frame ARGB32 → adaptador ZenithOS → syscall GraphicsPresent → framebuffer GOP`.
+
+## Superfície e formato de pixels
+
+`NmlGraphicsSurface` contém dimensões físicas, dimensões lógicas, cor de limpeza, geração, ciclo de vida e buffer de pixels. Os pixels são valores u64 com ARGB32 nos 32 bits inferiores, mantendo compatibilidade com listas genéricas da Nebula. O adaptador de plataforma entrega os valores como u64 contíguos; o kernel reduz cada valor aos 32 bits do pixel.
+
+Limites do backend:
+
+- largura e altura físicas entre 1 e 8192 pixels;
+- no máximo 16.777.216 pixels por superfície;
+- dimensões lógicas independentes das dimensões físicas;
+- mapeamento determinístico entre coordenadas lógicas e pixels;
+- clipping por viewport e por região de atualização;
+- composição alfa inteira, sem ponto flutuante.
+
+Cores aceitas: `#RRGGBB`. A superfície armazena o canal alfa como opaco; a opacidade de elemento é aplicada durante a composição. Formatos de saída GOP suportados: 0 (RGB reservado) e 1 (BGR reservado). Formatos de máscara arbitrária não são aceitos nesta etapa.
+
+## Elementos e desenho
+
+A árvore visual é percorrida em profundidade, na ordem declarada, preservando a ordem de composição. O backend desenha:
+
+- janelas, painéis e cartões com preenchimento opcional;
+- botões e campos com preenchimento e borda padrão;
+- texto por atlas bitmap 5×7;
+- separadores;
+- imagens registradas no gerenciador de recursos, com escala por vizinho mais próximo;
+- opacidade e composição sobre os pixels já presentes.
+
+A fonte bitmap cobre letras latinas ASCII sem distinção de caixa, dígitos e pontuação básica. Caracteres fora do atlas recebem um glifo substituto. A etapa não inclui shaping tipográfico, fontes vetoriais, ligaduras ou métricas Unicode completas.
+
+As propriedades visuais extraídas da IR incluem texto/conteúdo, cor de fundo, cor do texto, cor da borda, largura da borda, opacidade e identificador do recurso de imagem.
+
+## Recursos
+
+`nml_graphics_recurso_registrar` registra imagens como buffers de pixels com dimensões validadas e ID único. A renderização de `imagem` consulta o recurso pelo ID. `nml_graphics_recurso_descartar` encerra e libera individualmente o buffer; descartar o contexto libera todos os recursos e a superfície.
+
+Recursos externos ausentes não são carregados implicitamente nem acessam a rede. O hospedeiro carrega os bytes, valida o formato e registra o buffer na NML.
+
+## Atualização reativa e composição incremental
+
+`nml_graphics_layout_reativo` aplica propriedades reativas à cópia da árvore visual. Os nomes reconhecidos incluem `texto`, `conteudo`, `rotulo`, `valor`, `cor_fundo`, `cor_texto`, `cor_borda` e `opacidade`.
+
+`nml_graphics_renderizar_reativo` consome a lista de elementos invalidados pelo ciclo reativo. Para cada região suja, o backend limpa somente o retângulo afetado e reapresenta a árvore inteira recortada nessa região. Isso preserva a ordem de z e elementos sobrepostos sem rasterizar a superfície completa.
+
+## Entrada e hit testing
+
+O hit testing percorre os filhos em ordem inversa de composição, retornando o controle interativo mais alto sob o ponto. Os tipos interativos iniciais são `botao`, `campo`, `lista` e `controle`.
+
+`nml_graphics_entrada_processar` converte eventos do hospedeiro em eventos reativos:
+
+- `pointer_down` → `pressionar`;
+- `pointer_up` ou `click` → `clique`;
+- `tecla` → evento de teclado no elemento de destino informado;
+- `foco` e `desfoco` → transições de foco.
+
+A NML não lê hardware diretamente. O sistema hospedeiro fornece os eventos já normalizados. O ZenithOS ainda não possui drivers de teclado/mouse ou compositor; a Etapa 4 estabelece o contrato de apresentação de frames e a API de entrada injetada.
+
+## Backend ZenithOS
+
+O bootloader do ZenithOS já preenche `BootInfo.framebuffer` com endereço físico, tamanho, largura, altura, stride e formato GOP. O kernel valida os campos e inicializa o serviço de framebuffer quando a informação está disponível. A ausência de framebuffer não impede o boot, mas desabilita a apresentação gráfica.
+
+A NML expõe:
+
+- `nml_graphics_backend_definir_zenithos`: associa a superfície a um stride e formato GOP;
+- `nml_graphics_backend_frame`: prepara um frame com ABI versionado;
+- `nml_zenithos_frame_preparar`: converte a superfície para o formato físico solicitado.
+
+O contrato compartilhado do ZenithOS está em `include/zenith/graphics/abi.hpp`. `FrameRequest` contém tamanho, versão, dimensões, stride, formato, ponteiro para pixels u64 e contagem de pixels.
+
+A syscall `GraphicsPresent` (número 15, ABI 1.3) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
+
+API de user space: `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`.
+
+O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, aceleração GPU, múltiplas janelas, composição entre processos e gerenciamento de display hotplug permanecem fora deste contrato inicial.
+
+## APIs NML
+
+- `nml_graphics_superficie_criar`
+- `nml_graphics_superficie_clonar`
+- `nml_graphics_recurso_registrar`
+- `nml_graphics_recurso_descartar`
+- `nml_graphics_renderizar`
+- `nml_graphics_renderizar_incremental`
+- `nml_graphics_layout_reativo`
+- `nml_graphics_renderizar_reativo`
+- `nml_graphics_hit_test`
+- `nml_graphics_entrada_processar`
+- `nml_graphics_backend_definir_zenithos`
+- `nml_graphics_backend_frame`
+- `nml_zenithos_frame_preparar`
+- `nml_graphics_descartar`
+
+## Testes e validação
+
+A suíte da NML carrega a fixture `testes/fixtures/aplicacao_demo_nativa.nml`, converte para IR e layout e executa a renderização em uma superfície de software. Os casos verificam extração de estilo e texto, cores, composição alfa, atlas bitmap, recursos, ordem de composição, hit testing, eventos de teclado e ponteiro, atualização reativa incremental, conversão GOP e descarte.
+
+O repositório ZenithOS tem testes host-side para o serviço de framebuffer e para a syscall, incluindo validação de processo proprietário, tamanho, dimensões, formato, buffer truncado e cópia de pixels. O workflow isolado compila os módulos gráficos e de syscall sem depender de outras partes do kernel.
+
+- NML: GitHub Actions run #367 — análise semântica, geração do executor e execução terminada em `NML_TESTES_OK`.
+- ZenithOS: workflow Graphics ABI Tests run #10 — build dos módulos e testes host-side aprovados.
+
+O build completo do kernel é uma validação adicional separada; no estado atual do repositório, ele também encontra um erro pré-existente e independente no avaliador AML em `kernel/power/acpi.cpp` (`evaluate_aml_dynamic` não declarado). O teste isolado de gráficos compila e executa com sucesso.
+
+## Limites explícitos
+
+A entrega fornece rasterização por software e apresentação direta ao framebuffer. Ela não declara um compositor completo, gerenciador de janelas, driver de teclado/mouse, aceleração de GPU, fontes vetoriais, layout responsivo por breakpoint ou rolagem física. Esses subsistemas exigem etapas posteriores do ZenithOS ou da Fase 3.
