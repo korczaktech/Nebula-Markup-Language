@@ -4288,6 +4288,39 @@ funcao nml_layout_medida_intrinseca(
             altura_conteudo = nml_layout_somar_seguro(altura_conteudo, espacamento_total);
         };
     };
+    // Text elements have intrinsic dimensions even when they have no children.
+    // The bitmap font uses a 5x7 glyph with a 6x8 advance in dp units.
+    se (no.text_content != "" e
+        (no.tag == "texto" ou no.tag == "botao" ou no.tag == "campo")): {
+        var linhas_texto: u64 = 1;
+        var largura_linha_texto: u64 = 0;
+        var maior_linha_texto: u64 = 0;
+        var indice_texto: u64 = 0;
+        enquanto (indice_texto < nml_tamanho_bytes(no.text_content)): {
+            var caractere_texto: car = nml_caractere_em_byte(no.text_content, indice_texto);
+            se (caractere_texto == '\\n'): {
+                se (largura_linha_texto > maior_linha_texto): {
+                    maior_linha_texto = largura_linha_texto;
+                };
+                largura_linha_texto = 0;
+                linhas_texto = linhas_texto + 1;
+            };
+            senao: {
+                largura_linha_texto = largura_linha_texto + 6000;
+            };
+            indice_texto = indice_texto + nml_tamanho_bytes_car(caractere_texto);
+        };
+        se (largura_linha_texto > maior_linha_texto): {
+            maior_linha_texto = largura_linha_texto;
+        };
+        se (maior_linha_texto > largura_conteudo): {
+            largura_conteudo = maior_linha_texto;
+        };
+        var altura_intrinseca_texto: u64 = linhas_texto * 8000;
+        se (altura_intrinseca_texto > altura_conteudo): {
+            altura_conteudo = altura_intrinseca_texto;
+        };
+    };
     largura_conteudo = nml_layout_somar_seguro(largura_conteudo, padding_duplo);
     altura_conteudo = nml_layout_somar_seguro(altura_conteudo, padding_duplo);
     se (largura_conteudo >= 1000000000000 ou altura_conteudo >= 1000000000000): {
@@ -8492,8 +8525,10 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     se (nao runtime_pronto.ok): { retornar -5; };
 
     // Render at 3x logical scale so the 5x7 NML glyphs are readable on screen.
-    var largura_logica: u64 = informacoes[1] / 3;
-    var altura_logica: u64 = informacoes[2] / 3;
+    // Layout coordinates use milli-dp; keep the surface logical viewport
+    // in the same unit while rendering at 3 physical pixels per logical dp.
+    var largura_logica: u64 = informacoes[1] * 1000 / 3;
+    var altura_logica: u64 = informacoes[2] * 1000 / 3;
     se (largura_logica == 0 ou altura_logica == 0): { retornar -6; };
 
     var layout: NmlLayoutResult = nml_layout_calcular_ir(
