@@ -48,7 +48,7 @@ O leitor aceita Style-IR v1 e v2. O formato textual e as tabelas especializadas 
 
 ## Limites atuais
 
-A distribuição integrada Linux x86_64 gera um bundle de fontes + IR + preview, não um executável universal de aplicação. A integração com o framebuffer ZenithOS está exposta por API, mas exige que o sistema hospede a chamada no processo gráfico. GPU e janela Linux nativa não são prometidas por este builder.
+O builder próprio `nml build` para Linux x86_64 gera um bundle de fontes + IR + preview, não um executável universal de aplicação. Em projetos Nebula, o modo `runtime=integrated` do orquestrador compila um executável nativo único que incorpora os módulos NML e NSL. A integração com o framebuffer ZenithOS permanece exposta por API, mas exige que o sistema hospede a chamada no processo gráfico. GPU e janela Linux nativa não são prometidas por este builder.
 
 ## Runtime integrado — Etapa 2
 
