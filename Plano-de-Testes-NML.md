@@ -146,6 +146,8 @@ GFX-014 lista de pixels Nebula contígua é validada antes da construção do Fr
 GFX-015 helper nativo constrói FrameRequest v1 com dimensões, stride, formato, ponteiro e contagem exatos.
 GFX-016 GraphicsPresent é invocada pelo helper apenas no alvo compilado com __ZENITHOS__; outros hosts retornam Unsupported.
 GFX-017 erros de syscall são preservados no resultado de apresentação NML.
+GFX-018 polling de eventos do ZenithOS converte PointerDown/Up, KeyDown, Focus, Blur e TextInput para eventos NML.
+GFX-019 fila vazia é tratada como ausência de evento, sem bloquear a aplicação; falhas de host geram diagnóstico.
 
 ### ZenithOS framebuffer ABI
 ZEN-001 inicializa o serviço a partir de BootInfo.framebuffer válido.
@@ -160,6 +162,8 @@ ZEN-009 DisplayInfo v1 possui 32 bytes e retorna largura, altura, stride e forma
 ZEN-010 GraphicsGetInfo (syscall 16) valida processo e buffer de saída.
 ZEN-011 ABI de syscalls atualizado para versão 1.4.
 ZEN-012 teste de integração exercita GraphicsGetInfo e GraphicsPresent com buffers de user space.
+ZEN-013 InputPoll valida buffer, foco do processo, FIFO, códigos de evento e estado WouldBlock.
+ZEN-014 fila de eventos limita capacidade, sequencia eventos e impede consumo por processo sem foco.
 
 
 Critério: uma aplicação deve ser construída, exibida e atualizada no ambiente nativo com layout determinístico e Signals funcionais, sem gerar ou depender de HTML.
