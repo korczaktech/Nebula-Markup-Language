@@ -3746,6 +3746,24 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: criacao e isolamento de contextos.");
         retornar 89;
     };
+    var ir_contagem_invalida: NmlIRDocument = ir_documento_teste;
+    ir_contagem_invalida.node_count = ir_contagem_invalida.node_count + 1;
+    var contexto_contagem_invalida: NmlRuntimeResult = nml_runtime_criar(
+        ir_contagem_invalida, "janela-contagem-invalida"
+    );
+    se (contexto_contagem_invalida.ok ou
+        contexto_contagem_invalida.diagnostics[0].code != "NML-IR-005"): {
+        exibir_linha("FALHA: contagem inconsistente da IR foi aceita.");
+        retornar 102;
+    };
+    var contexto_ir_corrompido: NmlRuntimeInstance = contexto_ir_a.instance;
+    contexto_ir_corrompido.root.parent_id = 99;
+    var preparo_ir_corrompido: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_corrompido);
+    se (preparo_ir_corrompido.ok ou
+        preparo_ir_corrompido.diagnostics[0].code != "NML-IR-004"): {
+        exibir_linha("FALHA: runtime preparou uma arvore corrompida.");
+        retornar 103;
+    };
     var busca_antes_preparo: NmlIRLookup = nml_runtime_buscar_no(contexto_ir_a.instance, 2);
     se (busca_antes_preparo.found): {
         exibir_linha("FALHA: contexto nao preparado liberou acesso a arvore.");
