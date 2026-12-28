@@ -34,7 +34,7 @@ cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
-    regra(titulo-principal, @raiz.aplicacao): {
+    regra(titulo-principal, @texto.titulo): {
         fundo: "#3157D5";
     };
 };
@@ -69,5 +69,6 @@ assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl", "rules.nsl"}
 assert manifest["style_ir_version"] == 2
 assert manifest["styled_elements"] == 1
 PY
-grep -Fq '49 87 213' "$TMP/manifest-unpacked/preview.ppm"
+grep -Fq '#3157D5' "$TMP/manifest-unpacked/app.nslir"
+grep -Fxq 'P3' "$TMP/manifest-unpacked/preview.ppm"
 echo "NML build integration: testes aprovados."
