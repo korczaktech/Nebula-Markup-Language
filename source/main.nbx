@@ -2,6 +2,7 @@
 importar sistema(exibir_linha);
 importar zenith_graphics(graphics_present);
 importar zenith_graphics(graphics_info);
+importar zenith_graphics(graphics_input_poll);
 importar sistema(arquivo_existe_no_sistema);
 importar sistema(ler_arquivo);
 importar sistema(diretorio_de_no_sistema);
@@ -5464,6 +5465,48 @@ publico funcao nml_graphics_hit_test(
         retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
     };
     retornar nml_graphics_hit_no(layout.root, x, y, contexto.surface, 0);
+};
+
+publico funcao nml_graphics_backend_entrada_zenithos(
+    layout: NmlLayoutResult,
+    contexto: NmlGraphicsContext,
+    reatividade: NmlReactiveContext,
+    elemento_focado: u64
+) -> NmlGraphicsInputResult: {
+    var evento_os: lista_u64 = graphics_input_poll();
+    se (nml_graphics_contar_pixels(evento_os) != 8 ou evento_os[0] == 2): {
+        retornar NmlGraphicsInputResult(ok = falso,
+            target_element_id = elemento_focado, context = reatividade,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-019", "Falha ao consultar a fila de entrada do ZenithOS."
+            )]);
+    };
+    se (evento_os[0] == 1): {
+        retornar NmlGraphicsInputResult(ok = verdadeiro,
+            target_element_id = 0, context = reatividade, diagnostics = []);
+    };
+    var tipo: u64 = evento_os[1];
+    var kind: texto = "";
+    se (tipo == 1): { kind = "pointer_down"; };
+    se (tipo == 2): { kind = "pointer_up"; };
+    se (tipo == 3): { kind = "tecla"; };
+    se (tipo == 4): { kind = "foco"; };
+    se (tipo == 5): { kind = "desfoco"; };
+    se (tipo == 6): { kind = "tecla"; };
+    se (kind == ""): {
+        retornar NmlGraphicsInputResult(ok = falso,
+            target_element_id = elemento_focado, context = reatividade,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-020", "Tipo de evento recebido do ZenithOS nao e suportado pela NML."
+            )]);
+    };
+    var entrada: NmlGraphicsInput = NmlGraphicsInput(
+        kind = kind, x = evento_os[2], y = evento_os[3],
+        element_id = elemento_focado, payload = texto_de_u64(evento_os[4])
+    );
+    retornar nml_graphics_entrada_processar(
+        layout, contexto, reatividade, entrada
+    );
 };
 
 publico funcao nml_graphics_entrada_processar(
