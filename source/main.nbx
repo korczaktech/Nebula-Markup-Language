@@ -1909,9 +1909,14 @@ publico funcao nml_documento_valido(codigo: texto) -> booleano: {
     retornar resultado.ok;
 };
 
-funcao nml_import_adicionar(codigo: texto, mensagem: texto) -> vazio: {
-    var diagnostico_importacao: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, 1, 1);
+funcao nml_import_adicionar(codigo: texto, mensagem: texto, no: NmlNode) -> vazio: {
+    var diagnostico_importacao: NmlDiagnostic = nml_diagnostic(
+        codigo, "erro", mensagem, no.line, no.column
+    );
     diagnostico_importacao.phase = "resolucao";
+    diagnostico_importacao.file = no.file;
+    diagnostico_importacao.end_line = no.end_line;
+    diagnostico_importacao.end_column = no.end_column;
     nml_import_diagnosticos = nml_import_diagnosticos + [diagnostico_importacao];
 };
 
@@ -1933,22 +1938,22 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
 
         se (arquivo.found): {
             se (nao nml_validacao_caminho_seguro(arquivo.node.value)): {
-                nml_import_adicionar("NML-IMP-003", "Caminho de importacao absoluto ou com travessia de diretorio: " + arquivo.node.value + ".");
+                nml_import_adicionar("NML-IMP-003", "Caminho de importacao absoluto ou com travessia de diretorio: " + arquivo.node.value + ".", no);
             };
             senao: {
                 var caminho_base: texto = diretorio_de_no_sistema(caminho_atual);
                 var caminho_candidato: texto = juntar_caminho_no_sistema(caminho_base, arquivo.node.value);
                 se (nao arquivo_existe_no_sistema(caminho_candidato)): {
-                    nml_import_adicionar("NML-IMP-001", "Arquivo importado nao encontrado: " + caminho_candidato + ".");
+                    nml_import_adicionar("NML-IMP-001", "Arquivo importado nao encontrado: " + caminho_candidato + ".", no);
                 };
                 senao: {
                     var caminho_resolvido: texto = caminho_canonico_no_sistema(caminho_candidato);
                     se (nao caminho_dentro_de_no_sistema(raiz_permitida, caminho_resolvido)): {
-                        nml_import_adicionar("NML-IMP-003", "Importacao fora da raiz permitida: " + arquivo.node.value + ".");
+                        nml_import_adicionar("NML-IMP-003", "Importacao fora da raiz permitida: " + arquivo.node.value + ".", no);
                     };
                     senao: {
                         se (nml_validacao_contem(nml_import_ativos, caminho_resolvido)): {
-                            nml_import_adicionar("NML-IMP-002", "Ciclo de importacao detectado em: " + caminho_resolvido + ".");
+                            nml_import_adicionar("NML-IMP-002", "Ciclo de importacao detectado em: " + caminho_resolvido + ".", no);
                         };
                         senao: {
                             se (nao nml_validacao_contem(nml_import_visitados, caminho_resolvido)): {
