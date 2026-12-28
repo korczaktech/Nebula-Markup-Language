@@ -3,7 +3,7 @@ importar web(nml_web_converter_fonte);
 importar biblioteca_padrao(nml_stdlib_versao);
 importar biblioteca_padrao(nml_stdlib_modulos);
 importar biblioteca_padrao(nml_stdlib_modulo_suportado);
-importar runtime_texto(contem_texto);
+importar runtime_texto(contem_texto);\nimportar sistema(arquivo_existe_no_sistema);\nimportar sistema(ler_arquivo);\nimportar web(NmlWebFilesResult);\nimportar web(nml_web_gerar_artefatos);\nimportar stdlib_cores(NmlColorResult);\nimportar stdlib_cores(nml_cores_validar);\nimportar stdlib_cores(nml_cores_normalizar);\nimportar stdlib_recursos(NmlResourceResult);\nimportar stdlib_recursos(nml_recurso_resolver);\nimportar stdlib_texto(nml_texto_escapar_html);
 
 publico funcao principal() -> i64: {
     se (nml_stdlib_versao() != "1.0.0"): {
@@ -15,6 +15,25 @@ publico funcao principal() -> i64: {
     };
     se (nml_stdlib_modulos()[4] != "nml.web"): {
         retornar 3;
+    };
+
+    se (nml_texto_escapar_html("<NML & \"web\">") != "&lt;NML &amp; &quot;web&quot;&gt;"): {
+        retornar 14;
+    };
+    se (nao nml_cores_validar("#ABC") ou
+        nao nml_cores_validar("#AABBCC") ou
+        nao nml_cores_validar("#AABBCCDD") ou
+        nml_cores_validar("#GGG")): {
+        retornar 15;
+    };
+    var cor_expandida: NmlColorResult = nml_cores_normalizar("#ABC");
+    se (nao cor_expandida.ok ou cor_expandida.value != "#AABBCCFF"): {
+        retornar 16;
+    };
+    var recurso_valido: NmlResourceResult = nml_recurso_resolver(".", "testes/fixtures/modulo.nml");
+    var recurso_escape: NmlResourceResult = nml_recurso_resolver(".", "../../etc/passwd");
+    se (nao recurso_valido.ok ou recurso_escape.ok): {
+        retornar 17;
     };
 
     var sem_importacao: NmlWebResult = nml_web_converter_fonte(
@@ -61,6 +80,21 @@ publico funcao principal() -> i64: {
         nao contem_texto(convertido.css, "background-color:#101820;") ou
         nao contem_texto(convertido.css, "font-size:20px;")): {
         retornar 8;
+    };
+
+    var artefatos: NmlWebFilesResult = nml_web_gerar_artefatos(
+        fonte, "build/fase3-site"
+    );
+    se (nao artefatos.ok ou
+        nao arquivo_existe_no_sistema("build/fase3-site/index.html") ou
+        nao arquivo_existe_no_sistema("build/fase3-site/nml.css")): {
+        retornar 18;
+    };
+    var html_gerado: texto = ler_arquivo("build/fase3-site/index.html");
+    var css_gerado: texto = ler_arquivo("build/fase3-site/nml.css");
+    se (nao contem_texto(html_gerado, "<!doctype html>") ou
+        nao contem_texto(css_gerado, "width:240px;")): {
+        retornar 19;
     };
 
     var repetido: NmlWebResult = nml_web_converter_fonte(fonte);
