@@ -1357,6 +1357,23 @@ funcao nml_validacao_nome_chamada(no: NmlNode) -> texto: {
     retornar "";
 };
 
+funcao nml_validacao_unidade_dimensao(no: NmlNode) -> texto: {
+    se (no.kind == "group" e nml_contar_nos(no.children) > 0): {
+        retornar nml_validacao_unidade_dimensao(no.children[0]);
+    };
+    se (no.kind == "unary" e nml_contar_nos(no.children) > 0): {
+        retornar nml_validacao_unidade_dimensao(no.children[0]);
+    };
+    se (no.kind != "literal" ou no.name != "dimensao"): { retornar ""; };
+    var total: u64 = nml_tamanho_bytes(no.value);
+    se (total == 0): { retornar ""; };
+    var ultimo: car = nml_caractere_em_byte(no.value, total - 1);
+    se (ultimo == '%'): { retornar "%"; };
+    se (total < 2): { retornar ""; };
+    retornar nml_car_para_texto(nml_caractere_em_byte(no.value, total - 2)) +
+        nml_car_para_texto(ultimo);
+};
+
 funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
     se (no.kind == "literal"): {
         se (no.name == "verdadeiro" ou no.name == "falso"): { retornar "booleano"; };
@@ -1404,6 +1421,14 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
             se (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito): {
                 nml_validacao_adicionar("NML-TYP-002", "Igualdade exige operandos do mesmo tipo.", no);
             };
+            se (tipo_esquerdo == "dimensao"): {
+                var unidade_esquerda_igual: texto = nml_validacao_unidade_dimensao(no.children[0]);
+                var unidade_direita_igual: texto = nml_validacao_unidade_dimensao(no.children[1]);
+                se (unidade_esquerda_igual != "" e unidade_direita_igual != "" e
+                    unidade_esquerda_igual != unidade_direita_igual): {
+                    nml_validacao_adicionar("NML-TYP-002", "Dimensoes comparadas devem usar a mesma unidade.", no);
+                };
+            };
             retornar "booleano";
         };
         se (no.name == "<" ou no.name == "<=" ou no.name == ">" ou no.name == ">="): {
@@ -1413,6 +1438,13 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
             se ((tipo_esquerdo != "" e tipo_esquerdo != "inteiro" e tipo_esquerdo != "decimal" e tipo_esquerdo != "dimensao") ou
                 (tipo_direito != "" e tipo_direito != "inteiro" e tipo_direito != "decimal" e tipo_direito != "dimensao")): {
                 nml_validacao_adicionar("NML-TYP-002", "Comparacao relacional exige numeros ou dimensoes.", no);
+            };
+            se (tipo_esquerdo == "dimensao" e tipo_direito == "dimensao"): {
+                var unidade_esquerda: texto = nml_validacao_unidade_dimensao(no.children[0]);
+                var unidade_direita: texto = nml_validacao_unidade_dimensao(no.children[1]);
+                se (unidade_esquerda != "" e unidade_direita != "" e unidade_esquerda != unidade_direita): {
+                    nml_validacao_adicionar("NML-TYP-002", "Dimensoes comparadas devem usar a mesma unidade.", no);
+                };
             };
             retornar "booleano";
         };
