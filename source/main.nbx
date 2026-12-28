@@ -3011,6 +3011,9 @@ funcao principal() -> i32: {
     );
     se (nao nml_teste_tem_diagnostico(documento_lista_igualdade, "NML-TYP-002")): {
         exibir_linha("FALHA: lista nao comparavel por igualdade.");
+        para (diagnostico_lista em documento_lista_igualdade.diagnostics): {
+            exibir_linha(diagnostico_lista.code + ": " + diagnostico_lista.message);
+        };
         retornar 66;
     };
 
