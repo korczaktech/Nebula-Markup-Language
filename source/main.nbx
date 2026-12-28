@@ -8071,7 +8071,8 @@ funcao principal() -> i32: {
     );
     var botao_com_nsl_v2: NmlLayoutBox = layout_com_nsl_v2.root.children[0].children[1];
     se (nao layout_com_nsl_v2.ok ou botao_com_nsl_v2.background_color != "#3157D5" ou
-        botao_com_nsl_v2.corner_radius != "12dp"): {
+        botao_com_nsl_v2.corner_radius != "12dp" ou
+        botao_com_nsl_v2.width != 120000 ou botao_com_nsl_v2.height != 48000): {
         exibir_linha("FALHA: Style-IR v2 nao foi aplicada ao layout NML.");
         retornar 195;
     };
