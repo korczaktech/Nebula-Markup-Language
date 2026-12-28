@@ -15,7 +15,7 @@ O viewport é fornecido por NmlLayoutViewport:
 - height: altura lógica disponível;
 - density_milli: densidade do destino, em milésimos.
 
-Largura, altura ou densidade iguais a zero são rejeitadas com NML-LAY-008.
+Largura, altura ou densidade iguais a zero, ou viewport fora do limite numérico suportado, são rejeitados com NML-LAY-008.
 
 ## Catálogo visual
 
@@ -113,7 +113,7 @@ nml_layout_calcular_ir preserva todos os elementos visuais do primeiro nível do
 
 Os diagnósticos NML-LAY-001 a NML-LAY-009 cobrem profundidade, identidade/hierarquia, catálogo, direção, alinhamento, distribuição, medidas, viewport e ausência de elemento visual raiz. NML-LAY-010 indica que o limite aritmético foi atingido; NML-LAY-011 indica limites mínimo/máximo inconsistentes.
 
-A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes. IDs são verificados em uma única caminhada com conjunto de identidades já vistas. Operações de soma e multiplicação usam limites explícitos e geram diagnóstico quando o resultado excederia a faixa suportada. Filhos maiores que a área disponível são ancorados no início quando centralização ou alinhamento final exigiriam subtração negativa; o cálculo não produz underflow.
+A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes. IDs são verificados durante a caminhada da árvore, mantendo uma lista de identidades já vistas. Operações de soma e multiplicação usam limites explícitos e geram diagnóstico quando o resultado excederia a faixa suportada. Filhos maiores que a área disponível são ancorados no início quando centralização ou alinhamento final exigiriam subtração negativa; o cálculo não produz underflow.
 
 ## Testes
 
