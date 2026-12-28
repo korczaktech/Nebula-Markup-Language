@@ -2997,6 +2997,12 @@ publico funcao nml_runtime_buscar_propriedade(
     retornar nml_ir_buscar_propriedade(instancia.root, id_elemento, nome);
 };
 
+publico funcao nml_runtime_contar_elementos(instancia: NmlRuntimeInstance) -> u64: {
+    var total: u64 = 0;
+    para (elemento_runtime em instancia.elements): { total = total + 1; };
+    retornar total;
+};
+
 publico funcao nml_runtime_contar_nos(instancia: NmlRuntimeInstance) -> u64: {
     se (instancia.lifecycle == "disposed"): { retornar 0; };
     retornar instancia.node_count;
@@ -3872,6 +3878,15 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: runtime preparou uma arvore corrompida.");
         retornar 103;
     };
+    var elemento_criado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        contexto_ir_a.instance, 2
+    );
+    se (nao elemento_criado.found ou elemento_criado.element.lifecycle != "created" ou
+        elemento_criado.element.tag != "painel" ou
+        nml_runtime_contar_elementos(contexto_ir_a.instance) != 2): {
+        exibir_linha("FALHA: identidade e ciclo de vida inicial dos elementos.");
+        retornar 106;
+    };
     var busca_antes_preparo: NmlIRLookup = nml_runtime_buscar_no(contexto_ir_a.instance, 2);
     se (busca_antes_preparo.found): {
         exibir_linha("FALHA: contexto nao preparado liberou acesso a arvore.");
@@ -3882,6 +3897,13 @@ funcao principal() -> i32: {
     se (nao preparo_ir_a.ok ou nao preparo_ir_b.ok ou         preparo_ir_a.instance.lifecycle != "prepared" ou         preparo_ir_a.instance.generation != 2): {
         exibir_linha("FALHA: transicao de ciclo de vida do runtime.");
         retornar 91;
+    };
+    var elemento_preparado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        preparo_ir_a.instance, 2
+    );
+    se (nao elemento_preparado.found ou elemento_preparado.element.lifecycle != "prepared"): {
+        exibir_linha("FALHA: transicao de ciclo de vida do elemento.");
+        retornar 107;
     };
     var propriedade_runtime: NmlIRLookup = nml_runtime_buscar_propriedade(
         preparo_ir_a.instance, 2, "titulo"
@@ -3894,6 +3916,17 @@ funcao principal() -> i32: {
     se (nao descarte_ir_a.ok ou descarte_ir_a.instance.lifecycle != "disposed" ou         nml_runtime_contar_nos(descarte_ir_a.instance) != 0 ou         nml_runtime_buscar_no(descarte_ir_a.instance, 2).found): {
         exibir_linha("FALHA: descarte de contexto.");
         retornar 93;
+    };
+    var elemento_descartado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        descarte_ir_a.instance, 2
+    );
+    var elemento_contexto_b: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        preparo_ir_b.instance, 2
+    );
+    se (nao elemento_descartado.found ou elemento_descartado.element.lifecycle != "disposed" ou
+        nao elemento_contexto_b.found ou elemento_contexto_b.element.lifecycle != "prepared"): {
+        exibir_linha("FALHA: ciclo de vida isolado dos elementos.");
+        retornar 108;
     };
     se (nml_runtime_buscar_no(preparo_ir_b.instance, 2).found == falso): {
         exibir_linha("FALHA: descarte de uma instancia afetou outra instancia.");
