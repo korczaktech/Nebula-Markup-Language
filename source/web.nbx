@@ -8,7 +8,7 @@ importar main(nml_registrar_biblioteca);
 importar sistema(escrever_arquivo);
 importar sistema(juntar_caminho_no_sistema);
 importar runtime_texto(substituir_texto);
-importar runtime_texto(comeca_com);
+importar runtime_texto(comeca_com);\nimportar runtime_texto(contem_texto);
 
 publico estrutura NmlWebResult: {
     ok: booleano,
@@ -102,8 +102,29 @@ funcao nml_web_distribuicao(valor: texto) -> texto: {
     };
 };
 
+funcao nml_web_css_valor_seguro(valor: texto) -> booleano: {
+    var indice: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(valor)) {
+        var atual: car = nml_caractere_em_byte(valor, indice);
+        se (nao ((atual >= 'a' e atual <= 'z') ou
+            (atual >= 'A' e atual <= 'Z') ou
+            (atual >= '0' e atual <= '9') ou
+            atual == '#' ou atual == '%' ou atual == '.' ou
+            atual == '-' ou atual == ' ')) {
+            retornar falso;
+        };
+        indice = indice + 1;
+    };
+    retornar verdadeiro;
+};
+
 funcao nml_web_css_propriedade(css: texto, nome_css: texto, valor: texto) -> texto: {
     se (valor == ""): { retornar css; };
+    se (nao nml_web_css_valor_seguro(valor)) {
+        nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+            ["WEB-005: valor CSS contem caracteres nao permitidos em '" + nome_css + "'."];
+        retornar css;
+    };
     retornar css + nome_css + ":" + valor + ";";
 };
 
