@@ -3,16 +3,17 @@ importar web(nml_web_converter_fonte);
 importar biblioteca_padrao(nml_stdlib_versao);
 importar biblioteca_padrao(nml_stdlib_modulos);
 importar biblioteca_padrao(nml_stdlib_modulo_suportado);
+importar runtime_texto(contem_texto);
 
 publico funcao principal() -> i64: {
-    se (nml_stdlib_versao() != "1.0.0") {
+    se (nml_stdlib_versao() != "1.0.0"): {
         retornar 1;
     };
     se (nao nml_stdlib_modulo_suportado("nml.web") ou
-        nml_stdlib_modulo_suportado("nml.nao_existe")) {
+        nml_stdlib_modulo_suportado("nml.nao_existe")): {
         retornar 2;
     };
-    se (nml_stdlib_modulos()[4] != "nml.web") {
+    se (nml_stdlib_modulos()[4] != "nml.web"): {
         retornar 3;
     };
 
@@ -20,7 +21,7 @@ publico funcao principal() -> i64: {
         "nml raiz(app): { janela(principal): {}; };"
     );
     se (sem_importacao.ok ou sem_importacao.diagnostics[0] !=
-        "WEB-001: importar(nml.web) e obrigatorio antes da conversao.") {
+        "WEB-001: importar(nml.web) e obrigatorio antes da conversao."): {
         retornar 4;
     };
 
@@ -28,7 +29,7 @@ publico funcao principal() -> i64: {
         "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; janela(principal): {}; };"
     );
     se (sem_chamada.ok ou sem_chamada.diagnostics[0] !=
-        "WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria.") {
+        "WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria."): {
         retornar 5;
     };
 
@@ -46,25 +47,25 @@ publico funcao principal() -> i64: {
         "};";
 
     var convertido: NmlWebResult = nml_web_converter_fonte(fonte);
-    se (nao convertido.ok) {
+    se (nao convertido.ok): {
         retornar 6;
     };
     se (nao contem_texto(convertido.html, "<!doctype html>") ou
         nao contem_texto(convertido.html, "<main") ou
         nao contem_texto(convertido.html, "NML &amp; Web") ou
         nao contem_texto(convertido.html, "<button") ou
-        nao contem_texto(convertido.html, "nml.css")) {
+        nao contem_texto(convertido.html, "nml.css")): {
         retornar 7;
     };
     se (nao contem_texto(convertido.css, "width:240px;") ou
         nao contem_texto(convertido.css, "background-color:#101820;") ou
-        nao contem_texto(convertido.css, "font-size:20px;")) {
+        nao contem_texto(convertido.css, "font-size:20px;")): {
         retornar 8;
     };
 
     var repetido: NmlWebResult = nml_web_converter_fonte(fonte);
     se (nao repetido.ok ou convertido.html != repetido.html ou
-        convertido.css != repetido.css) {
+        convertido.css != repetido.css): {
         retornar 9;
     };
 
@@ -75,7 +76,7 @@ publico funcao principal() -> i64: {
         "se(verdadeiro): { texto(ativo): \"ativo\"; };" +
         "};"
     );
-    se (dinamico.ok ou dinamico.diagnostics[0] == "") {
+    se (dinamico.ok ou dinamico.diagnostics[0] == ""): {
         retornar 10;
     };
 
