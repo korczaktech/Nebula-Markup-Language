@@ -145,7 +145,7 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
         regra = regra + "display:flex;";
         se (direcao == ""): {
             se (no.value == "linha"): { regra = regra + "flex-direction:row;"; };
-            senao { regra = regra + "flex-direction:column;"; };
+            senao: { regra = regra + "flex-direction:column;"; };
         };
     };
     nml_web_css_atual = nml_web_css_atual + regra + "}\n";
@@ -239,7 +239,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     se (no.value == "texto" e nml_web_valor(no, "texto") != ""): {
         html = html + nml_web_escapar(nml_web_valor(no, "texto"));
     };
-    senao {
+    senao: {
         html = html + nml_web_renderizar_conteudo(no);
     };
     retornar html + "</" + tag + ">";
