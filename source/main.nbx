@@ -4750,51 +4750,64 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
         convertido.direction = nml_layout_direcao_padrao(no.value);
         se (nml_ir_contar_filhos(no.children) > 0): {
             var bloco: NmlIRNode = no.children[0];
-            para (propriedade_ir em bloco.children): {
-                se (propriedade_ir.kind == "property" e nml_ir_contar_filhos(propriedade_ir.children) > 0): {
-                    var valor_propriedade: texto = propriedade_ir.children[0].value;
-                    se (propriedade_ir.name == "cor_fundo"): { convertido.background_color = valor_propriedade; };
-                    se (propriedade_ir.name == "cor_texto"): { convertido.foreground_color = valor_propriedade; };
-                    se (propriedade_ir.name == "cor_borda"): { convertido.border_color = valor_propriedade; };
-                    se (propriedade_ir.name == "largura_borda"): { convertido.border_width = valor_propriedade; };
-                    se (propriedade_ir.name == "raio"): { convertido.corner_radius = valor_propriedade; };
-                    se (propriedade_ir.name == "opacidade"): { convertido.opacity = valor_propriedade; };
-                    se (propriedade_ir.name == "recurso"): { convertido.resource_id = valor_propriedade; };
-                    se (propriedade_ir.name == "largura"): { convertido.width = valor_propriedade; };
-                    se (propriedade_ir.name == "altura"): { convertido.height = valor_propriedade; };
-                    se (propriedade_ir.name == "min_largura"): { convertido.min_width = valor_propriedade; };
-                    se (propriedade_ir.name == "max_largura"): { convertido.max_width = valor_propriedade; };
-                    se (propriedade_ir.name == "min_altura"): { convertido.min_height = valor_propriedade; };
-                    se (propriedade_ir.name == "max_altura"): { convertido.max_height = valor_propriedade; };
-                    se (propriedade_ir.name == "margem"): { convertido.margin = valor_propriedade; };
-                    se (propriedade_ir.name == "preenchimento"): { convertido.padding = valor_propriedade; };
-                    se (propriedade_ir.name == "espacamento"): { convertido.spacing = valor_propriedade; };
-                    se (propriedade_ir.name == "alinhamento"): { convertido.alignment = valor_propriedade; };
-                    se (propriedade_ir.name == "distribuicao"): { convertido.distribution = valor_propriedade; };
-                    se (propriedade_ir.name == "direcao"): { convertido.direction = valor_propriedade; };
-                    se (propriedade_ir.name == "proporcao"): { convertido.aspect_ratio = valor_propriedade; };
-                    se (propriedade_ir.name == "posicao_x"): { convertido.offset_x = valor_propriedade; };
-                    se (propriedade_ir.name == "posicao_y"): { convertido.offset_y = valor_propriedade; };
-                };
-            };
-            se (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo"): {
-                para (conteudo_textual em bloco.children): {
-                    se (conteudo_textual.kind != "property" e
-                        conteudo_textual.kind != "element" e conteudo_textual.value != ""): {
-                        convertido.text_content = conteudo_textual.value;
-                    };
-                    se (conteudo_textual.kind == "property" e
-                        (conteudo_textual.name == "texto" ou conteudo_textual.name == "rotulo" ou
-                         conteudo_textual.name == "valor") e nml_ir_contar_filhos(conteudo_textual.children) > 0): {
-                        convertido.text_content = conteudo_textual.children[0].value;
+            se (bloco.kind == "block"): {
+                para (propriedade_ir em bloco.children): {
+                    se (propriedade_ir.kind == "property"): {
+                        var valor_propriedade: texto = propriedade_ir.value;
+                        se (nml_ir_contar_filhos(propriedade_ir.children) > 0): {
+                            valor_propriedade = propriedade_ir.children[0].value;
+                        };
+                        se (propriedade_ir.name == "cor_fundo"): { convertido.background_color = valor_propriedade; };
+                        se (propriedade_ir.name == "cor_texto"): { convertido.foreground_color = valor_propriedade; };
+                        se (propriedade_ir.name == "cor_borda"): { convertido.border_color = valor_propriedade; };
+                        se (propriedade_ir.name == "largura_borda"): { convertido.border_width = valor_propriedade; };
+                        se (propriedade_ir.name == "raio"): { convertido.corner_radius = valor_propriedade; };
+                        se (propriedade_ir.name == "opacidade"): { convertido.opacity = valor_propriedade; };
+                        se (propriedade_ir.name == "recurso"): { convertido.resource_id = valor_propriedade; };
+                        se (propriedade_ir.name == "largura"): { convertido.width = valor_propriedade; };
+                        se (propriedade_ir.name == "altura"): { convertido.height = valor_propriedade; };
+                        se (propriedade_ir.name == "min_largura"): { convertido.min_width = valor_propriedade; };
+                        se (propriedade_ir.name == "max_largura"): { convertido.max_width = valor_propriedade; };
+                        se (propriedade_ir.name == "min_altura"): { convertido.min_height = valor_propriedade; };
+                        se (propriedade_ir.name == "max_altura"): { convertido.max_height = valor_propriedade; };
+                        se (propriedade_ir.name == "margem"): { convertido.margin = valor_propriedade; };
+                        se (propriedade_ir.name == "preenchimento"): { convertido.padding = valor_propriedade; };
+                        se (propriedade_ir.name == "espacamento"): { convertido.spacing = valor_propriedade; };
+                        se (propriedade_ir.name == "alinhamento"): { convertido.alignment = valor_propriedade; };
+                        se (propriedade_ir.name == "distribuicao"): { convertido.distribution = valor_propriedade; };
+                        se (propriedade_ir.name == "direcao"): { convertido.direction = valor_propriedade; };
+                        se (propriedade_ir.name == "proporcao"): { convertido.aspect_ratio = valor_propriedade; };
+                        se (propriedade_ir.name == "posicao_x"): { convertido.offset_x = valor_propriedade; };
+                        se (propriedade_ir.name == "posicao_y"): { convertido.offset_y = valor_propriedade; };
+                        se ((propriedade_ir.name == "texto" ou propriedade_ir.name == "rotulo" or propriedade_ir.name == "valor") and
+                            (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo")): {
+                            convertido.text_content = valor_propriedade;
+                        };
                     };
                 };
-            };
-            para (filho_ir_layout em bloco.children): {
-                se (filho_ir_layout.kind == "element" e nao nml_layout_declaracao_sem_layout(filho_ir_layout.value)): {
-                    var filho_visual: NmlLayoutNode = nml_layout_converter_ir(filho_ir_layout);
-                    filho_visual.parent_id = convertido.id;
-                    convertido.children = convertido.children + [filho_visual];
+                se (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo"): {
+                    para (conteudo_textual em bloco.children): {
+                        se (conteudo_textual.kind != "property" e
+                            conteudo_textual.kind != "element" e conteudo_textual.value != ""): {
+                            convertido.text_content = conteudo_textual.value;
+                        };
+                    };
+                };
+                para (filho_ir_layout em bloco.children): {
+                    se (filho_ir_layout.kind == "element" e nao nml_layout_declaracao_sem_layout(filho_ir_layout.value)): {
+                        var filho_visual: NmlLayoutNode = nml_layout_converter_ir(filho_ir_layout);
+                        filho_visual.parent_id = convertido.id;
+                        convertido.children = convertido.children + [filho_visual];
+                    };
+                };
+            }; senao: {
+                // Conteúdo inline (ex.: texto(rotulo, texto): "Salvar";)
+                // é armazenado diretamente no primeiro filho da IR, não em um bloco.
+                se (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo"): {
+                    convertido.text_content = bloco.value;
+                };
+                se (convertido.tag == "imagem"): {
+                    convertido.resource_id = bloco.value;
                 };
             };
         };
