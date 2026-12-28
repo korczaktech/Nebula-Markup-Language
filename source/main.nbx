@@ -3073,6 +3073,22 @@ funcao principal() -> i32: {
     };
     nml_limpar_esquemas_elementos();
 
+    var resultado_qualificador_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { arquivo(qualquer): \"a.nml\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_qualificador_invalido, "NML-STR-008")): {
+        exibir_linha("FALHA: qualificador de metadado invalido.");
+        retornar 76;
+    };
+
+    var resultado_importacao_sem_origem: NmlResult = nml_analisar(
+        "nml raiz(t): { importar(modulo): { como: alias; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_sem_origem, "NML-IMP-005")): {
+        exibir_linha("FALHA: importacao sem origem.");
+        retornar 77;
+    };
+
     var resultado_numero_malformado: NmlLexResult = nml_lexer_analisar(
         "nml raiz(t): { valor(x): 1.; };"
     );
