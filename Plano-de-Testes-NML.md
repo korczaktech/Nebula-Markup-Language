@@ -25,6 +25,7 @@ LEX-005 comentários.
 LEX-006 caractere inválido.
 LEX-007 string ou comentário não terminado.
 LEX-008 documento acima do limite de 4 MiB.
+LEX-009 ponto decimal sem dígitos fracionários.
 
 ### Parser
 PAR-001 documento mínimo.
@@ -41,6 +42,7 @@ PAR-011 repetição com e sem índice.
 PAR-012 terminador ausente.
 PAR-013 raiz duplicada.
 PAR-014 conteúdo antes da raiz.
+PAR-015 bloco de execução com múltiplas instruções e terminadores.
 
 ### Semântica
 SEM-001 identificadores duplicados entre irmãos.
@@ -60,10 +62,15 @@ SEM-014 referências locais, ancestrais, fora de escopo e membros inexistentes.
 SEM-015 precedência e associatividade das expressões.
 SEM-016 incompatibilidade de operandos e divisão por zero.
 SEM-017 aliases simbólicos de importação.
+SEM-018 esquema fechado e elemento não registrado.
+SEM-019 esquema extensível e aviso de propriedade desconhecida.
+SEM-020 tipo de propriedade definido pelo esquema.
+SEM-021 parâmetros obrigatórios, opcionais, extras e tipos de componentes.
 IMP-001 importação de arquivo válida.
 IMP-002 arquivo importado ausente.
 IMP-003 ciclo de importação.
 IMP-004 confinamento à raiz autorizada.
+IMP-005 importação sem origem ou com origens conflitantes.
 AST-001 intervalos de origem, localização e tipos declarado/inferido preservados.
 
 Critério: todos os exemplos normativos são analisados e validados; testes negativos produzem códigos e posições estáveis; AST preserva ordem, origem e tipo declarado/inferido.
@@ -159,5 +166,8 @@ A validação de componentes também cobre parâmetros obrigatórios, parâmetro
 - AST-001: o nó raiz cobre o documento inteiro; elementos preservam início/fim em bytes, linha/coluna e os campos de tipo declarado e inferido.
 - DIA-001: um terminador ausente na terceira linha produz NML-SYN-007 na linha 3, coluna 1.
 - LEX-008: o limite de entrada de 4 MiB produz NML-LEX-008.
+- LEX-009: um número terminado em ponto sem dígitos fracionários produz NML-LEX-005.
+- STR-008: qualificador de metadado inválido produz NML-STR-008.
+- IMP-005: importação sem origem produz NML-IMP-005.
 
 O executor da Fase 1 roda os casos acima junto com as fixtures normativas e negativas. UTF-8 é recebido pelo leitor como texto Nebula; a suíte não injeta sequências de bytes UTF-8 inválidas por meio de literais de texto.
