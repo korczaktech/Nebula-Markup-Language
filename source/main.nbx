@@ -3681,8 +3681,7 @@ funcao principal() -> i32: {
     se (ir_documento_teste.node_count != 9 ou
         ir_documento_teste.root.id != 1 ou
         ir_documento_teste.root.children[0].id != 2 ou
-        ir_documento_teste.root.children[0].parent_id != 1 or
-        ir_documento_teste.root.children[0].children[0].id != 3): {
+        ir_documento_teste.root.children[0].parent_id != 1 ou         ir_documento_teste.root.children[0].children[0].id != 3): {
         exibir_linha("FALHA: identidade, hierarquia ou contagem da IR.");
         retornar 85;
     };
@@ -3692,24 +3691,20 @@ funcao principal() -> i32: {
         retornar 86;
     };
     var busca_botao_ir: NmlIRLookup = nml_ir_buscar_no(ir_documento_teste.root, 6);
-    se (nao busca_botao_ir.found ou busca_botao_ir.node.kind != "element" or
-        busca_botao_ir.node.name != "salvar" or busca_botao_ir.node.value != "botao"): {
+    se (nao busca_botao_ir.found ou busca_botao_ir.node.kind != "element" ou         busca_botao_ir.node.name != "salvar" ou busca_botao_ir.node.value != "botao"): {
         exibir_linha("FALHA: busca por identidade na arvore IR.");
         retornar 87;
     };
     var busca_titulo_ir: NmlIRLookup = nml_ir_buscar_propriedade(
         ir_documento_teste.root, 2, "titulo"
     );
-    se (nao busca_titulo_ir.found or
-        busca_titulo_ir.node.children[0].value != "Inicio"): {
+    se (nao busca_titulo_ir.found ou         busca_titulo_ir.node.children[0].value != "Inicio"): {
         exibir_linha("FALHA: preservacao e consulta de propriedades na IR.");
         retornar 88;
     };
     var contexto_ir_a: NmlRuntimeResult = nml_runtime_criar(ir_documento_teste, "janela-a");
     var contexto_ir_b: NmlRuntimeResult = nml_runtime_criar(ir_documento_teste, "janela-b");
-    se (nao contexto_ir_a.ok ou nao contexto_ir_b.ok or
-        contexto_ir_a.instance.context_id == contexto_ir_b.instance.context_id or
-        contexto_ir_a.instance.lifecycle != "created"): {
+    se (nao contexto_ir_a.ok ou nao contexto_ir_b.ok ou         contexto_ir_a.instance.context_id == contexto_ir_b.instance.context_id ou         contexto_ir_a.instance.lifecycle != "created"): {
         exibir_linha("FALHA: criacao e isolamento de contextos.");
         retornar 89;
     };
@@ -3720,25 +3715,19 @@ funcao principal() -> i32: {
     };
     var preparo_ir_a: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_a.instance);
     var preparo_ir_b: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_b.instance);
-    se (nao preparo_ir_a.ok ou nao preparo_ir_b.ok or
-        preparo_ir_a.instance.lifecycle != "prepared" or
-        preparo_ir_a.instance.generation != 2): {
+    se (nao preparo_ir_a.ok ou nao preparo_ir_b.ok ou         preparo_ir_a.instance.lifecycle != "prepared" ou         preparo_ir_a.instance.generation != 2): {
         exibir_linha("FALHA: transicao de ciclo de vida do runtime.");
         retornar 91;
     };
     var propriedade_runtime: NmlIRLookup = nml_runtime_buscar_propriedade(
         preparo_ir_a.instance, 2, "titulo"
     );
-    se (nao propriedade_runtime.found or
-        propriedade_runtime.node.children[0].value != "Inicio" or
-        nml_runtime_contar_nos(preparo_ir_a.instance) != 9): {
+    se (nao propriedade_runtime.found ou         propriedade_runtime.node.children[0].value != "Inicio" ou         nml_runtime_contar_nos(preparo_ir_a.instance) != 9): {
         exibir_linha("FALHA: acesso ao runtime preparado.");
         retornar 92;
     };
     var descarte_ir_a: NmlRuntimeResult = nml_runtime_descartar(preparo_ir_a.instance);
-    se (nao descarte_ir_a.ok or descarte_ir_a.instance.lifecycle != "disposed" or
-        nml_runtime_contar_nos(descarte_ir_a.instance) != 0 or
-        nml_runtime_buscar_no(descarte_ir_a.instance, 2).found): {
+    se (nao descarte_ir_a.ok ou descarte_ir_a.instance.lifecycle != "disposed" ou         nml_runtime_contar_nos(descarte_ir_a.instance) != 0 ou         nml_runtime_buscar_no(descarte_ir_a.instance, 2).found): {
         exibir_linha("FALHA: descarte de contexto.");
         retornar 93;
     };
@@ -3757,16 +3746,14 @@ funcao principal() -> i32: {
         retornar 96;
     };
     var ir_raiz_invalida: NmlIRDocument = nml_ir_compilar(nml_node_empty());
-    se (ir_raiz_invalida.ok or
-        ir_raiz_invalida.diagnostics[0].code != "NML-IR-001"): {
+    se (ir_raiz_invalida.ok ou         ir_raiz_invalida.diagnostics[0].code != "NML-IR-001"): {
         exibir_linha("FALHA: rejeicao de AST sem raiz document.");
         retornar 97;
     };
     var ir_pai_invalido: NmlIRNode = ir_documento_teste.root;
     ir_pai_invalido.parent_id = 42;
     var validacao_pai_invalido: NmlIRValidationResult = nml_ir_validar(ir_pai_invalido);
-    se (validacao_pai_invalido.ok or
-        validacao_pai_invalido.diagnostics[0].code != "NML-IR-004"): {
+    se (validacao_pai_invalido.ok ou         validacao_pai_invalido.diagnostics[0].code != "NML-IR-004"): {
         exibir_linha("FALHA: validacao de relacao pai-filho.");
         retornar 98;
     };
