@@ -144,6 +144,10 @@ Biblioteca nml.web é opcional e separada. Importar a biblioteca não converte a
 
 Versão do documento é texto. O carregador compara com versões suportadas. Versão ausente usa padrão configurado pelo ambiente. Versão incompatível gera diagnóstico de compatibilidade próprio.
 
-## 19. Conformidade
+## 19. Conformidade por fase
 
-Implementação conforme aceita documentos da gramática, rejeita inválidos com diagnósticos localizados, preserva ordem e origem, valida tipos declarados, resolve referências, produz layout determinístico, atualiza Signals e mantém o núcleo independente de HTML.
+**Fase 1:** aceita documentos da gramática, rejeita estruturas inválidas com diagnósticos localizados, preserva ordem e origem, valida tipos declarados, escopos, referências, importações e contratos estáticos de componentes. O parser é fail-fast nesta versão.
+
+**Fase 2:** produz layout determinístico, executa o runtime declarativo, atualiza Signals e integra o backend nativo sem depender de HTML.
+
+**Fase 3:** fornece biblioteca padrão e conversão web explícita, mantendo o núcleo independente de HTML.
