@@ -211,6 +211,17 @@ publico estrutura NmlResult: {
     diagnostics: lista_NmlDiagnostic;
 };
 
+estrutura NmlElementSchema: {
+    name: texto,
+    properties: lista_texto,
+    closed: booleano;
+};
+
+estrutura NmlSchemaLookup: {
+    found: booleano,
+    schema: NmlElementSchema;
+};
+
 estrutura NmlLookup: {
     found: booleano,
     matches: u64,
@@ -1148,6 +1159,7 @@ global variavel nml_funcoes_registradas: lista_texto = [];
 global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
+global variavel nml_esquemas_elementos: lista_NmlElementSchema = [];
 global variavel nml_componentes_registrados: lista_NmlNode = [];
 global variavel nml_componentes_visitados: lista_texto = [];
 global variavel nml_componentes_ativos: lista_texto = [];
@@ -1179,17 +1191,89 @@ funcao nml_validacao_contem(valores: lista_texto, procurado: texto) -> booleano:
     retornar falso;
 };
 
-funcao nml_validacao_adicionar(
+funcao nml_validacao_adicionar_severidade(
     codigo: texto,
+    severidade: texto,
     mensagem: texto,
     no: NmlNode
 ) -> vazio: {
-    var diagnostico_validacao: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, no.line, no.column);
+    var diagnostico_validacao: NmlDiagnostic = nml_diagnostic(codigo, severidade, mensagem, no.line, no.column);
     diagnostico_validacao.phase = "semantico";
     diagnostico_validacao.file = no.file;
     diagnostico_validacao.end_line = no.end_line;
     diagnostico_validacao.end_column = no.end_column;
     nml_validacao_diagnosticos = nml_validacao_diagnosticos + [diagnostico_validacao];
+};
+
+funcao nml_validacao_adicionar(codigo: texto, mensagem: texto, no: NmlNode) -> vazio: {
+    nml_validacao_adicionar_severidade(codigo, "erro", mensagem, no);
+};
+
+publico funcao nml_registrar_esquema_elemento(
+    nome: texto,
+    propriedades: lista_texto,
+    fechado: booleano
+) -> vazio: {
+    var atualizados: lista_NmlElementSchema = [];
+    para (esquema_atual em nml_esquemas_elementos): {
+        se (esquema_atual.name != nome): {
+            atualizados = atualizados + [esquema_atual];
+        };
+    };
+    atualizados = atualizados + [
+        NmlElementSchema(name = nome, properties = propriedades, closed = fechado)
+    ];
+    nml_esquemas_elementos = atualizados;
+};
+
+publico funcao nml_limpar_esquemas_elementos() -> vazio: {
+    nml_esquemas_elementos = [];
+};
+
+funcao nml_validacao_esquema_buscar(nome: texto) -> NmlSchemaLookup: {
+    para (esquema_atual em nml_esquemas_elementos): {
+        se (esquema_atual.name == nome): {
+            retornar NmlSchemaLookup(found = verdadeiro, schema = esquema_atual);
+        };
+    };
+    retornar NmlSchemaLookup(
+        found = falso,
+        schema = NmlElementSchema(name = "", properties = [], closed = falso)
+    );
+};
+
+funcao nml_validacao_esquema_elemento(no: NmlNode) -> vazio: {
+    var busca_esquema: NmlSchemaLookup = nml_validacao_esquema_buscar(no.value);
+    se (nao busca_esquema.found ou nml_contar_nos(no.children) == 0): { retornar; };
+    var conteudo_elemento: NmlNode = no.children[0];
+    se (conteudo_elemento.kind != "block" e conteudo_elemento.kind != "object"): { retornar; };
+    para (propriedade_elemento em conteudo_elemento.children): {
+        se (propriedade_elemento.kind == "property" e
+            nao nml_validacao_contem(busca_esquema.schema.properties, propriedade_elemento.name)): {
+            se (busca_esquema.schema.closed): {
+                nml_validacao_adicionar(
+                    "NML-SEM-004",
+                    "Propriedade nao declarada no esquema fechado '" + no.value + "': " + propriedade_elemento.name + ".",
+                    propriedade_elemento
+                );
+            };
+            senao: {
+                nml_validacao_adicionar_severidade(
+                    "NML-SEM-008",
+                    "aviso",
+                    "Propriedade nao declarada no esquema extensivel '" + no.value + "': " + propriedade_elemento.name + ".",
+                    propriedade_elemento
+                );
+            };
+        };
+    };
+};
+
+funcao nml_diagnosticos_tem_erros(diagnosticos: lista_NmlDiagnostic) -> booleano: {
+    para (diagnostico_atual em diagnosticos): {
+        se (diagnostico_atual.severity == "erro"): { retornar verdadeiro; };
+    };
+    retornar falso;
 };
 
 funcao nml_validacao_coletar_nomes(no: NmlNode) -> vazio: {
@@ -1639,6 +1723,9 @@ funcao nml_validacao_no(
         };
     };
 
+    se (no.kind == "element"): {
+        nml_validacao_esquema_elemento(no);
+    };
     se (no.kind == "conditional" e nml_contar_nos(no.children) > 0): {
         var tipo_condicao: texto = nml_validacao_tipo_expressao(no.children[0]);
         se (tipo_condicao != "" e tipo_condicao != "booleano"): {
@@ -1924,7 +2011,7 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
         retornar NmlResult(ok = falso, root = raiz, diagnostics = [nml_parser_diagnostico]);
     };
     var diagnosticos: lista_NmlDiagnostic = nml_validar(raiz);
-    retornar NmlResult(ok = nml_contar_diagnosticos(diagnosticos) == 0, root = raiz, diagnostics = diagnosticos);
+    retornar NmlResult(ok = nao nml_diagnosticos_tem_erros(diagnosticos), root = raiz, diagnostics = diagnosticos);
 };
 
 publico funcao nml_documento_valido(codigo: texto) -> booleano: {
@@ -2072,7 +2159,7 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
     nml_import_processar(documento, arquivo_canonico, raiz_canonica);
     diagnosticos = diagnosticos + nml_import_diagnosticos;
     retornar NmlResult(
-        ok = nml_contar_diagnosticos(diagnosticos) == 0,
+        ok = nao nml_diagnosticos_tem_erros(diagnosticos),
         root = documento,
         diagnostics = diagnosticos
     );
