@@ -229,3 +229,215 @@ A auditoria de vocabulário não substitui testes de implementação. Para marca
 - [source/web.nbx](source/web.nbx) — conversor web atual.
 
 **Regra de manutenção:** quando o HTML Living Standard ou a gramática/implementação NML mudar, atualizar este inventário e registrar a data da revisão. A lista de NML deve refletir o código realmente implementado, não apenas recursos planejados no roadmap.
+
+
+---
+
+## 6. Equivalências HTML recomendadas para incorporar à NML
+
+Esta seção transforma a comparação anterior em uma lista de evolução da linguagem. Ela reúne capacidades do HTML que fazem sentido como construções nativas da NML, sem obrigar a NML a copiar a sintaxe HTML. Os nomes propostos em português seguem a identidade da linguagem; os nomes HTML aparecem como referência de equivalência.
+
+**Status nesta seção:**
+- **Já existe:** a sintaxe NML documenta uma construção correspondente. Isso não garante que todos os backends a implementem integralmente.
+- **Expandir:** existe uma construção NML relacionada, mas faltam propriedades, estados ou comportamento.
+- **Adicionar:** não foi encontrada uma construção correspondente na sintaxe atual.
+- **Módulo opcional:** capacidade que deve ser oferecida por biblioteca ou backend especializado, e não necessariamente pelo núcleo.
+
+### 6.1 Estrutura semântica de documentos
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `html`, `head`, `body` | `nml raiz(...)`, metadados e `janela(...)` | Já existe | Raiz, metadados e superfície principal do documento. Não é necessário reproduzir três tags. |
+| `header` | `cabecalho(nome)` | Adicionar | Cabeçalho de página, janela ou seção. |
+| `footer` | `rodape(nome)` | Adicionar | Rodapé semântico. |
+| `main` | `principal(nome)` | Adicionar | Conteúdo principal único da tela/documento. |
+| `nav` | `navegacao(nome)` | Adicionar | Grupo de navegação e seus destinos. |
+| `section` | `secao(nome)` | Adicionar | Seção temática. |
+| `article` | `artigo(nome)` | Adicionar | Conteúdo independente e reutilizável. |
+| `aside` | `lateral(nome)` | Adicionar | Conteúdo complementar ou lateral. |
+| `search` | `busca(nome)` | Adicionar | Região semântica de busca. |
+| `address` | `contato(nome)` | Adicionar | Informações de contato relacionadas ao conteúdo. |
+| `hgroup` | `grupo_titulo(nome)` | Adicionar | Agrupamento de título e subtítulo. |
+| `h1`–`h6` | `titulo(nome)` com propriedade `nivel: 1..6` | Adicionar | Hierarquia de títulos sem criar seis elementos diferentes. |
+| `div` | `painel`, `coluna`, `linha` | Já existe | Contêiner genérico e composição de layout. |
+| `p` | `paragrafo(nome)` | Adicionar | Unidade semântica de parágrafo. |
+| `hr` | `separador(nome)` | Já existe | Separação temática. |
+| `pre` | `texto_preformatado(nome)` | Adicionar | Preservar espaços, quebras de linha e formatação textual. |
+| `blockquote`, `q` | `citacao(nome)` e `citacao_inline(nome)` | Adicionar | Citações em bloco e em linha, com origem opcional. |
+| `figure`, `figcaption` | `figura(nome)` e propriedade `legenda` ou elemento `legenda(nome)` | Adicionar | Mídia/ilustração com legenda associada. |
+| `ol`, `ul`, `menu`, `li` | `lista(nome)`, `item(nome)` | Adicionar | Listas ordenadas, não ordenadas e menus. Propriedade `ordenacao` define o tipo. |
+| `dl`, `dt`, `dd` | `lista_definicoes(nome)`, `termo(nome)`, `definicao(nome)` | Adicionar | Listas de termos e definições. |
+
+### 6.2 Texto e semântica inline
+
+Recomenda-se que a NML tenha elementos semânticos de texto, em vez de depender apenas de um elemento genérico `texto` e de estilos visuais.
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `a` | `link(nome)` com `destino`, `abrir_em` e `relacao` | Adicionar | Navegação e links externos/internos. |
+| `span` | `trecho(nome)` | Adicionar | Contêiner inline sem semântica própria. |
+| `strong`, `b` | `destaque(nome, forte)` ou propriedade semântica `peso` | Adicionar | Importância semântica versus destaque visual. |
+| `em`, `i` | `enfase(nome)` | Adicionar | Ênfase semântica ou voz alternativa. |
+| `u`, `mark`, `s`, `small` | `sublinhado`, `marcado`, `obsoleto`, `texto_secundario` | Adicionar | Marcação, anotação, conteúdo não mais válido e texto auxiliar. |
+| `abbr`, `dfn` | `abreviacao(nome)`, `termo_definido(nome)` | Adicionar | Abreviações e termos definidos. |
+| `code`, `kbd`, `samp`, `var` | `codigo`, `tecla`, `saida_exemplo`, `variavel_textual` | Adicionar | Código, entrada de teclado, saída e variáveis em conteúdo técnico. |
+| `sub`, `sup` | `subscrito`, `sobrescrito` | Adicionar | Notação científica e tipográfica. |
+| `del`, `ins` | `removido`, `inserido` | Adicionar | Revisões e alterações de conteúdo, com data/autoria opcionais. |
+| `time`, `data` | `data_hora(nome)` e propriedade `valor_iso` | Adicionar | Data/hora legível e valor normalizado. |
+| `br`, `wbr` | `quebra_linha`, `ponto_quebra` | Adicionar | Quebra explícita e ponto permitido de quebra. |
+| `bdi`, `bdo`, `ruby`, `rt`, `rp` | Recursos de direção de texto e anotação fonética | Módulo opcional | Internacionalização, escrita bidirecional e anotação ruby. |
+| `cite`, `data`, `code` | Elementos semânticos próprios | Expandir | Metadados de citação, valor legível por máquina e trechos de código. |
+
+**Regra recomendada:** semântica e apresentação devem ser separadas. Por exemplo, `forte` indica importância; a aparência em negrito pode ser definida pelo tema/NSL. Da mesma forma, `titulo(nivel: 1)` representa hierarquia, não apenas tamanho da fonte.
+
+### 6.3 Imagens, áudio, vídeo e conteúdo incorporado
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `img` | `imagem(nome)` com `origem`, `descricao`, `largura`, `altura` | Já existe / Expandir | Imagem com texto alternativo, dimensões e política de carregamento. |
+| `picture`, `source`, `srcset` | `imagem_adaptavel(nome)` com fontes por condição/resolução | Adicionar | Seleção de imagem por densidade, formato e viewport. |
+| `audio` | `audio(nome)` com `controles`, `reproduzir`, `volume`, `repetir) | Expandir | Reprodução e controle de áudio. |
+| `video` | `video(nome)` | Adicionar | Reprodução de vídeo, poster, controles, legenda e faixas de áudio. |
+| `track` | `faixa(nome)` dentro de mídia | Adicionar | Legendas, descrições e metadados temporizados. |
+| `canvas` | `superficie_grafica(nome)` | Módulo opcional | Desenho 2D/3D por API gráfica, sem obrigar o núcleo a adotar Canvas. |
+| `map`, `area` | `mapa_interativo(nome)`, `regiao_clicavel(nome)` | Adicionar | Regiões acionáveis sobre uma imagem. |
+| `iframe`, `embed`, `object` | `conteudo incorporado(nome)` com política explícita | Módulo opcional | Conteúdo externo isolado, com permissões e origem controladas. |
+| `svg` | Biblioteca `nml.svg` ou elemento `grafico_vetorial` | Módulo opcional | Gráficos vetoriais e ícones escaláveis. |
+| `math` | Biblioteca `nml.mathml` ou elemento `expressao_matematica` | Módulo opcional | Fórmulas e notação matemática estruturada. |
+
+Para recursos externos, a NML deve manter a política de caminhos e permissões já definida para `imagem`, `fonte` e `audio`. Conteúdo incorporado não deve executar código arbitrário nem conceder acesso irrestrito ao sistema.
+
+### 6.4 Formulários e controles
+
+A NML já documenta `formulario`, `campo` e `botao`. A recomendação é expandir esses elementos com tipos, validação, estados e semântica compatíveis com os controles HTML.
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `form` | `formulario(nome)` | Já existe / Expandir | Submissão, método, destino, estado e validação do formulário. |
+| `input` | `campo(nome)` com `tipo` enumerado | Expandir | Texto, senha, email, telefone, número, data, hora, intervalo, cor, arquivo, checkbox, radio e botões. |
+| `textarea` | `area_texto(nome)` | Adicionar | Texto multilinha, limite e redimensionamento. |
+| `select`, `option`, `optgroup` | `seletor(nome)`, `opcao(nome)`, `grupo_opcoes(nome)` | Adicionar | Seleção simples ou múltipla, com agrupamento. |
+| `datalist` | `sugestoes(nome)` | Adicionar | Sugestões associadas a um campo. |
+| `label` | Propriedade `rotulo` em controles e elemento `rotulo(nome)` | Expandir | Rótulo associado e clicável. |
+| `fieldset`, `legend` | `grupo_campos(nome)`, `legenda(nome)` | Adicionar | Agrupar controles relacionados. |
+| `output` | `saida_formulario(nome)` | Adicionar | Resultado calculado ou resposta de formulário. |
+| `progress` | `progresso(nome)` | Adicionar | Progresso de uma tarefa. |
+| `meter` | `medidor(nome)` | Adicionar | Valor em uma faixa conhecida, como nível ou capacidade. |
+| `button` | `botao(nome)` com `tipo` | Já existe / Expandir | Ação, submissão e redefinição. |
+
+**Tipos recomendados para `campo.tipo`:** `texto`, `busca`, `email`, `telefone`, `url`, `senha`, `numero`, `intervalo`, `data`, `mes`, `semana`, `hora`, `data_hora`, `cor`, `checkbox`, `radio`, `arquivo`. O conjunto deve ser validado pelo tipo de backend e não apenas aceito como string livre.
+
+**Propriedades recomendadas para controles:** `rotulo`, `descricao`, `placeholder`, `valor`, `valor_inicial`, `minimo`, `maximo`, `passo`, `comprimento_minimo`, `comprimento_maximo`, `padrao`, `obrigatorio`, `somente_leitura`, `habilitado`, `selecionado`, `multiplo`, `autocompletar`, `mensagem_erro`, `validade` e `nome`.
+
+### 6.5 Tabelas e dados tabulares
+
+Não há uma construção de tabela documentada na NML atual. Recomenda-se adicionar:
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `table` | `tabela(nome)` | Adicionar | Estrutura de dados em linhas e colunas. |
+| `caption` | `legenda_tabela(nome)` ou propriedade `legenda` | Adicionar | Título/descrição da tabela. |
+| `thead`, `tbody`, `tfoot` | `cabecalho_tabela`, `corpo_tabela`, `rodape_tabela` | Adicionar | Separação semântica de grupos de linhas. |
+| `tr` | `linha_tabela(nome)` | Adicionar | Linha. |
+| `th` | `celula_cabecalho(nome)` | Adicionar | Célula de cabeçalho com escopo. |
+| `td` | `celula(nome)` | Adicionar | Célula de dados. |
+| `colgroup`, `col` | `grupo_colunas`, `coluna_tabela` | Adicionar | Configuração de colunas e larguras. |
+
+Propriedades necessárias: `colspan`, `rowspan`, `escopo`, `cabecalhos`, `largura`, `alinhamento`, `ordenavel` e `legenda`. A tabela deve oferecer navegação acessível por teclado e leitura correta por tecnologias assistivas.
+
+### 6.6 Interação, diálogos e componentes
+
+| HTML | Construção NML recomendada | Situação | Finalidade |
+|---|---|---|---|
+| `details`, `summary` | `expansivel(nome)`, `resumo(nome)` | Adicionar | Conteúdo recolhível/expansível. |
+| `dialog` | `dialogo(nome)` | Adicionar | Janela modal ou não modal, com abertura, fechamento e foco controlado. |
+| `template` | `modelo(nome)` | Expandir | Definição reutilizável que não é instanciada automaticamente. |
+| `slot` | `encaixe(nome)` ou slots nomeados em componentes | Expandir | Pontos de composição de conteúdo em componentes. |
+| Custom elements | `componente(nome)`, `parametro`, `instancia` | Já existe / Expandir | Componentes reutilizáveis e extensíveis. |
+| `popover` | Propriedade `popover` ou elemento `sobreposicao(nome)` | Adicionar | Conteúdo contextual não modal. |
+| `command`, `commandfor` | `acao(nome)` e `alvo` | Adicionar | Ações declarativas vinculadas a controles. |
+
+Diálogos e popovers devem definir regras de foco, teclado, fechamento, hierarquia de sobreposição e acessibilidade. Não basta renderizar uma caixa visual.
+
+### 6.7 Atributos HTML que devem virar propriedades NML
+
+A NML não precisa reproduzir atributos HTML literalmente. Recomenda-se adotar equivalentes idiomáticos e consistentes, aplicáveis apenas aos elementos compatíveis.
+
+| Grupo HTML | Propriedades NML recomendadas |
+|---|---|
+| Identidade e semântica: `id`, `class`, `role`, `title`, `lang`, `dir` | `identificador`, `classes`, `papel`, `titulo`, `idioma`, `direcao_texto` |
+| Visibilidade e interação: `hidden`, `inert`, `tabindex`, `autofocus`, `contenteditable` | `visivel`, `interativo`, `ordem_foco`, `foco_inicial`, `editavel` |
+| Dimensões: `width`, `height`, `min`, `max`, `size` | Reutilizar `largura`, `altura`, `min_largura`, `max_largura`, `min_altura`, `max_altura`; adicionar limites de valor quando aplicável. |
+| Recursos: `src`, `srcset`, `alt`, `poster`, `preload`, `loading`, `decoding` | `origem`, `fontes`, `descricao`, `poster`, `precarregamento`, `carregamento`, `decodificacao` |
+| Links: `href`, `target`, `rel`, `download`, `hreflang` | `destino`, `abrir_em`, `relacao`, `baixar`, `idioma_destino` |
+| Formulários: `type`, `name`, `value`, `placeholder`, `required`, `disabled`, `readonly`, `checked`, `selected`, `multiple` | `tipo`, `nome`, `valor`, `placeholder`, `obrigatorio`, `habilitado`, `somente_leitura`, `marcado`, `selecionado`, `multiplo` |
+| Validação: `min`, `max`, `step`, `minlength`, `maxlength`, `pattern`, `autocomplete` | `minimo`, `maximo`, `passo`, `comprimento_minimo`, `comprimento_maximo`, `padrao`, `autocompletar` |
+| Tabelas: `colspan`, `rowspan`, `scope`, `headers` | `colunas_mescladas`, `linhas_mescladas`, `escopo`, `cabecalhos` |
+| Mídia: `controls`, `autoplay`, `loop`, `muted`, `playsinline`, `kind`, `srclang` | `controles`, `reproduzir_automaticamente`, `repetir`, `mudo`, `reproducao_em_linha`, `tipo_faixa`, `idioma` |
+| Segurança e integração: `sandbox`, `allow`, `referrerpolicy`, `integrity`, `crossorigin` | `isolamento`, `permissoes`, `politica_referencia`, `integridade`, `origem_cruzada` |
+| Dados e acessibilidade: `data-*`, `aria-*` | `dados` como mapa tipado e bloco `acessibilidade` com nomes/estados ARIA padronizados. |
+
+As propriedades `identificador`, `classes`, `papel`, `idioma` e `direcao_texto` devem ter regras globais bem definidas. Já propriedades como `src`, `poster`, `minimo` e `maximo` são específicas de determinados tipos de elemento.
+
+### 6.8 Eventos HTML e eventos declarativos NML
+
+A NML já documenta `ao_clicar`, `ao_alterar`, `ao_receber_foco` e `ao_perder_foco`. Recomenda-se padronizar uma família de eventos `ao_*` com parâmetros tipados e disponibilidade por contrato do elemento.
+
+**Eventos prioritários para adicionar:**
+
+| Eventos HTML equivalentes | Evento NML recomendado |
+|---|---|
+| `oninput`, `onchange` | `ao_digitar`, `ao_alterar` |
+| `onsubmit`, `onreset`, `onformdata` | `ao_enviar`, `ao_redefinir`, `ao_preparar_dados` |
+| `onkeydown`, `onkeyup`, `onkeypress` | `ao_pressionar_tecla`, `ao_soltar_tecla` |
+| `onfocus`, `onblur` | `ao_receber_foco`, `ao_perder_foco` |
+| `onclick`, `ondblclick`, `onauxclick` | `ao_clicar`, `ao_clicar_duplo`, `ao_clicar_secundario` |
+| `onpointerdown`, `onpointerup`, `onpointermove`, `onpointercancel` | `ao_toque_iniciar`, `ao_toque_finalizar`, `ao_arrastar`, `ao_cancelar_toque` |
+| `onmouseenter`, `onmouseleave`, `onmouseover`, `onmouseout` | `ao_entrar`, `ao_sair), `ao_passar_cursor` |
+| `ondragstart`, `ondragover`, `ondrop`, `ondragend` | `ao_iniciar_arraste`, `ao_arrastar_sobre`, `ao_soltar`, `ao_finalizar_arraste` |
+| `onscroll`, `onscrollend`, `onresize` | `ao_rolar`, `ao_terminar_rolagem`, `ao_redimensionar` |
+| `onload`, `onerror`, `onabort` | `ao_carregar`, `ao_falhar`, `ao_cancelar` |
+| `onplay`, `onpause`, `onended`, `ontimeupdate`, `onvolumechange` | `ao_reproduzir`, `ao_pausar`, `ao_terminar`, `ao_atualizar_tempo`, `ao_alterar_volume` |
+| `ontoggle`, `oncancel`, `onclose`, `onbeforetoggle` | `ao_alternar`, `ao_cancelar`, `ao_fechar`, `antes_de_alternar` |
+| `oncopy`, `oncut`, `onpaste` | `ao_copiar`, `ao_recortar`, `ao_colar` |
+
+A família Pointer/Touch deve ser independente do dispositivo de entrada, oferecendo um modelo unificado para mouse, toque e caneta. Eventos de teclado devem expor uma estrutura de evento tipada, não apenas uma string. Eventos globais de janela/rede, como `online`, `offline`, `message` e mudanças de histórico, devem pertencer a serviços/eventos de aplicação, não a qualquer elemento visual.
+
+### 6.9 Acessibilidade e internacionalização
+
+Expandir o bloco `acessibilidade` existente para suportar, conforme a especificação WAI-ARIA:
+
+- `rotulo` e `rotulo_referenciado` (equivalentes a `aria-label` e `aria-labelledby`);
+- `descricao` e `descricao_referenciada` (equivalentes a `aria-description` e `aria-describedby`);
+- `papel` (equivalente a `role`);
+- estados `expandido`, `recolhido`, `marcado), `selecionado`, `desabilitado`, `ocupado), `oculto) e `modal`;
+- relações `controle`, `proprietario), `nivel), `posicao) e `total), quando aplicáveis;
+- navegação por teclado, ordem de foco, foco visível e anúncios de atualização dinâmica.
+
+Adicionar propriedades globais `idioma`, `direcao_texto), `texto_alternativo) e `ordem_foco). Os valores e relações devem ser validados e mapeados para o backend nativo e, quando houver conversão web, para atributos HTML/ARIA equivalentes.
+
+### 6.10 Metadados e recursos próprios da Web
+
+As capacidades abaixo devem ficar na biblioteca `nml.web` ou em módulos especializados, pois não são requisitos do núcleo nativo:
+
+- Metadados de página equivalentes a `title`, `meta`, `link`, `base) e `manifest).
+- SEO: título, descrição, idioma, URL canônica, Open Graph e dados estruturados.
+- Carregamento de scripts e módulos, mapas de importação e políticas de segurança de conteúdo, sempre com origem/permissão explícitas.
+- Integração com APIs do navegador, armazenamento web, notificações, compartilhamento, histórico e service workers.
+- Exportação de recursos responsivos, favicon, ícones e manifest de aplicação web.
+
+Não transformar `script`, `style), `head) ou `body) em palavras reservadas NML. O conversor deve gerar a estrutura HTML necessária a partir das declarações de alto nível.
+
+### 6.11 Ordem recomendada de implementação
+
+1. **Semântica e navegação:** `cabecalho`, `rodape`, `principal`, `secao`, `artigo`, `navegacao`, `link), títulos hierárquicos e parágrafos.
+2. **Texto e conteúdo:** listas, citações, código, abreviações, figuras e legendas.
+3. **Formulários completos:** tipos de campo, seleção, área de texto, validação, grupos, progresso e medidores.
+4. **Acessibilidade:** propriedades globais, estados/relacionamentos ARIA e navegação por teclado.
+5. **Dados tabulares:** tabelas acessíveis com cabeçalho, corpo, rodapé e células.
+6. **Mídia:** vídeo, faixas/legendas, imagens responsivas e controles de áudio.
+7. **Interação:** diálogos, conteúdo expansível, popovers e modelo unificado de eventos.
+8. **Módulos Web:** metadados, SEO, SVG, MathML e APIs específicas de navegador.
+
+**Critério de conclusão:** cada item só deve sair de “Adicionar/Expandir” quando tiver gramática/sintaxe documentada, validação semântica, comportamento no runtime nativo e, quando aplicável, conversão web testada. A simples aceitação do nome pelo parser ou sua presença no realce de sintaxe não constitui implementação.
+
