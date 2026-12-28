@@ -72,7 +72,7 @@ nsl programa-base(teste): {
     versao(unico): 2.0;
 };
 MANIFEST
-bash "$ROOT/tools/build-app.sh" \
+bash -x "$ROOT/tools/build-app.sh" \
   "$TMP/project/project.nsl" - "$TMP/manifest.nmlapp" - 800 600 paisagem 1000
 mkdir -p "$TMP/manifest-unpacked"
 tar -xzf "$TMP/manifest.nmlapp" -C "$TMP/manifest-unpacked"
