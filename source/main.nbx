@@ -5594,19 +5594,15 @@ publico funcao nml_graphics_backend_definir_zenithos(
 publico funcao nml_graphics_backend_iniciar_zenithos(
     contexto: NmlGraphicsContext
 ) -> NmlGraphicsResult: {
-    var largura: u64 = 0;
-    var altura: u64 = 0;
-    var stride: u64 = 0;
-    var formato: u64 = 0;
-    var status: i64 = graphics_info(&largura, &altura, &stride, &formato);
-    se (status != 0): {
+    var info: lista_u64 = graphics_info();
+    se (nml_graphics_contar_pixels(info) != 5 ou info[0] != 0): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico(
                 "NML-GFX-015", "Nao foi possivel consultar o framebuffer do ZenithOS."
             )]);
     };
     retornar nml_graphics_backend_configurar_zenithos(
-        contexto, largura, altura, stride, formato
+        contexto, info[1], info[2], info[3], info[4]
     );
 };
 
@@ -5632,10 +5628,9 @@ publico funcao nml_graphics_backend_apresentar(
                 "NML-GFX-017", "Frame nao pode ser convertido para o contrato de apresentacao."
             )]);
     };
-    var pixels: ponteiro<u64> = &frame.frame.pixels[0];
     var status: i64 = graphics_present(
         frame.frame.width, frame.frame.height, frame.frame.stride,
-        frame.frame.pixel_format, pixels, frame.frame.pixel_count
+        frame.frame.pixel_format, frame.frame.pixels, frame.frame.pixel_count
     );
     se (status != 0): {
         retornar NmlGraphicsPresentResult(ok = falso, status = status,
