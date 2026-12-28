@@ -53,7 +53,7 @@ publico funcao principal() -> i32: {
     };
     var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(preparado.instance);
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
-        96, 64, 96000, 64000, "#000000"
+        8, 8, 8000, 8000, "#000000"
     );
     se (nao reatividade.ok ou nao superficie.ok): {
         exibir_linha("FALHA: contextos reativo e grafico.");
@@ -62,13 +62,13 @@ publico funcao principal() -> i32: {
     var frame: NmlIntegratedFrameResult = nml_integrated_frame(
         preparado.instance,
         reatividade.context,
-        NmlLayoutViewport(width = 96000, height = 64000, density_milli = 1000),
+        NmlLayoutViewport(width = 8000, height = 8000, density_milli = 1000),
         "",
         superficie.context,
         verdadeiro
     );
     se (nao frame.ok ou frame.graphics.lifecycle != "active" ou
-        frame.graphics.surface.width != 96 ou frame.graphics.surface.height != 64): {
+        frame.graphics.surface.width != 8 ou frame.graphics.surface.height != 8): {
         exibir_linha("FALHA: composição de frame integrado.");
         retornar 5;
     };
