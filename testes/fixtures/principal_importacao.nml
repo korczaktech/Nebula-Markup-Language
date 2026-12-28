@@ -3,4 +3,5 @@ nml raiz(aplicacao): {
         arquivo: "modulo.nml";
         como: componentes;
     };
+    texto(destino, expressao): { @componentes.exportado };
 };
