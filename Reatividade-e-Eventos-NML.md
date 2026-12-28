@@ -26,6 +26,8 @@ O valor textual mantém o runtime independente de backend e permite que o hosped
 
 ## Dependências
 
+Uma leitura observadora por `nml_reactive_sinal_ler(contexto, signal_id, elemento_id, propriedade)` registra automaticamente a dependência entre o Signal lido e a propriedade observadora. A leitura simples, sem observador, apenas retorna valor e versão. A API de baixo nível `nml_reactive_dependencia_adicionar` também permite declarar dependências explicitamente.
+
 Uma dependência possui uma origem Signal e um único destino:
 
 1. outro Signal, formando uma cadeia reativa; ou
@@ -99,6 +101,7 @@ O descarte repetido é idempotente. A instância de runtime original permanece s
 
 - `nml_reactive_contexto_criar`
 - `nml_reactive_sinal_criar`
+- `nml_reactive_sinal_ler`
 - `nml_reactive_sinal_definir`
 - `nml_reactive_buscar_sinal`
 - `nml_reactive_propriedade_registrar`
@@ -113,7 +116,7 @@ O descarte repetido é idempotente. A instância de runtime original permanece s
 
 ## Testes de aceitação
 
-A suíte da Etapa 3 verifica criação do contexto, identidade dos Signals, registro de propriedades, dependências Signal → Signal e Signal → propriedade, rejeição de ciclos, propagação de valores, atualização incremental, detecção de escrita idêntica, coalescência de alterações, modo somente leitura, handlers, payload, propagação por ancestrais, processamento da fila, atualização de propriedades e descarte.
+A suíte da Etapa 3 verifica criação do contexto, identidade dos Signals, registro de propriedades, dependências Signal → Signal e Signal → propriedade, rejeição de ciclos, propagação de valores, atualização incremental, detecção de escrita idêntica, coalescência de alterações, modo somente leitura, handlers, payload, propagação por ancestrais, ordem FIFO, processamento da fila, atualização somente dos elementos afetados e descarte.
 
 O workflow instala Nebula pelo instalador oficial, executa `nebula check`, gera o executor com Nebula e usa C11 exclusivamente como harness de testes. A execução de aceitação terminou com `NML_TESTES_OK`.
 
