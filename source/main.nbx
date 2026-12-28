@@ -1367,6 +1367,7 @@ funcao nml_validacao_referencia(
             };
 
             var busca: NmlLookup = NmlLookup(found = falso, matches = 0, node = nml_node_empty());
+            var segmento_inicial: booleano = primeiro;
             se (primeiro): {
                 busca = nml_validacao_buscar(escopo, segmento);
                 se (nao busca.found): {
@@ -1383,7 +1384,7 @@ funcao nml_validacao_referencia(
             };
 
             se (nao busca.found): {
-                se (primeiro): {
+                se (segmento_inicial): {
                     se (nml_validacao_contem(nml_validacao_nomes, segmento)): {
                         nml_validacao_adicionar("NML-REF-003", "Referencia fora do escopo permitido: @" + no.name + ".", no);
                     };
