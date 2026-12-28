@@ -6307,7 +6307,7 @@ publico funcao nml_layout_calcular_ir_com_estilos(
     retornar nml_layout_calcular(arvore_visual, viewport);
 };
 
-funcao nml_texto_de_u64(valor: u64) -> texto: {
+publico funcao nml_texto_de_u64(valor: u64) -> texto: {
     se (valor == 0): {
         retornar "0";
     };
