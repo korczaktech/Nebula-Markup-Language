@@ -810,6 +810,8 @@ funcao nml_parser_primario() -> NmlNode: {
         nml_parser_avancar();
         retornar nml_parser_novo("literal", token.value, "", token.value, [], token);
     };
+    se (token.value == "["): { retornar nml_parser_lista(); };
+    se (token.value == "{"): { retornar nml_parser_objeto(); };
     se (token.value == "@"): {
         nml_parser_avancar();
         var caminho: texto = nml_parser_nome_esperado();
