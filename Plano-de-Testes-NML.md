@@ -186,24 +186,39 @@ O executor da Fase 1 roda os casos acima junto com as fixtures normativas e nega
 
 ## 9. Etapa 2 da Fase 2 — Layout
 
-LAY-001 conversão da IR em árvore visual preserva a hierarquia.
-LAY-002 catálogo visual rejeita tags não registradas.
-LAY-003 viewport com largura, altura ou densidade zero é rejeitado.
-LAY-004 mesma árvore e viewport produzem geometria idêntica.
-LAY-005 fluxos horizontal, vertical e sobreposição preservam a ordem dos filhos.
-LAY-006 px é convertido em dp pela densidade do viewport.
-LAY-007 percentuais respeitam a dimensão de referência e limites mínimo/máximo.
-LAY-008 dimensões automáticas e proporção são resolvidas de forma determinística.
-LAY-009 margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
-LAY-010 alinhamento, distribuição e espaçamento são herdados quando não há valor explícito; deslocamentos locais são preservados.
-LAY-011 alinhamento, distribuição e espaçamento são propagados para descendentes sem valor explícito.
-LAY-012 percentuais são resolvidos em relação ao viewport e respeitam limites mínimo/máximo.
-LAY-013 unidades desconhecidas ou proporções inválidas geram NML-LAY-007.
-LAY-014 todos os elementos visuais de primeiro nível são preservados na árvore de layout.
-LAY-015 preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
-LAY-016 filhos maiores que o container não provocam underflow em alinhamento sobreposto centralizado ou final.
+A suíte executável cobre os seguintes casos:
 
+- LAY-001: conversão da IR em árvore visual preserva a hierarquia.
+- LAY-002: catálogo visual rejeita tags não registradas.
+- LAY-003: viewport com largura, altura ou densidade zero é rejeitado.
+- LAY-004: mesma árvore e viewport produzem geometria idêntica.
+- LAY-005: fluxos horizontal, vertical e sobreposição preservam a ordem dos filhos.
+- LAY-006: px é convertido em dp pela densidade do viewport.
+- LAY-007: percentuais respeitam a dimensão de referência e limites mínimo/máximo.
+- LAY-008: dimensões automáticas e proporção são resolvidas de forma determinística.
+- LAY-009: margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
+- LAY-010: alinhamento, distribuição e espaçamento são herdados quando não há valor explícito; deslocamentos locais são preservados.
+- LAY-011: propriedades herdáveis são propagadas para descendentes.
+- LAY-012: percentuais e limites mínimo/máximo são aplicados.
+- LAY-013: unidades desconhecidas são rejeitadas com NML-LAY-007.
+- LAY-014: todos os elementos visuais de primeiro nível são preservados.
+- LAY-015: preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
+- LAY-016: filhos maiores que o container não provocam underflow no alinhamento sobreposto.
+- LAY-017: precisão decimal acima de três casas é rejeitada.
+- LAY-018: proporção exige número positivo sem unidade.
+- LAY-019: mínimo superior ao máximo produz NML-LAY-011.
+- LAY-020: offsets percentuais usam a área interna do elemento pai.
+- LAY-021: alinhamento esticado respeita min_height e max_height.
+- LAY-022: distribuição centralizada e final posiciona filhos no eixo principal.
+- LAY-023: IDs duplicados na árvore visual são rejeitados.
+- LAY-024: operações que atingem o limite aritmético produzem NML-LAY-010, sem overflow silencioso.
+- LAY-025: viewport acima do limite numérico é rejeitado.
+- LAY-026: alinhamento final funciona nos eixos transversais horizontal e vertical.
+- LAY-027: esticamento vertical respeita min_width e max_width.
+- LAY-028: proporção também calcula altura automática a partir da largura.
+- LAY-029: margem, preenchimento e dimensões percentuais usam a referência do pai.
+- LAY-030: conversão IR → modelo visual preserva todas as propriedades de layout.
 
-A validação de medidas aceita apenas valores numéricos com dp, px ou %, além de automatico, minimo e maximo nas posições compatíveis. O motor mantém dimensões e coordenadas não negativas e em milipontos lógicos.
+Os casos gerais de rolagem efetiva e breakpoints responsivos permanecem fora do critério da Etapa 2. A etapa entrega o cálculo geométrico determinístico para o viewport recebido, sem implementar a interação de rolagem nem regras responsivas condicionais.
 
-O motor de layout produz caixas geométricas, não pixels. Métricas reais de glifos, rasterização, superfícies e integração com o backend gráfico permanecem na Etapa 4.
+O motor mantém dimensões e coordenadas inteiras em milipontos lógicos. Métricas reais de glifos, rasterização, superfícies e integração com o backend gráfico permanecem na Etapa 4.
