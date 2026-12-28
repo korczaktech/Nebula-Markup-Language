@@ -20,6 +20,7 @@ importar main(nml_reactive_propriedade_registrar);
 importar main(nml_reactive_dependencia_adicionar);
 importar main(nml_reactive_handler_registrar);
 importar main(nml_reactive_atualizar);
+importar main(nml_reactive_contar_textos);
 importar main(nml_reactive_sinal_ler);
 importar main(nml_layout_calcular_ir);
 importar main(nml_layout_buscar_id_por_texto);
