@@ -1,0 +1,5 @@
+nml raiz(aplicacao): {
+    importar(nao_encontrado): {
+        arquivo: "ausente.nml";
+    };
+};
