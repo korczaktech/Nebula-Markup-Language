@@ -7546,6 +7546,32 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: adaptacao de frame para ABI do ZenithOS.");
         retornar 165;
     };
+    var demo_backend: NmlGraphicsResult = nml_graphics_backend_definir_zenithos(
+        demo_render.context, 160, 1
+    );
+    var demo_backend_frame: NmlZenithOSFrameResult = nml_graphics_backend_frame(
+        demo_backend.context
+    );
+    se (nao demo_backend.ok ou nao demo_backend_frame.ok ou
+        demo_backend.context.backend_kind != "zenithos_framebuffer" ou
+        demo_backend_frame.frame.abi_size != 40 ou
+        demo_backend_frame.frame.abi_version != 1 ou
+        demo_backend_frame.frame.pixel_count != 15360): {
+        exibir_linha("FALHA: contrato do backend ZenithOS nao corresponde ao ABI.");
+        retornar 185;
+    };
+    var demo_recurso_descartado: NmlGraphicsResult = nml_graphics_recurso_descartar(
+        demo_render.context, "icone-demo"
+    );
+    var demo_recurso_encerrado: NmlGraphicsResource = nml_graphics_recurso_buscar(
+        demo_recurso_descartado.context.resources, "icone-demo"
+    );
+    se (nao demo_recurso_descartado.ok ou
+        demo_recurso_encerrado.lifecycle != "disposed" ou
+        nml_graphics_contar_pixels(demo_recurso_encerrado.pixels) != 0): {
+        exibir_linha("FALHA: ciclo de vida individual do recurso grafico.");
+        retornar 186;
+    };
     var demo_frame_rgb: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
         demo_render.context.surface, 160, 0
     );
@@ -7585,8 +7611,15 @@ funcao principal() -> i32: {
     var demo_handler: NmlReactiveResult = nml_reactive_handler_registrar(
         demo_leitura.context, demo_botao.id, "clique", "usar_payload", 1000, ""
     );
-    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+    var demo_tecla: NmlGraphicsInputResult = nml_graphics_entrada_processar(
         demo_layout, demo_render.context, demo_handler.context,
+        NmlGraphicsInput(
+            kind = "tecla", x = 0, y = 0,
+            element_id = demo_botao.id, payload = "Enter"
+        )
+    );
+    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_tecla.context,
         NmlGraphicsInput(
             kind = "click", x = centro_botao_x, y = centro_botao_y,
             element_id = 0, payload = "FEITO"
@@ -7606,7 +7639,7 @@ funcao principal() -> i32: {
     );
     se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok ou
         nao demo_signal.ok ou nao demo_propriedade.ok ou nao demo_leitura.ok ou
-        nao demo_handler.ok): {
+        nao demo_handler.ok ou nao demo_tecla.ok): {
         exibir_linha("FALHA: preparacao do contexto de interacao da aplicacao.");
         retornar 168;
     };
