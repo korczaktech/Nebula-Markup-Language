@@ -38,7 +38,6 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-LEX-004 | erro | comentário de bloco não terminado |
 | NML-LEX-005 | erro | número malformado |
 | NML-LEX-006 | erro | unidade desconhecida |
-| NML-LEX-007 | erro | UTF-8 inválido |
 | NML-LEX-008 | erro | documento excede o limite de 4 MiB |
 
 ## 4. Sintaxe e estrutura
@@ -134,7 +133,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 
 ## 9. Recuperação
 
-O parser pode continuar após erro quando encontrar ponto seguro: ponto e vírgula, fechamento de bloco, início reconhecível de declaração ou fim do arquivo. Nós recuperados são marcados como inválidos e nunca entram na IR executável.
+Nesta versão, o parser é fail-fast: registra o primeiro erro sintático fatal e interrompe a análise do documento. Não produz uma sequência de diagnósticos sintáticos nem recupera nós inválidos. A recuperação multipla poderá ser adicionada sem alterar os códigos estáveis já publicados.
 
 ## 10. Severidade e segurança
 
