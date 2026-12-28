@@ -26,11 +26,11 @@ O workflow .github/workflows/release.yml constrói os dois executáveis e public
     nml render interface.nml interface.nslir 1280 800 > preview.ppm
     nml nsl check tema.nsl
     nml nsl compile tema.nsl cartao 42 botao - - 800 600 paisagem 1000
-    nml build interface.nml tema.nsl cartao dist/interface.nmlapp claro 1280 800 paisagem 1000
+    nml build projeto.nsl cartao dist/interface.nmlapp claro 1280 800 paisagem 1000
     nml update
     nml uninstall
 
-O builder coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O bundle inclui o documento NML, o arquivo NSL principal e todos os módulos NSL importados, a IR, o manifesto e uma prévia PPM gerada pelo rasterizador CPU.
+O builder lê o manifesto programa-base, descobre o arquivo NML, todos os visuais declarados e os módulos NSL importados. Em seguida, coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O bundle inclui o documento NML, o arquivo NSL principal e todos os módulos NSL importados, a IR, o manifesto e uma prévia PPM gerada pelo rasterizador CPU.
 
 ## Limites funcionais
 
