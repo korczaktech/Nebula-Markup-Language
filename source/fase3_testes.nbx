@@ -40,6 +40,7 @@ publico funcao principal() -> i64: {
         retornar 15;
     };
     var cor_expandida: NmlColorResult = nml_cores_normalizar("#ABC");
+    var cor_rgb: NmlColorResult = nml_cores_normalizar("#AABBCC");
     se (nao cor_expandida.ok ou cor_expandida.value != "#AABBCCFF"): {
         retornar 16;
     };
@@ -123,6 +124,13 @@ publico funcao principal() -> i64: {
     );
     se (imagem_insegura.ok ou imagem_insegura.diagnostics[0] == ""): {
         retornar 21;
+    };
+
+    var imagem_externa: NmlWebResult = nml_web_converter_fonte(
+        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; imagem(logo): { origem: \"https://example.com/logo.png\"; }; };"
+    );
+    se (imagem_externa.ok ou nao contem_texto(imagem_externa.diagnostics[0], "WEB-005")): {
+        retornar 24;
     };
 
     var propriedade_dinamica: NmlWebResult = nml_web_converter_fonte(
