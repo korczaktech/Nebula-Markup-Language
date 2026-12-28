@@ -42,7 +42,7 @@ Critério: interpretar e validar documentos NML de acordo com a especificação.
 - validação estrutural, identidade única, relação pai-filho e limites;
 - consultas por identidade e propriedades;
 - instâncias declarativas com contextos independentes;
-- ciclo de vida created → prepared → disposed;
+- ciclo de vida created → prepared → disposed para a instância e para cada elemento;
 - testes de conversão, validação, consultas, isolamento e descarte.
 
 Critério atendido: documentos semanticamente válidos são convertidos em árvores IR consistentes e podem ser preparados em instâncias isoladas, sem layout ou renderização.
