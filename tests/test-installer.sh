@@ -27,7 +27,7 @@ while (($#)); do
   else shift; fi
 done
 if [[ "$url" == */SHA256SUMS ]]; then
-  printf '%s  nml-linux-x86_64.tar.gz\\n' "$(sha256sum "$MOCK_NML_PACKAGE" | awk '{print $1}')" > "$out"
+  printf '%s  nml-linux-x86_64.tar.gz\n' "$(sha256sum "$MOCK_NML_PACKAGE" | awk '{print $1}')" > "$out"
 else
   cp "$MOCK_NML_PACKAGE" "$out"
 fi
