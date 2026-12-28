@@ -2599,6 +2599,7 @@ funcao principal() -> i32: {
     nml_registrar_funcao("cadastrar");
     nml_registrar_biblioteca("nml.ui");
     nml_registrar_biblioteca("nml.web");
+    nml_registrar_biblioteca("nml.controles");
 
     var exemplos_normativos: lista_texto = [
         "testes/fixtures/normativo_00.nml",
