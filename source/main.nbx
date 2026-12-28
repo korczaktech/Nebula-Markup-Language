@@ -4860,6 +4860,9 @@ funcao principal() -> i32: {
         exibir_linha("LAY_DEBUG filho_a=" + texto_de_u64(resultado_coluna.root.children[0].x) + "," + texto_de_u64(resultado_coluna.root.children[0].y));
         exibir_linha("LAY_DEBUG filho_b=" + texto_de_u64(resultado_coluna.root.children[1].x) + "," + texto_de_u64(resultado_coluna.root.children[1].y));
         exibir_linha("FALHA: medicao intrinseca e fluxo vertical.");
+        exibir_linha("medida=" + texto_de_u64(medida_coluna.width) + "x" + texto_de_u64(medida_coluna.height));
+        exibir_linha("a=" + texto_de_u64(resultado_coluna.root.children[0].x) + "," + texto_de_u64(resultado_coluna.root.children[0].y));
+        exibir_linha("b=" + texto_de_u64(resultado_coluna.root.children[1].x) + "," + texto_de_u64(resultado_coluna.root.children[1].y));
         retornar 119;
     };
 
