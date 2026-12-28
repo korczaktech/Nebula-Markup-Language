@@ -1931,7 +1931,7 @@ funcao principal() -> i32: {
 
     var documento_referencia_caminho: texto = "nml raiz(t): {" +
         "painel(p): { texto(origem): \"ok\"; };" +
-        "texto(destino, expressao): { @painel.origem };" +
+        "texto(destino, expressao): { @p.origem };" +
         "};";
     var resultado_referencia_caminho: NmlResult = nml_analisar(documento_referencia_caminho);
     se (nao resultado_referencia_caminho.ok): {
