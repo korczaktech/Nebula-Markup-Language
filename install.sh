@@ -65,7 +65,7 @@ case "${1:-}" in
     ;;
   help|--help|-h)
     "$NML_HOME/bin/nml" "$@"
-    printf '%s\\n' "Launcher: nml build <projeto.nsl> ... | nml preview <arquivo.nml> <arquivo.nslir|-> <largura> <altura> [saida.ppm]"
+    echo "Launcher: nml build <projeto.nsl> ... | nml preview <arquivo.nml> <arquivo.nslir|-> <largura> <altura> [saida.ppm]"
     exit 0
     ;;
   uninstall)
