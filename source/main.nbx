@@ -3122,6 +3122,37 @@ publico funcao nml_layout_direcao_padrao(tag: texto) -> texto: {
     retornar "vertical";
 };
 
+funcao nml_layout_medida_valida(valor: texto) -> booleano: {
+    se (valor == "" ou valor == "automatico" ou valor == "minimo" ou valor == "maximo"): {
+        retornar verdadeiro;
+    };
+    var tamanho: u64 = nml_tamanho_bytes(valor);
+    se (tamanho == 0 ou tamanho > 64): { retornar falso; };
+    var i: u64 = 0;
+    var digitos: u64 = 0;
+    var casas_decimais: u64 = 0;
+    var ponto: booleano = falso;
+    var unidade: texto = "";
+    enquanto (i < tamanho): {
+        var c: car = nml_caractere_em_byte(valor, i);
+        se (nml_digito(c) e unidade == ""): {
+            digitos = digitos + 1;
+            se (ponto): { casas_decimais = casas_decimais + 1; };
+        };
+        senao: {
+            se (c == '.' e unidade == "" e nao ponto): {
+                ponto = verdadeiro;
+            };
+            senao: {
+                unidade = unidade + nml_car_para_texto(c);
+            };
+        };
+        i = i + nml_tamanho_bytes_car(c);
+    };
+    se (digitos == 0 ou (ponto e casas_decimais == 0)): { retornar falso; };
+    retornar unidade == "" ou unidade == "dp" ou unidade == "px" ou unidade == "%";
+};
+
 funcao nml_layout_numero_milli(valor: texto) -> u64: {
     var i: u64 = 0;
     var inteiro: u64 = 0;
@@ -3232,10 +3263,22 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
             "NML-LAY-006", "Distribuicao desconhecida."
         )];
     };
-    se (nml_tamanho_bytes(no.width) > 64 ou nml_tamanho_bytes(no.height) > 64 ou
-        nml_tamanho_bytes(no.margin) > 64 ou nml_tamanho_bytes(no.padding) > 64): {
+    se (nao nml_layout_medida_valida(no.width) ou
+        nao nml_layout_medida_valida(no.height) ou
+        nao nml_layout_medida_valida(no.min_width) ou
+        nao nml_layout_medida_valida(no.max_width) ou
+        nao nml_layout_medida_valida(no.min_height) ou
+        nao nml_layout_medida_valida(no.max_height) ou
+        nao nml_layout_medida_valida(no.margin) ou
+        nao nml_layout_medida_valida(no.padding) ou
+        nao nml_layout_medida_valida(no.spacing) ou
+        nao nml_layout_medida_valida(no.offset_x) ou
+        nao nml_layout_medida_valida(no.offset_y) or
+        (no.aspect_ratio != "" e
+            (nao nml_layout_medida_valida(no.aspect_ratio) ou
+             nml_layout_numero_milli(no.aspect_ratio) == 0))): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
-            "NML-LAY-007", "Especificacao de medida excede 64 bytes."
+            "NML-LAY-007", "Medida ou proporcao invalida; use dp, px, %, ou automatico/minimo/maximo."
         )];
     };
     para (filho_layout em no.children): {
@@ -3249,18 +3292,22 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
 funcao nml_layout_aplicar_heranca(
     no: NmlLayoutNode,
     alinhamento_pai: texto,
-    distribuicao_pai: texto
+    distribuicao_pai: texto,
+    espacamento_pai: texto
 ) -> NmlLayoutNode: {
     var resolvido: NmlLayoutNode = no;
     se (resolvido.alignment == ""): { resolvido.alignment = alinhamento_pai; };
     se (resolvido.alignment == ""): { resolvido.alignment = "inicio"; };
     se (resolvido.distribution == ""): { resolvido.distribution = distribuicao_pai; };
     se (resolvido.distribution == ""): { resolvido.distribution = "inicio"; };
+    se (resolvido.spacing == ""): { resolvido.spacing = espacamento_pai; };
+    se (resolvido.spacing == ""): { resolvido.spacing = "0dp"; };
     resolvido.children = [];
     para (filho_heranca em no.children): {
         resolvido.children = resolvido.children + [
             nml_layout_aplicar_heranca(
-                filho_heranca, resolvido.alignment, resolvido.distribution
+                filho_heranca, resolvido.alignment, resolvido.distribution,
+                resolvido.spacing
             )
         ];
     };
@@ -3367,17 +3414,27 @@ funcao nml_layout_dispor_no(
     };
     var margem: u64 = nml_layout_medida(no.margin, largura, density_milli, 0);
     var padding: u64 = nml_layout_medida(no.padding, largura, density_milli, 0);
+    var deslocamento_x: u64 = nml_layout_medida(no.offset_x, largura, density_milli, 0);
+    var deslocamento_y: u64 = nml_layout_medida(no.offset_y, altura, density_milli, 0);
+    var largura_sem_margem: u64 = 0;
+    var altura_sem_margem: u64 = 0;
+    se (largura > margem * 2): { largura_sem_margem = largura - margem * 2; };
+    se (altura > margem * 2): { altura_sem_margem = altura - margem * 2; };
     var caixa: NmlLayoutBox = NmlLayoutBox(
         id = no.id, parent_id = no.parent_id, tag = no.tag,
-        x = x + margem + nml_layout_medida(no.offset_x, largura, density_milli, 0),
-        y = y + margem + nml_layout_medida(no.offset_y, altura, density_milli, 0),
-        width = largura, height = altura,
-        content_x = x + margem + padding,
-        content_y = y + margem + padding,
+        x = x + margem + deslocamento_x,
+        y = y + margem + deslocamento_y,
+        width = largura_sem_margem, height = altura_sem_margem,
+        content_x = x + margem + deslocamento_x + padding,
+        content_y = y + margem + deslocamento_y + padding,
         content_width = 0, content_height = 0, children = []
     );
-    caixa.content_width = largura - margem * 2 - padding * 2;
-    caixa.content_height = altura - margem * 2 - padding * 2;
+    se (largura_sem_margem > padding * 2): {
+        caixa.content_width = largura_sem_margem - padding * 2;
+    };
+    se (altura_sem_margem > padding * 2): {
+        caixa.content_height = altura_sem_margem - padding * 2;
+    };
     var diagnosticos: lista_NmlDiagnostic = [];
     var total: u64 = 0;
     var ocupacao: u64 = 0;
@@ -3506,7 +3563,7 @@ publico funcao nml_layout_calcular(
         nml_layout_medida(raiz.max_height, viewport.height, viewport.density_milli, viewport.height)
     );
     var arvore_resolvida: NmlLayoutNode = nml_layout_aplicar_heranca(
-        raiz, "inicio", "inicio"
+        raiz, "inicio", "inicio", "0dp"
     );
     retornar nml_layout_dispor_no(
         arvore_resolvida, 0, 0, largura, altura, viewport.density_milli, 0
@@ -3563,19 +3620,27 @@ publico funcao nml_layout_calcular_ir(
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
             diagnostics = documento.diagnostics);
     };
-    var raiz_elemento: NmlIRNode = nml_ir_no_vazio();
+    var arvore_visual: NmlLayoutNode = NmlLayoutNode(
+        id = documento.root.id, parent_id = 0, tag = "janela",
+        name = documento.root.name, width = "automatico", height = "automatico",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio",
+        distribution = "inicio", aspect_ratio = "", offset_x = "0dp",
+        offset_y = "0dp", children = []
+    );
     para (filho_raiz_layout em documento.root.children): {
         se (filho_raiz_layout.kind == "element"): {
-            raiz_elemento = filho_raiz_layout;
-            parar;
+            var filho_visual_raiz: NmlLayoutNode = nml_layout_converter_ir(filho_raiz_layout);
+            filho_visual_raiz.parent_id = documento.root.id;
+            arvore_visual.children = arvore_visual.children + [filho_visual_raiz];
         };
     };
-    se (raiz_elemento.kind != "element"): {
+    se (arvore_visual.children == []): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
             diagnostics = [nml_layout_diagnostico("NML-LAY-009", "Documento nao possui elemento visual raiz.")]);
     };
-    var arvore_visual: NmlLayoutNode = nml_layout_converter_ir(raiz_elemento);
-    arvore_visual.parent_id = 0;
     retornar nml_layout_calcular(arvore_visual, viewport);
 };
 
