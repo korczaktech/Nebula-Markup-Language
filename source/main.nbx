@@ -5469,7 +5469,7 @@ funcao nml_graphics_buscar_caixa(
     retornar nml_layout_box_vazio();
 };
 
-funcao nml_graphics_buscar_caixa_texto(
+publico funcao nml_graphics_buscar_caixa_texto(
     raiz: NmlLayoutBox,
     id_texto: texto
 ) -> NmlLayoutBox: {
