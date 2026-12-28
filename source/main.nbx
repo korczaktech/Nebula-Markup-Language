@@ -3087,6 +3087,14 @@ publico estrutura NmlReactiveSignalLookup: {
     found: booleano,
     signal: NmlReactiveSignal;
 };
+publico estrutura NmlReactiveReadResult: {
+    ok: booleano,
+    value: texto,
+    version: u64,
+    context: NmlReactiveContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
 
 publico estrutura NmlReactivePropertyLookup: {
     found: booleano,
@@ -3430,6 +3438,46 @@ funcao nml_reactive_propagar(
         };
     };
     retornar atualizado;
+};
+
+publico funcao nml_reactive_sinal_ler(
+    contexto: NmlReactiveContext,
+    id: u64,
+    elemento_observador: u64,
+    propriedade_observada: texto
+) -> NmlReactiveReadResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Leitura exige contexto reativo ativo.")]
+        );
+    };
+    var busca: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(contexto, id);
+    se (nao busca.found ou busca.signal.lifecycle != "active"): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal inexistente ou inativo.")]
+        );
+    };
+    se (elemento_observador == 0 e propriedade_observada == ""): {
+        retornar NmlReactiveReadResult(
+            ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+            context = contexto, diagnostics = []
+        );
+    };
+    var dependencia: NmlReactiveResult = nml_reactive_dependencia_adicionar(
+        contexto, id, 0, elemento_observador, propriedade_observada
+    );
+    se (nao dependencia.ok): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = dependencia.diagnostics
+        );
+    };
+    retornar NmlReactiveReadResult(
+        ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+        context = dependencia.context, diagnostics = []
+    );
 };
 
 publico funcao nml_reactive_sinal_definir(
@@ -6348,22 +6396,23 @@ funcao principal() -> i32: {
     var dependencia_signal: NmlReactiveResult = nml_reactive_dependencia_adicionar(
         propriedade_reativa.context, 1, 2, 0, ""
     );
-    var dependencia_propriedade: NmlReactiveResult = nml_reactive_dependencia_adicionar(
-        dependencia_signal.context, 1, 0, 6, "conteudo"
+    var leitura_signal: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        dependencia_signal.context, 1, 6, "conteudo"
     );
-    se (nao dependencia_signal.ok ou nao dependencia_propriedade.ok): {
-        exibir_linha("FALHA: registro de dependencias reativas.");
+    var dependencia_propriedade: NmlReactiveContext = leitura_signal.context;
+    se (nao dependencia_signal.ok ou nao leitura_signal.ok ou leitura_signal.value != "0"): {
+        exibir_linha("FALHA: leitura nao registrou dependencia reativa.");
         retornar 142;
     };
     var ciclo_signal: NmlReactiveResult = nml_reactive_dependencia_adicionar(
-        dependencia_propriedade.context, 2, 1, 0, ""
+        dependencia_propriedade, 2, 1, 0, ""
     );
     se (ciclo_signal.ok ou ciclo_signal.diagnostics[0].code != "NML-SIG-004"): {
         exibir_linha("FALHA: dependencia circular nao foi rejeitada.");
         retornar 143;
     };
     var estado_alterado: NmlReactiveResult = nml_reactive_sinal_definir(
-        dependencia_propriedade.context, 1, "1"
+        dependencia_propriedade, 1, "1"
     );
     var signal_derivado: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
         estado_alterado.context, 2
