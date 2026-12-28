@@ -28,6 +28,7 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
 | [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md) | APIs oficiais e conversão estática opcional |
 | [Integração do ecossistema](docs/INTEGRACAO-ECOSSISTEMA.md) | Contrato de participação da NML no build Nebula + NML + NSL |
+| [Distribuição independente](docs/DISTRIBUICAO-INDEPENDENTE.md) | Pacote nativo NML + NSL e limites atuais |
 | [Changelog](CHANGELOG.md) | Histórico da versão inicial 1.0.0 |
 | [Versão](VERSION) | Versão da biblioteca padrão |
 
@@ -54,6 +55,19 @@ A implementação da NML está em `source/main.nbx`, escrita em Nebula e separad
 APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_ler`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar`, `nml_reactive_descartar`, `nml_graphics_superficie_criar`, `nml_graphics_renderizar`, `nml_graphics_renderizar_reativo`, `nml_graphics_hit_test`, `nml_graphics_entrada_processar`, `nml_graphics_backend_definir_zenithos`, `nml_graphics_backend_frame`, `nml_graphics_backend_apresentar` e `nml_graphics_backend_entrada_zenithos`.
 
 A Fase 2 está concluída: a NML possui IR e runtime declarativo, árvore visual com layout determinístico, Signals, estados, dependências, eventos, handlers, rasterização nativa, recursos gráficos, hit testing, atualização incremental e integração de apresentação com o framebuffer do ZenithOS.
+
+## Instalação independente
+
+A release Linux x86_64 empacota os executáveis nativos `nml` e `nsl` juntos. Nebula é usado no processo de build dos compiladores, mas não é necessário para executar as CLIs instaladas.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula-Markup-Language/main/install.sh | bash
+nml check interface.nml
+nml nsl check tema.nsl
+nml update
+```
+
+O pacote de release é publicado pelo workflow `.github/workflows/release.yml` quando uma tag `v*` é criada. A distribuição atual é Linux x86_64; veja [Distribuição independente](docs/DISTRIBUICAO-INDEPENDENTE.md) para os limites da CLI e do runtime de renderização.
 
 ## CLI de integração
 
