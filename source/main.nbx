@@ -5972,8 +5972,19 @@ funcao nml_external_style_numero(valor: texto) -> u64: {
     var indice: u64 = 0;
     enquanto (indice < nml_tamanho_bytes(valor)): {
         var atual: car = nml_caractere_em_byte(valor, indice);
-        se (atual < '0' ou atual > '9'): { retornar 0; };
-        resultado = resultado * 10 + (atual - '0') as u64;
+        combinar atual: {
+            caso '0': { resultado = resultado * 10; };
+            caso '1': { resultado = resultado * 10 + 1; };
+            caso '2': { resultado = resultado * 10 + 2; };
+            caso '3': { resultado = resultado * 10 + 3; };
+            caso '4': { resultado = resultado * 10 + 4; };
+            caso '5': { resultado = resultado * 10 + 5; };
+            caso '6': { resultado = resultado * 10 + 6; };
+            caso '7': { resultado = resultado * 10 + 7; };
+            caso '8': { resultado = resultado * 10 + 8; };
+            caso '9': { resultado = resultado * 10 + 9; };
+            padrao: { retornar 0; };
+        };
         indice = indice + 1;
     };
     retornar resultado;
