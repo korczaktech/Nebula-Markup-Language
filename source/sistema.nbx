@@ -162,8 +162,8 @@ publico funcao escrever_arquivo_anexar(caminho: texto, conteudo: texto) -> Resul
         anterior = ler_arquivo(caminho);
     };
     var novo_conteudo: texto = anterior + conteudo;
-    var escrita: ResultadoExecucao = escrever_arquivo(caminho, novo_conteudo);
-    se (nao escrita.ok ou nao arquivo_existe_no_sistema(caminho) ou
+    var resultado_escrita: ResultadoExecucao = escrever_arquivo(caminho, novo_conteudo);
+    se (nao resultado_escrita.ok ou nao arquivo_existe_no_sistema(caminho) ou
         ler_arquivo(caminho) != novo_conteudo): {
         retornar resultado_execucao_erro("Falha ao anexar conteudo ao arquivo '" + caminho + "'.");
     };
