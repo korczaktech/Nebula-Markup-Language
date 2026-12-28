@@ -8538,6 +8538,18 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     );
     se (nao layout.ok): { retornar -6; };
 
+    // Refuse to present a blank frame if the title was not measured.
+    var titulo_id: u64 = nml_layout_buscar_id_por_texto(
+        layout.root, "texto", "ZenithOS"
+    );
+    se (titulo_id == 0): { retornar -11; };
+    var titulo_caixa: NmlLayoutBox = nml_graphics_buscar_caixa(
+        layout.root, titulo_id
+    );
+    se (titulo_caixa.width == 0 ou titulo_caixa.height == 0): {
+        retornar -12;
+    };
+
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
         informacoes[1], informacoes[2], largura_logica, altura_logica,
         "#E8EDF5"
@@ -8549,6 +8561,9 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     se (nao backend.ok): { retornar -8; };
     var render: NmlGraphicsResult = nml_graphics_renderizar(layout, backend.context);
     se (nao render.ok): { retornar -9; };
+    se (nml_graphics_contar_cor(render.context.surface, 4279900698) == 0): {
+        retornar -13;
+    };
     var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
         render.context
     );
