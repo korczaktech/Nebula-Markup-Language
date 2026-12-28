@@ -1,0 +1,43 @@
+nml raiz(site): {
+    versao(unico): "1.0.0";
+
+    importar(web): {
+        biblioteca: "nml.web";
+    };
+
+    conversao(site): {
+        origem: "site.nml";
+        destino: "html";
+        saida: "build/web";
+    };
+
+    janela(principal): {
+        titulo: "NML Web";
+        largura: 100%;
+        altura: automatico;
+        cor_fundo: "#101820";
+
+        coluna(conteudo): {
+            preenchimento: 24dp;
+            espacamento: 16dp;
+
+            texto(titulo): {
+                texto: "Nebula Markup Language";
+                cor_texto: "#FFFFFF";
+                fonte_tamanho: 24dp;
+            };
+
+            texto(descricao): {
+                texto: "Uma interface NML convertida explicitamente para HTML5.";
+                cor_texto: "#C8D3E0";
+            };
+
+            botao(acao): {
+                largura: 140dp;
+                altura: 40dp;
+                cor_fundo: "#3157D5";
+                texto(rotulo): "Continuar";
+            };
+        };
+    };
+};
