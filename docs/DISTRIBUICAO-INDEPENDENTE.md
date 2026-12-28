@@ -2,41 +2,42 @@
 
 ## Objetivo
 
-A distribuição Linux x86_64 entrega os executáveis nativos `nml` e `nsl` no mesmo pacote. O usuário final não precisa instalar Nebula para executar esses compiladores.
+A distribuição Linux x86_64 entrega os executáveis nativos nml e nsl no mesmo pacote. O usuário final não precisa instalar Nebula para executar os compiladores.
 
-Nebula permanece como linguagem de implementação e ferramenta de bootstrap: os fontes `.nbx` são compilados para C durante o processo de release e o código C gerado é ligado em executáveis nativos. O executável final não chama `nebula run` nem carrega o runtime do compilador Nebula.
+Nebula permanece como linguagem de implementação e ferramenta de bootstrap: os fontes .nbx são compilados para C durante o processo de release e o código C gerado é ligado em executáveis nativos. O executável final não chama nebula run nem carrega o runtime do compilador Nebula.
 
-## Build e instalação
+## Conteúdo do pacote
 
-O workflow `.github/workflows/release.yml` constrói os dois executáveis e publica `nml-linux-x86_64.tar.gz`. O pacote contém:
+O workflow .github/workflows/release.yml constrói os dois executáveis e publica nml-linux-x86_64.tar.gz. O pacote contém:
+- nml/bin/nml: CLI nativa NML;
+- nml/bin/nsl: CLI nativa NSL;
+- nml/tools/build-app.sh: coordenador de build NML + NSL;
+- nml/tools/merge-style-ir.py: mesclador validado de Style-IR v2.
 
-- `nml/bin/nml`: CLI nativa NML;
-- `nml/bin/nsl`: CLI nativa NSL incluída na distribuição NML.
+## Instalação
 
-Instalação:
+    curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula-Markup-Language/main/install.sh | bash
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula-Markup-Language/main/install.sh | bash
-```
+## Comandos
 
-Comandos de distribuição:
+    nml check interface.nml
+    nml elements interface.nml
+    nml style-check interface.nml interface.nslir
+    nml render interface.nml interface.nslir 1280 800 > preview.ppm
+    nml nsl check tema.nsl
+    nml nsl compile tema.nsl cartao 42 botao - - 800 600 paisagem 1000
+    nml build interface.nml tema.nsl cartao dist/interface.nmlapp claro 1280 800 paisagem 1000
+    nml update
+    nml uninstall
 
-```sh
-nml check interface.nml
-nml elements interface.nml
-nml style-check interface.nml interface.nslir
-nml nsl check tema.nsl
-nml nsl compile tema.nsl cartao 42 botao - - 800 600 paisagem 1000
-nml update
-nml uninstall
-```
+O builder coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O pacote inclui as fontes, o manifesto, a Style-IR e uma prévia PPM gerada pelo rasterizador CPU.
 
-## Limite funcional da versão atual
+## Limites funcionais
 
-A distribuição nativa remove a dependência de Nebula em tempo de execução para as CLIs. Isso não equivale ainda a um empacotador universal de aplicações finais: a CLI NML atualmente oferece validação, enumeração de elementos e validação de compatibilidade de Style-IR. O runtime, layout e renderer existem como APIs Nebula e os adaptadores de apresentação dependem do ambiente gráfico que os hospeda.
+O .nmlapp atual é um bundle de build validado, não um executável interativo universal. O comando nml render produz uma imagem estática PPM; não cria uma janela nem inicia um event loop Linux. Para ZenithOS, a API nml_zenithos_renderizar_arquivo consome NML + Style-IR e apresenta no framebuffer quando chamada pelo processo hospedeiro do sistema.
 
-O contrato de dados NML-IR + Style-IR já permite validar e consumir estilos. O próximo trabalho de produto é um comando de build de aplicação que compile documentos, associe as regras NSL aos IDs NML, prepare o runtime/renderer e gere um artefato executável para cada plataforma suportada.
+O runtime NML já possui Signals, eventos, handlers e rasterização CPU. Ainda é necessário integrar o ciclo de vida interativo e os eventos ao event loop de cada host. O renderer GPU e a janela Linux nativa também permanecem fora do escopo da distribuição atual.
 
 ## Portabilidade
 
-A primeira distribuição automatizada é Linux x86_64. ZenithOS exige um target freestanding e adaptador gráfico próprio; não é coberto pelo binário Linux e não deve ser tratado como concluído por este pacote.
+A primeira distribuição automatizada é Linux x86_64. O adaptador ZenithOS é uma API de integração freestanding e não está incluído no binário Linux. ARM64 e outros sistemas operacionais exigem workflows e artefatos próprios.
