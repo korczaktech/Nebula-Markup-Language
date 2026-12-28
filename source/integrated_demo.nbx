@@ -1,4 +1,5 @@
 importar sistema(exibir_linha);
+importar sistema(texto_de_u64);
 importar nml_main(NmlResult);
 importar nml_main(NmlIRDocument);
 importar nml_main(NmlRuntimeResult);
