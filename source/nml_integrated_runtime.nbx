@@ -35,7 +35,8 @@ publico funcao nml_integrated_frame(
     force_full_redraw: booleano
 ) -> NmlIntegratedFrameResult: {
     se (runtime.lifecycle != "prepared" ou reactive.lifecycle != "active" ou
-        graphics.lifecycle != "active"): {
+        reactive.context_id != runtime.context_id ou graphics.lifecycle != "active" ou
+        style_ir_v2 == ""): {
         retornar NmlIntegratedFrameResult(
             ok = falso, reactive = reactive,
             layout = NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(), diagnostics = []),
