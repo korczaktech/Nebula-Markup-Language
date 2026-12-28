@@ -2717,6 +2717,9 @@ funcao principal() -> i32: {
     );
     se (nao resultado_arquivo_importado.ok): {
         exibir_linha("FALHA: resolucao de importacao valida.");
+        para (diagnostico_importacao_teste em resultado_arquivo_importado.diagnostics): {
+            exibir_linha(diagnostico_importacao_teste.code + ": " + diagnostico_importacao_teste.message);
+        };
         retornar 18;
     };
 
