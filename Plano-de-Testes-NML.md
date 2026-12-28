@@ -199,6 +199,7 @@ LAY-012 percentuais são resolvidos em relação ao viewport e respeitam limites
 LAY-013 unidades desconhecidas ou proporções inválidas geram NML-LAY-007.
 LAY-014 todos os elementos visuais de primeiro nível são preservados na árvore de layout.
 LAY-015 preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
+LAY-016 filhos maiores que o container não provocam underflow em alinhamento sobreposto centralizado ou final.
 
 LAY-011 alinhamento, distribuição e espaçamento são herdados pelos descendentes quando omitidos.
 LAY-012 percentuais e limites mínimos/máximos são aplicados às duas dimensões.
