@@ -1077,6 +1077,7 @@ global variavel nml_validacao_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_validacao_nomes: lista_texto = [];
 global variavel nml_validacao_total: u64 = 0;
 global variavel nml_bibliotecas_registradas: lista_texto = [];
+global variavel nml_funcoes_registradas: lista_texto = [];
 global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
@@ -1089,6 +1090,16 @@ publico funcao nml_registrar_biblioteca(nome: texto) -> vazio: {
 
 publico funcao nml_limpar_bibliotecas_registradas() -> vazio: {
     nml_bibliotecas_registradas = [];
+};
+
+publico funcao nml_registrar_funcao(nome: texto) -> vazio: {
+    se (nome != "" e nao nml_validacao_contem(nml_funcoes_registradas, nome)): {
+        nml_funcoes_registradas = nml_funcoes_registradas + [nome];
+    };
+};
+
+publico funcao nml_limpar_funcoes_registradas() -> vazio: {
+    nml_funcoes_registradas = [];
 };
 
 funcao nml_validacao_contem(valores: lista_texto, procurado: texto) -> booleano: {
@@ -1178,6 +1189,18 @@ funcao nml_validacao_cor_valida(valor: texto) -> booleano: {
         indice = indice + 1;
     };
     retornar verdadeiro;
+};
+
+funcao nml_validacao_nome_chamada(no: NmlNode) -> texto: {
+    se (no.kind == "identifier"): {
+        retornar no.name;
+    };
+    se (no.kind == "member" e nml_contar_nos(no.children) > 0): {
+        var base: texto = nml_validacao_nome_chamada(no.children[0]);
+        se (base == ""): { retornar no.name; };
+        retornar base + "." + no.name;
+    };
+    retornar "";
 };
 
 funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
@@ -1520,6 +1543,17 @@ funcao nml_validacao_no(
 
     se (no.kind == "reference"): {
         nml_validacao_referencia(no, escopo, ancestrais);
+    };
+    se (no.kind == "call" e nml_contar_nos(no.children) > 0): {
+        var nome_funcao_chamada: texto = nml_validacao_nome_chamada(no.children[0]);
+        se (nome_funcao_chamada == "" ou
+            nao nml_validacao_contem(nml_funcoes_registradas, nome_funcao_chamada)): {
+            nml_validacao_adicionar(
+                "NML-RUN-004",
+                "Funcao nao registrada no ambiente: " + nome_funcao_chamada + ".",
+                no
+            );
+        };
     };
     se (no.kind == "expression" e nml_contar_nos(no.children) > 0): {
         nml_validacao_tipo_expressao(no.children[0]);
