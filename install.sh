@@ -19,6 +19,12 @@ download_package(){
     url="https://github.com/$REPO/releases/download/$tag/nml-linux-x86_64.tar.gz"
   fi
   curl -fsSL "$url" -o "$2" || fail "pacote nativo não publicado para $version."
+  local base="${url%/*}"
+  curl -fsSL "$base/SHA256SUMS" -o "$TMP/SHA256SUMS" || fail "checksum da release não encontrado."
+  local expected
+  expected="$(awk '$2 == "nml-linux-x86_64.tar.gz" { print $1 }' "$TMP/SHA256SUMS")"
+  [[ -n "$expected" ]] || fail "checksum do pacote NML ausente."
+  printf '%s  %s\\n' "$expected" "$2" | sha256sum -c - >/dev/null || fail "checksum do pacote NML inválido."
 }
 [[ "$(uname -s)" == Linux ]] || fail "esta distribuição suporta Linux."
 case "$(uname -m)" in x86_64|amd64) ;; *) fail "arquitetura não suportada: $(uname -m)";; esac
@@ -58,6 +64,11 @@ case "${1:-}" in
       URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/download/$TAG/nml-linux-x86_64.tar.gz"
     fi
     curl -fsSL "$URL" -o "$TMP_UPDATE/package.tar.gz"
+    BASE="${URL%/*}"
+    curl -fsSL "$BASE/SHA256SUMS" -o "$TMP_UPDATE/SHA256SUMS"
+    EXPECTED="$(awk '$2 == "nml-linux-x86_64.tar.gz" { print $1 }' "$TMP_UPDATE/SHA256SUMS")"
+    [[ -n "$EXPECTED" ]]
+    printf '%s  %s\\n' "$EXPECTED" "$TMP_UPDATE/package.tar.gz" | sha256sum -c - >/dev/null
     tar -xzf "$TMP_UPDATE/package.tar.gz" -C "$TMP_UPDATE"
     test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl"
     rm -rf "$NML_HOME.new"
