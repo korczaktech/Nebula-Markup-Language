@@ -1166,6 +1166,7 @@ global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
 global variavel nml_esquemas_elementos: lista_NmlElementSchema = [];
+global variavel nml_esquema_ambiente_fechado: booleano = falso;
 global variavel nml_componentes_registrados: lista_NmlNode = [];
 global variavel nml_componentes_visitados: lista_texto = [];
 global variavel nml_componentes_ativos: lista_texto = [];
@@ -1232,6 +1233,10 @@ publico funcao nml_registrar_esquema_elemento(
     nml_esquemas_elementos = atualizados;
 };
 
+publico funcao nml_definir_esquemas_fechados(ativo: booleano) -> vazio: {
+    nml_esquema_ambiente_fechado = ativo;
+};
+
 publico funcao nml_limpar_esquemas_elementos() -> vazio: {
     nml_esquemas_elementos = [];
 };
@@ -1285,7 +1290,17 @@ funcao nml_validacao_esquema_buscar(nome: texto) -> NmlSchemaLookup: {
 
 funcao nml_validacao_esquema_elemento(no: NmlNode) -> vazio: {
     var busca_esquema: NmlSchemaLookup = nml_validacao_esquema_buscar(no.value);
-    se (nao busca_esquema.found ou nml_contar_nos(no.children) == 0): { retornar; };
+    se (nao busca_esquema.found): {
+        se (nml_esquema_ambiente_fechado): {
+            nml_validacao_adicionar(
+                "NML-SEM-002",
+                "Elemento nao registrado no esquema do ambiente: " + no.value + ".",
+                no
+            );
+        };
+        retornar;
+    };
+    se (nml_contar_nos(no.children) == 0): { retornar; };
     var conteudo_elemento: NmlNode = no.children[0];
     se (conteudo_elemento.kind != "block" e conteudo_elemento.kind != "object"): { retornar; };
     para (propriedade_elemento em conteudo_elemento.children): {
