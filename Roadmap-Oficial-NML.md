@@ -32,7 +32,7 @@ Critério: interpretar e validar documentos NML de acordo com a especificação.
 
 ## Fase 2 — Motor de interface nativa (33,33%)
 
-**Status: Etapas 1, 2 e 3 concluídas — 75% da Fase 2.** Somente a Etapa 4 permanece pendente.
+**Status: Etapas 1, 2, 3 e 4 concluídas — 100% da Fase 2.** O motor nativo possui IR, layout, reatividade, rasterização e contrato de apresentação no ZenithOS.
 
 ### Etapa 1 — Fundação do runtime (25% da Fase 2)
 
@@ -100,7 +100,30 @@ Critério atendido: alterações de estado invalidam somente os destinos depende
 
 ### Etapa 4 — Renderização nativa e ZenithOS (25% da Fase 2)
 
-Pendente.
+**Status: Concluída — 100% da etapa (100% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #370, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`. O contrato de framebuffer e a syscall de apresentação do ZenithOS foram compilados e testados pelo workflow Graphics ABI Tests.
+
+- superfície ARGB32 em buffer de pixels, com dimensões físicas e lógicas independentes;
+- limites de dimensão e quantidade de pixels, mapeamento lógico/físico e clipping;
+- rasterização por software de janelas, painéis, cartões, botões, campos e separadores;
+- atlas bitmap 5×7 para letras ASCII, dígitos e pontuação básica;
+- cores hexadecimais, opacidade e composição alfa inteira;
+- desenho de imagens registradas com escala por vizinho mais próximo;
+- gerenciador de recursos com registro, validação, descarte individual e descarte do contexto;
+- composição determinística em ordem visual e hit testing em ordem inversa;
+- conversão de eventos de ponteiro e teclado em eventos reativos;
+- aplicação de propriedades reativas ao modelo visual e redesenho incremental por regiões invalidadas;
+- adaptação de frames aos formatos GOP RGB/BGR de 32 bits;
+- contrato versionado `NmlZenithOSFrame` compatível com `FrameRequest` do ZenithOS;
+- inicialização opcional do serviço de framebuffer a partir de `BootInfo.framebuffer`;
+- syscall `GraphicsPresent` número 15, ABI 1.3, com validação do processo, dimensões, stride, formato e buffers de usuário;
+- cópia de frames em blocos limitados para o framebuffer sem expor o endereço físico ao processo;
+- API de user space `zenith::user::graphics::present`;
+- fixture de aplicação real e testes de rasterização, recursos, interação, atualização incremental e descarte;
+- testes host-side do framebuffer e da syscall no repositório ZenithOS.
+
+Critério atendido: uma aplicação NML é analisada, convertida em IR e layout, rasterizada em uma superfície nativa, atualizada por eventos/Signals e exportada em um frame aceito pelo contrato de apresentação do ZenithOS. O núcleo não gera nem depende de HTML.
+
+Limites explícitos: o renderer atual é por software; não há compositor completo, gerenciador de janelas, aceleração GPU, drivers físicos de teclado/mouse, shaping tipográfico, fontes vetoriais ou suporte a bitmasks GOP arbitrárias. O ZenithOS recebe eventos normalizados do hospedeiro nesta etapa. O build completo do kernel ainda tem um erro AML independente em `kernel/power/acpi.cpp`; os módulos gráficos, syscall, kernel core e testes específicos são compilados isoladamente no workflow Graphics ABI Tests.
 
 Entregas globais da Fase 2:
 - representação intermediária;
