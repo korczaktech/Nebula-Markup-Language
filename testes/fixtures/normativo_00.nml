@@ -1,0 +1,7 @@
+nml raiz(aplicacao): {
+    janela(principal): {
+        titulo: "Minha aplicação";
+        largura: 800dp;
+        altura: 600dp;
+    };
+};
