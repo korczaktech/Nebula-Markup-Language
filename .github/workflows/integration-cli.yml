@@ -1,0 +1,31 @@
+name: NML - CLI de validacao
+
+on:
+  push:
+    paths:
+      - "source/**"
+      - "examples/**"
+      - ".github/workflows/integration-cli.yml"
+  pull_request:
+    paths:
+      - "source/**"
+      - "examples/**"
+      - ".github/workflows/integration-cli.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Nebula
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Validar entrypoint NML
+        run: nebula check source/nml_cli.nbx
+      - name: Executar validador NML
+        run: nebula run source/nml_cli.nbx check examples/site_web.nml
