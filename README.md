@@ -52,7 +52,7 @@ A implementação da NML está em `source/main.nbx`, escrita em Nebula e separad
 - adaptador de frame GOP e contrato de apresentação do ZenithOS;
 - entrada PS/2 normalizada pelo ZenithOS, com teclado, movimento do ponteiro e botões do mouse.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_ler`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar`, `nml_reactive_descartar`, `nml_graphics_superficie_criar`, `nml_graphics_renderizar`, `nml_graphics_renderizar_reativo`, `nml_graphics_hit_test`, `nml_graphics_entrada_processar`, `nml_graphics_backend_definir_zenithos`, `nml_graphics_backend_frame`, `nml_graphics_backend_apresentar` e `nml_graphics_backend_entrada_zenithos`.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_ler`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar`, `nml_reactive_descartar`, `nml_graphics_superficie_criar`, `nml_graphics_renderizar`, `nml_graphics_renderizar_reativo`, `nml_graphics_hit_test`, `nml_graphics_entrada_processar`, `nml_graphics_backend_definir_zenithos`, `nml_graphics_backend_frame`, `nml_graphics_backend_apresentar` e `nml_graphics_backend_entrada_zenithos` e `nml_zenithos_renderizar_arquivo`.
 
 A Fase 2 está concluída: a NML possui IR e runtime declarativo, árvore visual com layout determinístico, Signals, estados, dependências, eventos, handlers, rasterização nativa, recursos gráficos, hit testing, atualização incremental e integração de apresentação com o framebuffer do ZenithOS.
 
@@ -78,9 +78,22 @@ bash tools/build-cli.sh
 build/nml check arquivo.nml
 build/nml elements arquivo.nml
 build/nml style-check arquivo.nml build/estilos.nslir
+build/nml render arquivo.nml build/estilos.nslir 1280 800 > preview.ppm
 ```
 
 O script compila o entrypoint Nebula para C11 e gera um executável nativo. Isso evita depender do interpretador para percorrer árvores NML durante o processo de build.
+
+### Build integrado NML + NSL
+
+Com os binários nativos instalados, o comando composto gera uma Style-IR v2 para cada elemento, mescla os registros, valida os IDs na NML e cria um pacote .nmlapp com fontes, manifesto e preview PPM:
+
+```sh
+nml build app.nml tema.nsl cartao build/app.nmlapp claro 1280 800 paisagem 1000
+```
+
+O preview CPU também pode ser gerado diretamente com nml render. O formato PPM P3 é emitido em stdout e pode ser convertido ou aberto por ferramentas de imagem. O .nmlapp é um bundle validado, não um executável interativo universal.
+
+Para o ZenithOS, a API nml_zenithos_renderizar_arquivo carrega um documento NML e uma Style-IR e apresenta o frame no framebuffer do sistema. O event loop e o ciclo de vida interativo continuam sob responsabilidade do host.
 
 ## Demonstração nativa
 
