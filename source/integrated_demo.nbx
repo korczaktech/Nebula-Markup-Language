@@ -56,13 +56,17 @@ publico funcao principal() -> i32: {
     exibir_linha("DIAG: runtime_preparado");
 
     var elemento_id: u64 = 0;
+    var rotulo_id: u64 = 0;
     para (elemento em runtime_preparado.instance.elements): {
         se (elemento.name == "salvar" e elemento.tag == "botao"): {
             elemento_id = elemento.id;
         };
+        se (elemento.name == "rotulo" e elemento.tag == "texto"): {
+            rotulo_id = elemento.id;
+        };
     };
-    se (elemento_id == 0): { exibir_linha("FAIL: botao salvar ausente."); retornar 5; };
-    exibir_linha("DIAG: elemento_encontrado=" + texto_de_u64(elemento_id));
+    se (elemento_id == 0 ou rotulo_id == 0): { exibir_linha("FAIL: botao salvar ou rotulo ausente."); retornar 5; };
+    exibir_linha("DIAG: botao_id=" + texto_de_u64(elemento_id) + " rotulo_id=" + texto_de_u64(rotulo_id));
 
     var reatividade_criada: NmlReactiveResult = nml_reactive_contexto_criar(
         runtime_preparado.instance
@@ -73,11 +77,11 @@ publico funcao principal() -> i32: {
     );
     se (nao sinal_criado.ok): { exibir_linha("FAIL: Signal nao criado."); retornar 7; };
     var propriedade: NmlReactiveResult = nml_reactive_propriedade_registrar(
-        sinal_criado.context, elemento_id, "texto", "Salvar"
+        sinal_criado.context, rotulo_id, "texto", "Salvar"
     );
     se (nao propriedade.ok): { exibir_linha("FAIL: propriedade reativa nao registrada."); retornar 8; };
     var dependencia: NmlReactiveResult = nml_reactive_dependencia_adicionar(
-        propriedade.context, 1, 0, elemento_id, "texto"
+        propriedade.context, 1, 0, rotulo_id, "texto"
     );
     se (nao dependencia.ok): { exibir_linha("FAIL: dependencia reativa nao criada."); retornar 9; };
     var handler: NmlReactiveResult = nml_reactive_handler_registrar(
@@ -148,15 +152,15 @@ publico funcao principal() -> i32: {
         retornar 17;
     };
     var elemento_com_texto_atualizado: u64 = nml_layout_buscar_id_por_texto(
-        frame_incremental.layout.root, "botao", "Salvo incremental"
+        frame_incremental.layout.root, "texto", "Salvo incremental"
     );
     exibir_linha("DIAG: elemento_com_texto_atualizado=" + texto_de_u64(elemento_com_texto_atualizado));
-    se (elemento_com_texto_atualizado != elemento_id): {
+    se (elemento_com_texto_atualizado != rotulo_id): {
         exibir_linha("FAIL: propriedade reativa nao chegou a caixa visual do botao.");
         retornar 25;
     };
     var caixa_alterada: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
-        frame_incremental.layout.root, texto_de_u64(elemento_id)
+        frame_incremental.layout.root, texto_de_u64(rotulo_id)
     );
     exibir_linha("DIAG: caixa_xywh=" + texto_de_u64(caixa_alterada.x) + "," +
         texto_de_u64(caixa_alterada.y) + "," + texto_de_u64(caixa_alterada.width) + "," +
