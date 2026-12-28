@@ -466,7 +466,7 @@ nml raiz(contador): {
 - Gramatica-Formal-NML.md: tokens, EBNF e desambiguação.
 - Especificacao-Tecnica-NML.md: semântica, tipos, escopos, Signals e layout.
 - Arquitetura-Tecnica-NML.md: camadas e implementação em Nebula.
-- Diagnosticos-e-Validacao-NML.md: códigos de erro e recuperação.
+- Diagnosticos-e-Validacao-NML.md: códigos de erro e comportamento fail-fast do parser.
 - Plano-de-Testes-NML.md: testes e critérios de aceitação.
 - Roadmap-Oficial-NML.md: fases e distribuição do trabalho.
 
