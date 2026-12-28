@@ -5555,6 +5555,127 @@ funcao principal() -> i32: {
         retornar 129;
     };
 
+
+    // LAY-026: alinhamento final nos eixos transversais horizontal e vertical.
+    var filho_alinhamento_final: NmlLayoutNode = filho_offset_percentual;
+    filho_alinhamento_final.offset_x = "0dp";
+    filho_alinhamento_final.offset_y = "0dp";
+    var pai_horizontal_final: NmlLayoutNode = pai_offset_percentual;
+    pai_horizontal_final.direction = "horizontal";
+    pai_horizontal_final.alignment = "fim";
+    pai_horizontal_final.children = [filho_alinhamento_final];
+    var resultado_horizontal_final: NmlLayoutResult = nml_layout_calcular(
+        pai_horizontal_final,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    var pai_vertical_final: NmlLayoutNode = pai_offset_percentual;
+    pai_vertical_final.direction = "vertical";
+    pai_vertical_final.alignment = "fim";
+    pai_vertical_final.children = [filho_alinhamento_final];
+    var resultado_vertical_final: NmlLayoutResult = nml_layout_calcular(
+        pai_vertical_final,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_horizontal_final.ok ou
+        resultado_horizontal_final.root.children[0].y != 90000 ou
+        nao resultado_vertical_final.ok ou
+        resultado_vertical_final.root.children[0].x != 180000): {
+        exibir_linha("FALHA: alinhamento final nos fluxos horizontal e vertical.");
+        retornar 130;
+    };
+
+    // LAY-027: esticamento vertical respeita min_width e max_width.
+    var filho_esticar_largura: NmlLayoutNode = filho_alinhamento_final;
+    filho_esticar_largura.min_width = "30dp";
+    filho_esticar_largura.max_width = "40dp";
+    var pai_esticar_largura: NmlLayoutNode = pai_offset_percentual;
+    pai_esticar_largura.direction = "vertical";
+    pai_esticar_largura.alignment = "esticar";
+    pai_esticar_largura.children = [filho_esticar_largura];
+    var resultado_esticar_largura: NmlLayoutResult = nml_layout_calcular(
+        pai_esticar_largura,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_esticar_largura.ok ou
+        resultado_esticar_largura.root.children[0].width != 40000): {
+        exibir_linha("FALHA: esticamento horizontal ignorou min_width/max_width.");
+        retornar 131;
+    };
+
+    // LAY-028: proporcao tambem deriva altura automatica a partir da largura.
+    var layout_proporcao_reversa: NmlLayoutNode = layout_proporcao;
+    layout_proporcao_reversa.width = "100dp";
+    layout_proporcao_reversa.height = "automatico";
+    var medida_proporcao_reversa: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_proporcao_reversa, 800000, 600000, 1000, 0
+    );
+    se (nao medida_proporcao_reversa.ok ou
+        medida_proporcao_reversa.width != 100000 ou
+        medida_proporcao_reversa.height != 50000): {
+        exibir_linha("FALHA: proporcao nao derivou altura automatica.");
+        retornar 132;
+    };
+
+    // LAY-029: margem e preenchimento percentuais usam a largura de referencia do pai.
+    var filho_padding_percentual: NmlLayoutNode = filho_alinhamento_final;
+    filho_padding_percentual.width = "50%";
+    var pai_padding_percentual: NmlLayoutNode = pai_offset_percentual;
+    pai_padding_percentual.margin = "10%";
+    pai_padding_percentual.padding = "10%";
+    pai_padding_percentual.children = [filho_padding_percentual];
+    var resultado_padding_percentual: NmlLayoutResult = nml_layout_calcular(
+        pai_padding_percentual,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_padding_percentual.ok ou
+        resultado_padding_percentual.root.x != 20000 ou
+        resultado_padding_percentual.root.content_x != 40000 ou
+        resultado_padding_percentual.root.content_width != 160000 ou
+        resultado_padding_percentual.root.children[0].width != 80000): {
+        exibir_linha("FALHA: margem, preenchimento ou dimensao percentual.");
+        retornar 133;
+    };
+
+    // LAY-030: conversao IR -> modelo visual preserva todas as propriedades de layout.
+    var documento_todas_propriedades_layout: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "janela(principal): {" +
+        "largura: 200dp; altura: 100dp;" +
+        "min_largura: 10dp; max_largura: 190dp;" +
+        "min_altura: 20dp; max_altura: 90dp;" +
+        "margem: 5dp; preenchimento: 8dp; espacamento: 4dp;" +
+        "direcao: \\\"horizontal\\\"; alinhamento: \\\"centro\\\";" +
+        "distribuicao: \\\"fim\\\"; proporcao: 2;" +
+        "posicao_x: 3dp; posicao_y: 6dp;" +
+        "}; };"
+    );
+    var ir_todas_propriedades_layout: NmlIRDocument = nml_ir_compilar_resultado(
+        documento_todas_propriedades_layout
+    );
+    var modelo_todas_propriedades_layout: NmlLayoutNode = nml_layout_converter_ir(
+        ir_todas_propriedades_layout.root.children[0]
+    );
+    se (nao documento_todas_propriedades_layout.ok ou
+        nao ir_todas_propriedades_layout.ok ou
+        modelo_todas_propriedades_layout.width != "200dp" ou
+        modelo_todas_propriedades_layout.height != "100dp" ou
+        modelo_todas_propriedades_layout.min_width != "10dp" ou
+        modelo_todas_propriedades_layout.max_width != "190dp" ou
+        modelo_todas_propriedades_layout.min_height != "20dp" ou
+        modelo_todas_propriedades_layout.max_height != "90dp" ou
+        modelo_todas_propriedades_layout.margin != "5dp" ou
+        modelo_todas_propriedades_layout.padding != "8dp" ou
+        modelo_todas_propriedades_layout.spacing != "4dp" ou
+        modelo_todas_propriedades_layout.direction != "horizontal" ou
+        modelo_todas_propriedades_layout.alignment != "centro" ou
+        modelo_todas_propriedades_layout.distribution != "fim" ou
+        modelo_todas_propriedades_layout.aspect_ratio != "2" ou
+        modelo_todas_propriedades_layout.offset_x != "3dp" ou
+        modelo_todas_propriedades_layout.offset_y != "6dp"): {
+        exibir_linha("FALHA: conversao IR nao preservou todas as propriedades visuais.");
+        retornar 134;
+    };
+
     exibir_linha("NML_TESTES_OK");
     retornar 0;
 };
