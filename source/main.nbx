@@ -4974,6 +4974,10 @@ funcao principal() -> i32: {
     var layout_padding_grande: NmlLayoutNode = layout_proporcional;
     layout_padding_grande.width = "10dp";
     layout_padding_grande.height = "10dp";
+    layout_padding_grande.min_width = "0dp";
+    layout_padding_grande.max_width = "maximo";
+    layout_padding_grande.min_height = "0dp";
+    layout_padding_grande.max_height = "maximo";
     layout_padding_grande.padding = "20dp";
     var layout_padding_resultado: NmlLayoutResult = nml_layout_calcular(
         layout_padding_grande, viewport_layout
