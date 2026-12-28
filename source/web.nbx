@@ -10,7 +10,8 @@ importar main(nml_caractere_em_byte);
 importar main(nml_car_para_texto);
 importar sistema(escrever_arquivo);
 importar sistema(ResultadoExecucao);
-importar sistema(juntar_caminho_no_sistema);\nimportar sistema(arquivo_existe_no_sistema);
+importar sistema(juntar_caminho_no_sistema);
+importar sistema(arquivo_existe_no_sistema);
 importar runtime_texto(substituir_texto);
 importar runtime_texto(comeca_com);
 importar runtime_texto(contem_texto);
@@ -418,7 +419,9 @@ publico funcao nml_web_gerar_artefatos(
     var css_path: texto = juntar_caminho_no_sistema(diretorio_saida, "nml.css");
     var html_escrito: ResultadoExecucao = escrever_arquivo(html_path, convertido.html);
     var css_escrito: ResultadoExecucao = escrever_arquivo(css_path, convertido.css);
-    se (nao html_escrito.ok ou nao css_escrito.ok ou\n        nao arquivo_existe_no_sistema(html_path) ou\n        nao arquivo_existe_no_sistema(css_path)): {
+    se (nao html_escrito.ok ou nao css_escrito.ok ou
+        nao arquivo_existe_no_sistema(html_path) ou
+        nao arquivo_existe_no_sistema(css_path)): {
         retornar NmlWebFilesResult(
             ok = falso, html_path = html_path, css_path = css_path,
             diagnostics = ["WEB-006: nao foi possivel gravar os artefatos estaticos."]
