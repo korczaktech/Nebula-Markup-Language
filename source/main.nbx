@@ -2030,6 +2030,14 @@ funcao principal() -> i32: {
         retornar 28;
     };
 
+    var documento_referencia_raiz: texto = "nml raiz(aplicacao): {" +
+        "texto(destino, expressao): { @aplicacao.destino };" +
+        "};";
+    se (nao nml_documento_valido(documento_referencia_raiz)): {
+        exibir_linha("FALHA: referencia a raiz do documento.");
+        retornar 33;
+    };
+
     var documento_precedencia: texto = "nml raiz(t): {" +
         "expressao(valor, expressao): { 1 + 2 * 3 };" +
         "};";
