@@ -711,6 +711,11 @@ funcao nml_parser_novo(
     retornar no;
 };
 
+funcao nml_parser_eh_comparacao(operador: texto) -> booleano: {
+    retornar operador == "==" ou operador == "!=" ou operador == "<" ou
+        operador == "<=" ou operador == ">" ou operador == ">=";
+};
+
 funcao nml_parser_precedencia(operador: texto) -> u64: {
     combinar operador: {
         caso "=": { retornar 1; };
@@ -737,6 +742,11 @@ funcao nml_parser_expressao(minimo: u64) -> NmlNode: {
         var operador: texto = nml_parser_atual().value;
         var prioridade: u64 = nml_parser_precedencia(operador);
         se (prioridade == 0 ou prioridade < minimo): { parar; };
+        se (nml_parser_eh_comparacao(operador) e esquerda.kind == "binary" e
+            nml_parser_eh_comparacao(esquerda.name)): {
+            nml_parser_falhar("NML-SYN-005", "Comparacoes encadeadas exigem agrupamento explicito.");
+            retornar esquerda;
+        };
         var token_operador: NmlToken = nml_parser_avancar();
         var proxima_precedencia: u64 = prioridade + 1;
         se (operador == "="): {
