@@ -39,6 +39,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-LEX-005 | erro | número malformado |
 | NML-LEX-006 | erro | unidade desconhecida |
 | NML-LEX-007 | erro | UTF-8 inválido |
+| NML-LEX-008 | erro | documento excede o limite de 4 MiB |
 
 ## 4. Sintaxe e estrutura
 
@@ -58,6 +59,8 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-STR-003 | erro | conteúdo antes da raiz |
 | NML-STR-004 | erro | metadado fora da raiz |
 | NML-STR-005 | erro | senao sem se associado |
+| NML-STR-006 | erro | metadado raiz duplicado |
+| NML-STR-007 | erro | limite de nós da AST excedido |
 
 ## 5. Semântica, tipos e referências
 
@@ -65,7 +68,6 @@ Códigos não mudam com idioma ou texto da mensagem.
 |---|---|---|
 | NML-SEM-001 | erro | identificador duplicado no escopo |
 | NML-SEM-002 | erro | elemento não registrado em esquema fechado |
-| NML-SEM-002 | erro | elemento desconhecido no esquema |
 | NML-SEM-003 | erro | propriedade duplicada |
 | NML-SEM-004 | erro | propriedade desconhecida em esquema fechado |
 | NML-SEM-005 | erro | propriedade incompatível |
