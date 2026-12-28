@@ -49,7 +49,9 @@ Path(sys.argv[2]).write_text(source.replace(needle, import_node, 1), encoding="u
 PY
 cat > "$TMP/project/components.nml" <<'NML'
 nml raiz(componentes): {
-    texto(exportado): "Modulo importado";
+    recurso(icone): {
+        caminho: "assets/component.svg";
+    };
 };
 NML
 if ! (cd "$TMP/project" && "$NML_BIN" elements app.nml) > "$TMP/project/elements.txt"; then
@@ -64,6 +66,7 @@ fi
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 mkdir -p "$TMP/project/assets"
 cp "$ROOT/tests/integration/fixtures/assets/logo.svg" "$TMP/project/assets/logo.svg"
+cp "$ROOT/tests/integration/fixtures/assets/component.svg" "$TMP/project/assets/component.svg"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
     regra(titulo-principal, @texto.titulo): {
@@ -101,7 +104,7 @@ assert set(manifest["nml_files"]) == {"app.nml", "components.nml"}
 assert manifest["project_manifest"] == "project.nsl"
 assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl", "rules.nsl"}
 assert manifest["style_ir_version"] == 2
-assert manifest["resources"] == ["assets/logo.svg"]
+assert set(manifest["resources"]) == {"assets/logo.svg", "assets/component.svg"}
 assert manifest["styled_elements"] == 1
 PY
 grep -Fq '#3157D5' "$TMP/manifest-unpacked/app.nslir"
