@@ -11,7 +11,13 @@ trap 'rm -rf "$TMP"' EXIT
 fail(){ echo "[NML] erro: $*" >&2; exit 1; }
 download_package(){
   local version="$1" url
-  if [[ "$version" == latest ]]; then url="https://github.com/$REPO/releases/latest/download/nml-linux-x86_64.tar.gz"; else url="https://github.com/$REPO/releases/download/$version/nml-linux-x86_64.tar.gz"; fi
+  if [[ "$version" == latest ]]; then
+    url="https://github.com/$REPO/releases/latest/download/nml-linux-x86_64.tar.gz"
+  else
+    local tag="$version"
+    [[ "$tag" == v* ]] || tag="v$tag"
+    url="https://github.com/$REPO/releases/download/$tag/nml-linux-x86_64.tar.gz"
+  fi
   curl -fsSL "$url" -o "$2" || fail "pacote nativo não publicado para $version."
 }
 [[ "$(uname -s)" == Linux ]] || fail "esta distribuição suporta Linux."
@@ -45,7 +51,12 @@ case "${1:-}" in
     VERSION="${2:-latest}"
     TMP_UPDATE="$(mktemp -d)"
     trap 'rm -rf "$TMP_UPDATE"' EXIT
-    if [[ "$VERSION" == latest ]]; then URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/latest/download/nml-linux-x86_64.tar.gz"; else URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/download/$VERSION/nml-linux-x86_64.tar.gz"; fi
+    if [[ "$VERSION" == latest ]]; then
+      URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/latest/download/nml-linux-x86_64.tar.gz"
+    else
+      TAG="$VERSION"; [[ "$TAG" == v* ]] || TAG="v$TAG"
+      URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/download/$TAG/nml-linux-x86_64.tar.gz"
+    fi
     curl -fsSL "$URL" -o "$TMP_UPDATE/package.tar.gz"
     tar -xzf "$TMP_UPDATE/package.tar.gz" -C "$TMP_UPDATE"
     test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl"
