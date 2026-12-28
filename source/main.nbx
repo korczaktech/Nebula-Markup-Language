@@ -2422,6 +2422,166 @@ funcao nml_teste_tem_diagnostico(resultado: NmlResult, codigo: texto) -> boolean
     retornar falso;
 };
 
+
+publico estrutura NmlIRNode: {
+    id: u64,
+    parent_id: u64,
+    kind: texto,
+    name: texto,
+    declared_type: texto,
+    inferred_type: texto,
+    value: texto,
+    source_file: texto,
+    line: u64,
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    start: u64,
+    finish: u64,
+    children: lista_NmlIRNode;
+};
+
+publico estrutura NmlIRDocument: {
+    ok: booleano,
+    root: NmlIRNode,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+estrutura NmlIRBuildResult: {
+    ok: booleano,
+    node: NmlIRNode,
+    next_id: u64,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRValidationResult: {
+    ok: booleano,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+estrutura NmlIRValidationWalk: {
+    ok: booleano,
+    node_count: u64,
+    seen_ids: lista_texto,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRLookup: {
+    found: booleano,
+    node: NmlIRNode;
+};
+
+publico estrutura NmlRuntimeInstance: {
+    context_id: texto,
+    generation: u64,
+    lifecycle: texto,
+    source_file: texto,
+    node_count: u64,
+    root: NmlIRNode;
+};
+
+publico estrutura NmlRuntimeResult: {
+    ok: booleano,
+    instance: NmlRuntimeInstance,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico funcao nml_ir_no_vazio() -> NmlIRNode: {
+    retornar NmlIRNode(
+        id = 0, parent_id = 0, kind = "invalid", name = "",
+        declared_type = "", inferred_type = "", value = "",
+        source_file = "", line = 1, column = 1, end_line = 1,
+        end_column = 1, start = 0, finish = 0, children = []
+    );
+};
+
+funcao nml_ir_diagnostico(codigo: texto, mensagem: texto, linha: u64, coluna: u64) -> NmlDiagnostic: {
+    var diagnostico: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
+    diagnostico.phase = "ir";
+    retornar diagnostico;
+};
+
+funcao nml_ir_tipo_conhecido(tipo: texto) -> booleano: {
+    retornar tipo == "document" ou tipo == "element" ou tipo == "property" ou
+        tipo == "metadata" ou tipo == "block" ou tipo == "object" ou
+        tipo == "list" ou tipo == "literal" ou tipo == "symbol" ou
+        tipo == "reference" ou tipo == "expression" ou tipo == "code_block" ou
+        tipo == "binary" ou tipo == "unary" ou tipo == "identifier" ou
+        tipo == "member" ou tipo == "call" ou tipo == "group" ou
+        tipo == "conditional" ou tipo == "else" ou tipo == "for";
+};
+
+funcao nml_ir_compilar_no(
+    origem: NmlNode,
+    id_pai: u64,
+    proximo_id: u64,
+    profundidade: u64
+) -> NmlIRBuildResult: {
+    se (profundidade > 512): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Profundidade maxima da IR excedida.", origem.line, origem.column
+            )]
+        );
+    };
+    se (proximo_id > 250000): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Limite de 250000 nos da IR excedido.", origem.line, origem.column
+            )]
+        );
+    };
+    se (nao nml_ir_tipo_conhecido(origem.kind)): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-002", "Tipo de no AST nao suportado pela IR: " + origem.kind + ".",
+                origem.line, origem.column
+            )]
+        );
+    };
+
+    var filhos_ir: lista_NmlIRNode = [];
+    var id_seguinte: u64 = proximo_id + 1;
+    var total_nos: u64 = 1;
+    var diagnosticos: lista_NmlDiagnostic = [];
+    para (filho_origem em origem.children): {
+        var filho_compilado: NmlIRBuildResult = nml_ir_compilar_no(
+            filho_origem, proximo_id, id_seguinte, profundidade + 1
+        );
+        se (nao filho_compilado.ok): {
+            retornar NmlIRBuildResult(
+                ok = falso, node = nml_ir_no_vazio(),
+                next_id = filho_compilado.next_id,
+                node_count = total_nos + filho_compilado.node_count,
+                diagnostics = diagnosticos + filho_compilado.diagnostics
+            );
+        };
+        filhos_ir = filhos_ir + [filho_compilado.node];
+        id_seguinte = filho_compilado.next_id;
+        total_nos = total_nos + filho_compilado.node_count;
+        diagnosticos = diagnosticos + filho_compilado.diagnostics;
+    };
+
+    var convertido: NmlIRNode = NmlIRNode(
+        id = proximo_id, parent_id = id_pai, kind = origem.kind,
+        name = origem.name, declared_type = origem.declared_type,
+        inferred_type = origem.inferred_type, value = origem.value,
+        source_file = origem.file, line = origem.line, column = origem.column,
+        end_line = origem.end_line, end_column = origem.end_column,
+        start = origem.start, finish = origem.finish, children = filhos_ir
+    );
+    retornar NmlIRBuildResult(
+        ok = verdadeiro, node = convertido, next_id = id_seguinte,
+        node_count = total_nos, diagnostics = diagnosticos
+    );
+};
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
