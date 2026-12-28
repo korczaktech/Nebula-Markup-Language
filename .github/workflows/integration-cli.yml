@@ -18,7 +18,7 @@ jobs:
           mkdir -p external/NebulaCompiler
           git -C external/NebulaCompiler init
           git -C external/NebulaCompiler remote add origin https://github.com/korczaktech/Nebula.git
-          git -C external/NebulaCompiler fetch --depth 1 origin 964659927c43cde1b3763342b61701e72dc70bf9
+          git -C external/NebulaCompiler fetch --depth 1 origin 0492cb654e0cff023edc2d4ad42688a936eeecec
           git -C external/NebulaCompiler checkout --detach FETCH_HEAD
           cd external/NebulaCompiler
           test -x build/nebula-stage2
