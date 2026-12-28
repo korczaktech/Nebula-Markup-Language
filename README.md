@@ -85,7 +85,7 @@ O script compila o entrypoint Nebula para C11 e gera um executável nativo. Isso
 
 ### Build integrado NML + NSL
 
-Com os binários nativos instalados, o comando composto gera uma Style-IR v2 para cada elemento, mescla os registros, valida os IDs na NML e cria um pacote .nmlapp com fontes, manifesto e preview PPM:
+Com os binários nativos instalados, o comando composto gera uma Style-IR v2 para cada elemento, mescla os registros, valida os IDs na NML e cria um pacote .nmlapp com fontes NML/NSL e módulos importados, manifesto e preview PPM:
 
 ```sh
 nml build projeto.nsl cartao build/app.nmlapp - 1280 800 paisagem 1000
