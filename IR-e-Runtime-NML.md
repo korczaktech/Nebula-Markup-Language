@@ -52,15 +52,15 @@ A IR mantém os nós de propriedade e seus valores como nós separados. Isso pre
 
 ## Instâncias do runtime
 
-NmlRuntimeInstance contém context_id, generation, lifecycle, source_file, node_count e root.
+NmlRuntimeInstance contém context_id, generation, lifecycle, source_file, node_count, root e um registro independente dos elementos da árvore. Cada NmlRuntimeElement contém id, parent_id, name, tag e lifecycle.
 
-Cada chamada de nml_runtime_criar(documento, identificador_contexto) cria um valor de instância independente, valida novamente a árvore e confere a contagem de nós declarada no documento IR.
+Cada chamada de nml_runtime_criar(documento, identificador_contexto) cria um valor de instância independente, valida novamente a árvore, confere a contagem de nós declarada e coleta os elementos com estado created.
 
 Ciclo de vida inicial:
 
-- created: instância criada, ainda não preparada para consultas;
-- prepared: árvore disponível para consultas de nós e propriedades;
-- disposed: raiz liberada, contagem zerada e consultas bloqueadas.
+- created: instância e elementos criados, ainda não preparados para consultas;
+- prepared: árvore disponível para consultas de nós e propriedades; todos os elementos passam a prepared;
+- disposed: raiz liberada, contagem zerada e consultas à árvore bloqueadas; o registro de elementos permanece com estado disposed para inspeção do ciclo de vida.
 
 Transições suportadas:
 
@@ -77,13 +77,15 @@ APIs públicas:
 - nml_runtime_descartar;
 - nml_runtime_buscar_no;
 - nml_runtime_buscar_propriedade;
-- nml_runtime_contar_nos.
+- nml_runtime_contar_nos;
+- nml_runtime_buscar_elemento;
+- nml_runtime_contar_elementos.
 
 O identificador de contexto é fornecido pelo hospedeiro e deve ser único no escopo em que as instâncias forem gerenciadas.
 
 ## Testes de aceitação
 
-A suíte automatizada cobre conversão AST → IR, IDs determinísticos, parent_id, contagem, tipos declarados/inferidos, preservação de valores, busca por identidade, consulta de propriedades, rejeição de resultado semanticamente inválido, validação de raiz e relação pai-filho, criação de contextos distintos, ciclo de vida e isolamento durante descarte.
+A suíte automatizada cobre conversão AST → IR, IDs determinísticos, parent_id, contagem, tipos declarados/inferidos, preservação de valores, busca por identidade, consulta de propriedades, rejeição de resultado semanticamente inválido, validação de raiz e relação pai-filho, criação de contextos distintos, ciclo de vida individual dos elementos e isolamento durante descarte.
 
 ## Limites deliberados desta etapa
 
