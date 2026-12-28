@@ -70,7 +70,7 @@ publico funcao principal() -> i64: {
         "importar(web): { biblioteca: \"nml.web\"; };" +
         "conversao(site): { origem: \"site.nml\"; destino: \"html\"; saida: \"build/web\"; };" +
         "janela(principal): {" +
-        "largura: 240dp; altura: 100dp; cor_fundo: \"#101820\";" +
+        "titulo: \"Site & Web\"; largura: 240dp; altura: 100dp; cor_fundo: \"#101820\";" +
         "coluna(conteudo): {" +
         "texto(titulo): { texto: \"NML & Web\"; cor_texto: \"#FFFFFF\"; fonte_tamanho: 20dp; };" +
         "botao(acao): { texto(rotulo): \"Abrir\"; largura: 120dp; };" +
@@ -86,7 +86,7 @@ publico funcao principal() -> i64: {
         nao contem_texto(convertido.html, "<main") ou
         nao contem_texto(convertido.html, "NML &amp; Web") ou
         nao contem_texto(convertido.html, "<button") ou
-        nao contem_texto(convertido.html, "nml.css")): {
+        nao contem_texto(convertido.html, "nml.css") ou\n        nao contem_texto(convertido.html, "<title>Site &amp; Web</title>")): {
         retornar 7;
     };
     se (nao contem_texto(convertido.css, "width:240px;") ou
@@ -108,6 +108,27 @@ publico funcao principal() -> i64: {
     se (nao contem_texto(html_gerado, "<!doctype html>") ou
         nao contem_texto(css_gerado, "width:240px;")): {
         retornar 19;
+    };
+
+    var css_inseguro: NmlWebResult = nml_web_converter_fonte(
+        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; janela(principal): { cor_fundo: \"red;body{display:none}\"; }; };"
+    );
+    se (css_inseguro.ok ou css_inseguro.diagnostics[0] == ""): {
+        retornar 20;
+    };
+
+    var imagem_insegura: NmlWebResult = nml_web_converter_fonte(
+        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; imagem(logo): { origem: \"../../segredo.png\"; }; };"
+    );
+    se (imagem_insegura.ok ou imagem_insegura.diagnostics[0] == ""): {
+        retornar 21;
+    };
+
+    var propriedade_dinamica: NmlWebResult = nml_web_converter_fonte(
+        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; texto(nome): { texto: { usuario.nome }; }; };"
+    );
+    se (propriedade_dinamica.ok ou propriedade_dinamica.diagnostics[0] == ""): {
+        retornar 22;
     };
 
     var repetido: NmlWebResult = nml_web_converter_fonte(fonte);
