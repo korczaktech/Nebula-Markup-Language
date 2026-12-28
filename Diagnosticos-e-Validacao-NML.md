@@ -61,6 +61,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-STR-005 | erro | senao sem se associado |
 | NML-STR-006 | erro | metadado raiz duplicado |
 | NML-STR-007 | erro | limite de nós da AST excedido |
+| NML-STR-008 | erro | qualificador de metadado inválido |
 
 ## 5. Semântica, tipos e referências
 
@@ -81,6 +82,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-TYP-002 | erro | operação entre tipos incompatíveis |
 | NML-TYP-003 | erro | valor fora do intervalo |
 | NML-TYP-004 | erro | conversão implícita não permitida |
+| NML-TYP-005 | erro | tipo declarado desconhecido |
 | NML-REF-001 | erro | referência não resolvida |
 | NML-REF-002 | erro | referência ambígua |
 | NML-REF-003 | erro | referência fora do escopo |
@@ -94,6 +96,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-IMP-002 | erro | ciclo de importação |
 | NML-IMP-003 | erro | caminho fora da raiz permitida |
 | NML-IMP-004 | erro | biblioteca não registrada |
+| NML-IMP-005 | erro | declaração de importação inválida ou sem origem única |
 | NML-RES-001 | erro | caminho de recurso absoluto, inválido ou inseguro |
 | NML-RES-002 | erro | formato de recurso inválido |
 | NML-RES-003 | erro | caminho fora da raiz permitida |
