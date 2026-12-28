@@ -6,7 +6,7 @@ NML é a linguagem de marcação. Nebula é a linguagem de programação. São l
 
 ## 2. Camadas
 
-1. Leitor de fonte: UTF-8, arquivos, offsets e localização.
+1. Leitor de fonte: texto UTF-8 fornecido pelo runtime Nebula, arquivos, offsets e localização.
 2. Lexer: tokens, comentários, literais e localização.
 3. Parser: gramática NML, AST e diagnóstico sintático fail-fast.
 4. AST: nós, valores, expressões, origem e hierarquia.
