@@ -136,6 +136,13 @@ publico funcao principal() -> i32: {
     );
     se (nao primeiro_frame.ok): { exibir_linha("FAIL: primeiro frame integrado falhou."); retornar 15; };
     exibir_linha("DIAG: primeiro_frame_ok");
+    var caixa_rotulo_inicial: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
+        primeiro_frame.layout.root, texto_de_u64(rotulo_id)
+    );
+    exibir_linha("DIAG: rotulo_inicial_texto=" + caixa_rotulo_inicial.text_content);
+    exibir_linha("DIAG: rotulo_inicial_xywh=" + texto_de_u64(caixa_rotulo_inicial.x) + "," +
+        texto_de_u64(caixa_rotulo_inicial.y) + "," + texto_de_u64(caixa_rotulo_inicial.width) + "," +
+        texto_de_u64(caixa_rotulo_inicial.height));
     var snapshot_primeiro_frame: NmlGraphicsSurface = nml_graphics_superficie_clonar(
         primeiro_frame.graphics.surface
     );
