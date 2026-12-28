@@ -1,22 +1,22 @@
 // Ponte publica entre o runtime declarativo NML e o ciclo de frames do host Nebula.
-importar nml_main(NmlRuntimeInstance);
-importar nml_main(NmlIRDocument);
-importar nml_main(NmlReactiveContext);
-importar nml_main(NmlReactiveResult);
-importar nml_main(NmlLayoutViewport);
-importar nml_main(NmlLayoutResult);
-importar nml_main(NmlLayoutBox);
-importar nml_main(nml_layout_box_vazio);
-importar nml_main(NmlGraphicsContext);
-importar nml_main(NmlGraphicsResult);
-importar nml_main(NmlDiagnostic);
-importar nml_main(nml_reactive_atualizar);
-importar nml_main(nml_reactive_descartar);
-importar nml_main(nml_layout_calcular_ir_com_estilos);
-importar nml_main(nml_graphics_layout_reativo);
-importar nml_main(nml_graphics_renderizar);
-importar nml_main(nml_graphics_renderizar_reativo);
-importar nml_main(nml_graphics_descartar);
+importar main(NmlRuntimeInstance);
+importar main(NmlIRDocument);
+importar main(NmlReactiveContext);
+importar main(NmlReactiveResult);
+importar main(NmlLayoutViewport);
+importar main(NmlLayoutResult);
+importar main(NmlLayoutBox);
+importar main(nml_layout_box_vazio);
+importar main(NmlGraphicsContext);
+importar main(NmlGraphicsResult);
+importar main(NmlDiagnostic);
+importar main(nml_reactive_atualizar);
+importar main(nml_reactive_descartar);
+importar main(nml_layout_calcular_ir_com_estilos);
+importar main(nml_graphics_layout_reativo);
+importar main(nml_graphics_renderizar);
+importar main(nml_graphics_renderizar_reativo);
+importar main(nml_graphics_descartar);
 
 publico estrutura NmlIntegratedFrameResult: {
     ok: booleano,
