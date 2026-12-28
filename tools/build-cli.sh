@@ -10,5 +10,5 @@ trap 'rm -f "$c_file"' EXIT
 (cd "$root" && nebula check source/main.nbx)
 (cd "$root" && nebula emit-c source/main.nbx -o "$c_file")
 cc -std=c11 -O2 "$c_file" -o "$output"
-"$output" --help >/dev/null
+"$output" check "$root/tests/integration/fixtures/cli.nml" >/dev/null
 printf 'NML CLI compilada: %s\n' "$output"
