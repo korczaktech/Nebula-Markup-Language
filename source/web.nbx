@@ -172,8 +172,7 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
             senao: { regra = regra + "flex-direction:column;"; };
         };
     };
-    nml_web_css_atual = nml_web_css_atual + regra + "}
-";
+    nml_web_css_atual = nml_web_css_atual + regra + "}\n";
 };
 
 funcao nml_web_tag(no: NmlNode) -> texto: {
@@ -376,12 +375,7 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
             diagnostics = ["WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria."]
         );
     };
-    nml_web_css_atual = "*,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;}
-body{padding:0;}
-img{max-width:100%;height:auto;}
-button,input{font:inherit;}
-";
+    nml_web_css_atual = "*,*::before,*::after{box-sizing:border-box;}\nhtml,body{margin:0;min-height:100%;font-family:Arial,sans-serif;}\nbody{padding:0;}\nimg{max-width:100%;height:auto;}\nbutton,input{font:inherit;}\n";
     nml_web_identificador_atual = 0;
     nml_web_diagnosticos_atuais = [];
     var corpo: texto = nml_web_renderizar_lista(analise.root.children);
@@ -393,23 +387,11 @@ button,input{font:inherit;}
     };
     var titulo_pagina: texto = nml_web_titulo(analise.root);
     se (titulo_pagina == ""): { titulo_pagina = "NML"; };
-    var html: texto = "<!doctype html>
-<html lang=\"pt-BR\">
-<head>
-" +
-        "<meta charset=\"utf-8\">
-" +
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
-" +
-        "<title>" + nml_web_escapar(titulo_pagina) + "</title>
-<link rel=\"stylesheet\" href=\"nml.css\">
-" +
-        "</head>
-<body>
-" + corpo + "
-</body>
-</html>
-";
+    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
+        "<meta charset=\"utf-8\">\n" +
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+        "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
+        "</head>\n<body>\n" + corpo + "\n</body>\n</html>\n";
     retornar NmlWebResult(
         ok = verdadeiro, html = html, css = nml_web_css_atual, diagnostics = []
     );
