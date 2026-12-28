@@ -5588,6 +5588,20 @@ publico funcao nml_zenithos_frame_preparar(
             )]
         );
     };
+    se (formato_pixel == 1 e stride == superficie.width): {
+        retornar NmlZenithOSFrameResult(
+            ok = verdadeiro,
+            frame = NmlZenithOSFrame(
+                abi_size = 40, abi_version = 1,
+                width = superficie.width, height = superficie.height,
+                stride = stride, pixel_format = formato_pixel,
+                pixel_count = stride * superficie.height,
+                generation = superficie.generation,
+                pixels = superficie.pixels, lifecycle = "ready"
+            ),
+            diagnostics = []
+        );
+    };
     var pixels: lista_u64 = [];
     var y: u64 = 0;
     enquanto (y < superficie.height): {
