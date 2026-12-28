@@ -6188,6 +6188,21 @@ publico funcao nml_layout_calcular_ir_com_estilos(
     retornar nml_layout_calcular(arvore_visual, viewport);
 };
 
+funcao nml_texto_de_u64(valor: u64) -> texto: {
+    se (valor == 0): {
+        retornar "0";
+    };
+    var restante: u64 = valor;
+    var resultado: texto = "";
+    var digitos: lista_texto = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    enquanto (restante > 0): {
+        var digito: u64 = restante % 10;
+        resultado = digitos[digito] + resultado;
+        restante = restante / 10;
+    };
+    retornar resultado;
+};
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
