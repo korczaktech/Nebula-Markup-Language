@@ -7389,7 +7389,7 @@ funcao principal() -> i32: {
     var demo_frame_rgb: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
         demo_render.context.surface, 160, 0
     );
-    se (nao demo_frame_rgb.ok or
+    se (nao demo_frame_rgb.ok ou
         demo_frame_rgb.frame.pixels[0] == demo_frame.frame.pixels[0]): {
         exibir_linha("FALHA: conversao de formato de pixel GOP RGB.");
         retornar 166;
@@ -7441,7 +7441,7 @@ funcao principal() -> i32: {
     var demo_render_reativo: NmlGraphicsResult = nml_graphics_renderizar_reativo(
         demo_layout, demo_render.context, demo_estado_atualizado.context
     );
-    se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok or
+    se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok ou
         nao demo_signal.ok ou nao demo_propriedade.ok ou nao demo_leitura.ok ou
         nao demo_handler.ok ou nao demo_entrada.ok ou nao demo_estado_atualizado.ok ou
         nao demo_layout_reativo.ok ou nao demo_render_reativo.ok ou
@@ -7461,8 +7461,8 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: descarte de recursos graficos.");
         retornar 169;
     };
-    se (nml_graphics_cor("#GGGGGG", 123) != 123 or
-        nml_graphics_blend(4294967295, 4278190080, 128) == 4294967295 or
+    se (nml_graphics_cor("#GGGGGG", 123) != 123 ou
+        nml_graphics_blend(4294967295, 4278190080, 128) == 4294967295 ou
         nml_graphics_blend(4294967295, 4278190080, 128) == 4278190080): {
         exibir_linha("FALHA: validacao de cor ou composicao alfa.");
         retornar 170;
