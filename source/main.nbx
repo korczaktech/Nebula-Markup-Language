@@ -8503,15 +8503,55 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     };
 
     var documento: texto =
-        "nml raiz(demo): {\n" +
+        "nml raiz(login): {\n" +
         "  janela(principal): {\n" +
         "    largura: \"100%\";\n" +
         "    altura: \"100%\";\n" +
         "    direcao: \"vertical\";\n" +
         "    alinhamento: \"centro\";\n" +
         "    distribuicao: \"centro\";\n" +
-        "    cor_fundo: \"#E8EDF5\";\n" +
-        "    texto(titulo): \"ZenithOS\";\n" +
+        "    cor_fundo: \"#0B1020\";\n" +
+        "    painel(cartao): {\n" +
+        "      largura: 340dp;\n" +
+        "      altura: 260dp;\n" +
+        "      preenchimento: 24dp;\n" +
+        "      direcao: \"vertical\";\n" +
+        "      espacamento: 8dp;\n" +
+        "      cor_fundo: \"#17243A\";\n" +
+        "      texto(marca): \"ZENITHOS\";\n" +
+        "      cor_texto: \"#57D6FF\";\n" +
+        "      texto(titulo): \"BEM-VINDO\";\n" +
+        "      cor_texto: \"#FFFFFF\";\n" +
+        "      texto(subtitulo): \"ENTRE PARA CONTINUAR\";\n" +
+        "      cor_texto: \"#AAB7CC\";\n" +
+        "      texto(rotulo_usuario): \"USUARIO\";\n" +
+        "      cor_texto: \"#AAB7CC\";\n" +
+        "      painel(campo_usuario): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 36dp;\n" +
+        "        preenchimento: 8dp;\n" +
+        "        cor_fundo: \"#0B1020\";\n" +
+        "        texto(placeholder_usuario): \"DIGITE SEU USUARIO\";\n" +
+        "        cor_texto: \"#FFFFFF\";\n" +
+        "      };\n" +
+        "      texto(rotulo_senha): \"SENHA\";\n" +
+        "      cor_texto: \"#AAB7CC\";\n" +
+        "      painel(campo_senha): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 36dp;\n" +
+        "        preenchimento: 8dp;\n" +
+        "        cor_fundo: \"#0B1020\";\n" +
+        "        texto(placeholder_senha): \"********\";\n" +
+        "        cor_texto: \"#FFFFFF\";\n" +
+        "      };\n" +
+        "      botao(entrar): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 40dp;\n" +
+        "        cor_fundo: \"#2F80ED\";\n" +
+        "        cor_texto: \"#FFFFFF\";\n" +
+        "        texto: \"ENTRAR\";\n" +
+        "      };\n" +
+        "    };\n" +
         "  };\n" +
         "};";
 
@@ -8528,8 +8568,8 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     // Render at 3x logical scale so the 5x7 NML glyphs are readable on screen.
     // Layout coordinates use milli-dp; keep the surface logical viewport
     // in the same unit while rendering at 3 physical pixels per logical dp.
-    var largura_logica: u64 = informacoes[1] * 1000 / 3;
-    var altura_logica: u64 = informacoes[2] * 1000 / 3;
+    var largura_logica: u64 = informacoes[1] * 1000 / 2;
+    var altura_logica: u64 = informacoes[2] * 1000 / 2;
     se (largura_logica == 0 ou altura_logica == 0): { retornar -6; };
 
     var layout: NmlLayoutResult = nml_layout_calcular_ir(
@@ -8541,7 +8581,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
 
     // Refuse to present a blank frame if the title was not measured.
     var titulo_id: u64 = nml_layout_buscar_id_por_texto(
-        layout.root, "texto", "ZenithOS"
+        layout.root, "texto", "BEM-VINDO"
     );
     se (titulo_id == 0): { retornar -11; };
     var titulo_caixa: NmlLayoutBox = nml_graphics_buscar_caixa(
@@ -8562,7 +8602,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     se (nao backend.ok): { retornar -8; };
     var render: NmlGraphicsResult = nml_graphics_renderizar(layout, backend.context);
     se (nao render.ok): { retornar -9; };
-    se (nml_graphics_contar_cor(render.context.surface, 4279900698) == 0): {
+    se (nml_graphics_contar_cor(render.context.surface, 4294967295) == 0): {
         retornar -13;
     };
     var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
