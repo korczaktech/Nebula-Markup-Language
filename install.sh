@@ -51,6 +51,23 @@ NML_HOME="${NML_HOME:-@INSTALL_DIR@}"
 case "${1:-}" in
   nsl) shift; exec "$NML_HOME/bin/nsl" "$@" ;;
   build) shift; exec "$NML_HOME/tools/build-app.sh" "$@" ;;
+  preview)
+    shift
+    [[ $# -ge 4 ]] || { echo "Uso: nml preview <arquivo.nml> <arquivo.nslir|-> <largura> <altura> [saida.ppm]" >&2; exit 2; }
+    NML_FILE="$1"; STYLE_IR="$2"; WIDTH="$3"; HEIGHT="$4"; OUTPUT="${5:-preview.ppm}"
+    "$NML_HOME/bin/nml" render "$NML_FILE" "$STYLE_IR" "$WIDTH" "$HEIGHT" > "$OUTPUT"
+    if command -v xdg-open >/dev/null 2>&1; then
+      xdg-open "$OUTPUT" >/dev/null 2>&1 &
+    else
+      echo "[NML] preview salvo em $OUTPUT (instale xdg-utils para abrir automaticamente)."
+    fi
+    exit 0
+    ;;
+  help|--help|-h)
+    "$NML_HOME/bin/nml" "$@"
+    printf '%s\\n' "Launcher: nml build <projeto.nsl> ... | nml preview <arquivo.nml> <arquivo.nslir|-> <largura> <altura> [saida.ppm]"
+    exit 0
+    ;;
   uninstall)
     rm -rf "$NML_HOME"
     rm -f -- "$0" "@BIN_DIR@/nsl"
