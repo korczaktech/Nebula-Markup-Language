@@ -361,10 +361,10 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
             diagnostics = nml_web_diagnosticos_atuais
         );
     };
-    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
+    var titulo_pagina: texto = nml_web_titulo(analise.root);\n    se (titulo_pagina == ""): { titulo_pagina = "NML"; };\n    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
         "<meta charset=\"utf-8\">\n" +
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-        "<title>NML</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
+        "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
         "</head>\n<body>\n" + corpo + "\n</body>\n</html>\n";
     retornar NmlWebResult(
         ok = verdadeiro, html = html, css = nml_web_css_atual, diagnostics = []
