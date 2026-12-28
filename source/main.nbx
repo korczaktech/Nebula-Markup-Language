@@ -6340,9 +6340,7 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     se (total == 2 e argumentos[0] == "check"): {
         var documento: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento.ok): { retornar 1; };
-        var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
-        se (nao ir.ok): { nml_cli_mostrar_diagnosticos(ir.diagnostics); retornar 1; };
-        exibir_linha("NML: documento validado; nós IR: " + texto_de_u64(ir.node_count));
+        exibir_linha("NML: documento validado.");
         retornar 0;
     };
     se (total == 2 e argumentos[0] == "elements"): {
