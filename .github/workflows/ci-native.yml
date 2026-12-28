@@ -50,12 +50,20 @@ jobs:
           cp -a external/NSL/source/nsl_*.nbx source/
           nebula check source/nml_integrated_runtime.nbx
           nebula check source/nml_integrated_runtime_test.nbx
-          integrated_output="$(nebula run source/nml_integrated_runtime_test.nbx)"
+          set +e
+          integrated_output="$(nebula run source/nml_integrated_runtime_test.nbx 2>&1)"
+          integrated_status=$?
+          set -e
           echo "$integrated_output"
+          if [[ "$integrated_status" -ne 0 ]]; then exit "$integrated_status"; fi
           echo "$integrated_output" | grep -q "NML_INTEGRATED_FRAME_OK"
           nebula check source/integrated_demo.nbx
-          integrated_demo_output="$(nebula run source/integrated_demo.nbx)"
+          set +e
+          integrated_demo_output="$(nebula run source/integrated_demo.nbx 2>&1)"
+          integrated_demo_status=$?
+          set -e
           echo "$integrated_demo_output"
+          if [[ "$integrated_demo_status" -ne 0 ]]; then exit "$integrated_demo_status"; fi
           echo "$integrated_demo_output" | grep -q "NML-INTEGRATED-RUNTIME-PASS"
           python3 -m py_compile tools/merge-style-ir.py
           bash -n tools/build-app.sh tests/test-build-app.sh
