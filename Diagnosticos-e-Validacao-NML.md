@@ -70,6 +70,7 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-SEM-005 | erro | propriedade incompatível |
 | NML-SEM-006 | erro | componente não registrado ou identificador de componente ambíguo |
 | NML-SEM-007 | erro | ciclo de instanciação de componentes |
+| NML-SEM-008 | aviso | propriedade não declarada em esquema extensível |
 | NML-TYP-001 | erro | tipo declarado incompatível com conteúdo |
 | NML-TYP-002 | erro | operação entre tipos incompatíveis |
 | NML-TYP-003 | erro | valor fora do intervalo |
