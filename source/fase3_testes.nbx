@@ -3,6 +3,7 @@ importar web(nml_web_converter_fonte);
 importar biblioteca_padrao(nml_stdlib_versao);
 importar biblioteca_padrao(nml_stdlib_modulos);
 importar biblioteca_padrao(nml_stdlib_modulo_suportado);
+importar biblioteca_padrao(nml_stdlib_registrar);
 importar runtime_texto(contem_texto);
 importar sistema(arquivo_existe_no_sistema);
 importar sistema(ler_arquivo);
@@ -16,6 +17,8 @@ importar stdlib_recursos(nml_recurso_resolver);
 importar stdlib_texto(nml_texto_escapar_html);
 
 publico funcao principal() -> i64: {
+    nml_stdlib_registrar();
+    nml_stdlib_registrar();
     se (nml_stdlib_versao() != "1.0.0"): {
         retornar 1;
     };
