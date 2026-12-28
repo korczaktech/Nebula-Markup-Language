@@ -24,7 +24,7 @@ Entregas:
 - lexer, parser e AST;
 - validação sintática e semântica, com esquemas fechados e extensíveis;
 - resolução de referências e importações;
-- diagnósticos;
+- diagnósticos com localização e códigos estáveis;
 - testes de conformidade;
 - integração com o ecossistema Nebula.
 
