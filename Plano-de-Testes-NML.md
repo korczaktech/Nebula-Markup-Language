@@ -176,7 +176,7 @@ Critério: uma aplicação deve ser construída, exibida e atualizada no ambient
 
 ## 5. Fase 3 — Biblioteca e ecossistema
 
-**Status: todos os testes da Fase 3 passaram na CI — 100%.** Run de aceitação: [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933).
+**Status: todos os testes da Fase 3 passaram na CI — 100%.** Run de aceitação: [#52291524230](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52291524230).
 
 ### Biblioteca padrão
 STD-001 catálogo versionado lista os módulos oficiais.
