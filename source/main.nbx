@@ -3073,6 +3073,41 @@ funcao principal() -> i32: {
     };
     nml_limpar_esquemas_elementos();
 
+    var resultado_caractere_invalido: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { valor(x): $; };"
+    );
+    se (resultado_caractere_invalido.ok ou
+        resultado_caractere_invalido.diagnostic.code != "NML-LEX-001"): {
+        exibir_linha("FALHA: caractere invalido.");
+        retornar 78;
+    };
+
+    var resultado_texto_nao_terminado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { texto(x): \"sem fechar"
+    );
+    se (resultado_texto_nao_terminado.ok ou
+        resultado_texto_nao_terminado.diagnostic.code != "NML-LEX-002"): {
+        exibir_linha("FALHA: texto nao terminado.");
+        retornar 79;
+    };
+
+    var resultado_comentario_nao_terminado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { /* sem fechar"
+    );
+    se (resultado_comentario_nao_terminado.ok ou
+        resultado_comentario_nao_terminado.diagnostic.code != "NML-LEX-004"): {
+        exibir_linha("FALHA: comentario nao terminado.");
+        retornar 80;
+    };
+
+    var resultado_metadado_fora_raiz: NmlResult = nml_analisar(
+        "nml raiz(t): { janela(j): { arquivo(unico): \"interno\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_metadado_fora_raiz, "NML-STR-004")): {
+        exibir_linha("FALHA: metadado fora da raiz.");
+        retornar 81;
+    };
+
     var resultado_qualificador_invalido: NmlResult = nml_analisar(
         "nml raiz(t): { arquivo(qualquer): \"a.nml\"; };"
     );
