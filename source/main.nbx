@@ -548,7 +548,7 @@ funcao nml_lex_texto() -> vazio: {
                 caso 't': { valor = valor + "\t"; };
                 caso '"': { valor = valor + nml_car_para_texto('"'); };
                 caso '\\': { valor = valor + "\\"; };
-                cor_padrao: {
+                padrao: {
                     nml_lex_falhar("NML-LEX-003", "Escape desconhecido.", linha_inicio, coluna_inicio);
                 };
             };
@@ -775,7 +775,7 @@ funcao nml_parser_precedencia(operador: texto) -> u64: {
         caso "*": { retornar 7; };
         caso "/": { retornar 7; };
         caso "%": { retornar 7; };
-        cor_padrao: { retornar 0; };
+        padrao: { retornar 0; };
     };
 };
 
@@ -1379,7 +1379,7 @@ funcao nml_validacao_tipo_conhecido(tipo: texto) -> booleano: {
         caso "objeto": { retornar verdadeiro; };
         caso "expressao": { retornar verdadeiro; };
         caso "referencia": { retornar verdadeiro; };
-        cor_padrao: { retornar falso; };
+        padrao: { retornar falso; };
     };
 };
 
@@ -1584,7 +1584,7 @@ funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano
         caso "objeto": { retornar conteudo.kind == "object"; };
         caso "expressao": { retornar conteudo.kind == "expression"; };
         caso "referencia": { retornar conteudo.kind == "reference"; };
-        cor_padrao: { retornar falso; };
+        padrao: { retornar falso; };
     };
 };
 
@@ -2072,7 +2072,7 @@ funcao nml_validacao_componentes_parametros(instancia: NmlNode, componente: NmlN
                     obrigatorio = falso;
                 };
             };
-            var busca_cor_padrao: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "cor_padrao");
+            var busca_padrao: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "cor_padrao");
             se (busca_cor_padrao.found): { obrigatorio = falso; };
             var valor_passado: NmlLookup = nml_validacao_propriedade_buscar(parametros_instancia, declaracao_parametro.name);
             se (nao valor_passado.found e obrigatorio): {
@@ -2553,7 +2553,7 @@ funcao nml_ir_opcode_para_ast(tipo: texto) -> texto: {
         caso "conditional": { retornar "conditional_block"; };
         caso "else": { retornar "else_branch"; };
         caso "for": { retornar "iterate_collection"; };
-        cor_padrao: { retornar ""; };
+        padrao: { retornar ""; };
     };
 };
 
@@ -3898,7 +3898,7 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
                     caso '7': { fracao = fracao + 7; };
                     caso '8': { fracao = fracao + 8; };
                     caso '9': { fracao = fracao + 9; };
-                    cor_padrao: { retornar falso; };
+                    padrao: { retornar falso; };
                 };
                 casas_decimais = casas_decimais + 1;
             };
@@ -3916,7 +3916,7 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
                     caso '7': { digito = 7; };
                     caso '8': { digito = 8; };
                     caso '9': { digito = 9; };
-                    cor_padrao: { retornar falso; };
+                    padrao: { retornar falso; };
                 };
                 inteiro = inteiro * 10 + digito;
             };
@@ -3977,7 +3977,7 @@ funcao nml_layout_numero_milli(valor: texto) -> u64: {
                     caso '7': { digito = 7; };
                     caso '8': { digito = 8; };
                     caso '9': { digito = 9; };
-                    cor_padrao: { digito = 0; };
+                    padrao: { digito = 0; };
                 };
                 se (nao decimal): {
                     inteiro = inteiro * 10 + digito;
@@ -4901,7 +4901,7 @@ funcao nml_graphics_hex(c: car) -> u64: {
     retornar 99;
 };
 
-publico funcao nml_graphics_cor(valor: texto, cor_padrao: u32) -> u32: {
+publico funcao nml_graphics_cor(valor: texto, padrao: u32) -> u32: {
     se (nml_tamanho_bytes(valor) != 7 ou nml_caractere_em_byte(valor, 0) != '#'): {
         retornar cor_padrao;
     };
