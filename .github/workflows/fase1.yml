@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "source/**"
+      - "examples/**"
       - "testes/**"
       - ".github/workflows/fase1.yml"
       - "*.md"
@@ -48,6 +49,15 @@ jobs:
       - name: Gerar o executor de testes da NML
         run: |
           nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-testes.c"
+
+      - name: Validar aplicacao demonstrativa ZenithOS
+        run: |
+          nebula check source/zenith_demo.nbx
+
+      - name: Gerar e compilar aplicacao demonstrativa
+        run: |
+          nebula emit-c source/zenith_demo.nbx -o "$RUNNER_TEMP/nml-zenith-demo.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nml-zenith-demo.c" -o "$RUNNER_TEMP/nml-zenith-demo" -lm
 
       - name: Compilar e executar testes da NML
         run: |
