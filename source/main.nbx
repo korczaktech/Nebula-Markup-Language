@@ -3273,7 +3273,7 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
         nao nml_layout_medida_valida(no.padding) ou
         nao nml_layout_medida_valida(no.spacing) ou
         nao nml_layout_medida_valida(no.offset_x) ou
-        nao nml_layout_medida_valida(no.offset_y) or
+        nao nml_layout_medida_valida(no.offset_y) ou
         (no.aspect_ratio != "" e
             (nao nml_layout_medida_valida(no.aspect_ratio) ou
              nml_layout_numero_milli(no.aspect_ratio) == 0))): {
@@ -4800,6 +4800,74 @@ funcao principal() -> i32: {
         arvore_heranca.offset_x != "5dp"): {
         exibir_linha("FALHA: propagacao de propriedades visuais.");
         retornar 118;
+    };
+
+    // LAY-005: fluxo vertical, sobreposicao e medicao intrinseca por filhos.
+    var filho_coluna_a: NmlLayoutNode = NmlLayoutNode(
+        id = 12, parent_id = 11, tag = "texto", name = "a",
+        width = "20dp", height = "30dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var filho_coluna_b: NmlLayoutNode = NmlLayoutNode(
+        id = 13, parent_id = 11, tag = "texto", name = "b",
+        width = "40dp", height = "50dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_coluna: NmlLayoutNode = NmlLayoutNode(
+        id = 11, parent_id = 0, tag = "coluna", name = "coluna",
+        width = "100dp", height = "300dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "10dp",
+        direction = "vertical", alignment = "centro", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_coluna_a, filho_coluna_b]
+    );
+    var medida_coluna: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_coluna, 800000, 600000, 1000, 0
+    );
+    var resultado_coluna: NmlLayoutResult = nml_layout_calcular(
+        layout_coluna, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 1000)
+    );
+    se (nao medida_coluna.ok ou medida_coluna.width != 40000 ou
+        medida_coluna.height != 90000 ou nao resultado_coluna.ok ou
+        resultado_coluna.root.children[0].x != 40000 ou
+        resultado_coluna.root.children[0].y != 0 ou
+        resultado_coluna.root.children[1].x != 30000 ou
+        resultado_coluna.root.children[1].y != 40000): {
+        exibir_linha("FALHA: medicao intrinseca e fluxo vertical.");
+        retornar 119;
+    };
+
+    var filho_sobreposto: NmlLayoutNode = filho_coluna_a;
+    filho_sobreposto.id = 22;
+    filho_sobreposto.parent_id = 21;
+    var layout_sobreposicao: NmlLayoutNode = NmlLayoutNode(
+        id = 21, parent_id = 0, tag = "painel", name = "sobreposicao",
+        width = "100dp", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "centro", distribution = "centro",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_sobreposto]
+    );
+    var resultado_sobreposicao: NmlLayoutResult = nml_layout_calcular(
+        layout_sobreposicao, NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_sobreposicao.ok ou
+        resultado_sobreposicao.root.children[0].x != 40000 ou
+        resultado_sobreposicao.root.children[0].y != 35000): {
+        exibir_linha("FALHA: posicionamento em sobreposicao.");
+        retornar 120;
     };
 
     exibir_linha("NML_TESTES_OK");
