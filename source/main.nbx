@@ -42,13 +42,113 @@ publico funcao nml_digito(valor: car) -> booleano: {
 };
 
 publico funcao nml_letra(valor: car) -> booleano: {
-    retornar (valor >= 'a' e valor <= 'z') ou
-        (valor >= 'A' e valor <= 'Z') ou valor == '_';
+    retornar valor == 'a' ou
+        valor == 'b' ou
+        valor == 'c' ou
+        valor == 'd' ou
+        valor == 'e' ou
+        valor == 'f' ou
+        valor == 'g' ou
+        valor == 'h' ou
+        valor == 'i' ou
+        valor == 'j' ou
+        valor == 'k' ou
+        valor == 'l' ou
+        valor == 'm' ou
+        valor == 'n' ou
+        valor == 'o' ou
+        valor == 'p' ou
+        valor == 'q' ou
+        valor == 'r' ou
+        valor == 's' ou
+        valor == 't' ou
+        valor == 'u' ou
+        valor == 'v' ou
+        valor == 'w' ou
+        valor == 'x' ou
+        valor == 'y' ou
+        valor == 'z' ou
+        valor == 'A' ou
+        valor == 'B' ou
+        valor == 'C' ou
+        valor == 'D' ou
+        valor == 'E' ou
+        valor == 'F' ou
+        valor == 'G' ou
+        valor == 'H' ou
+        valor == 'I' ou
+        valor == 'J' ou
+        valor == 'K' ou
+        valor == 'L' ou
+        valor == 'M' ou
+        valor == 'N' ou
+        valor == 'O' ou
+        valor == 'P' ou
+        valor == 'Q' ou
+        valor == 'R' ou
+        valor == 'S' ou
+        valor == 'T' ou
+        valor == 'U' ou
+        valor == 'V' ou
+        valor == 'W' ou
+        valor == 'X' ou
+        valor == 'Y' ou
+        valor == 'Z' ou valor == '_';
 };
 
 publico funcao nml_alfabetico(valor: car) -> booleano: {
-    retornar (valor >= 'a' e valor <= 'z') ou
-        (valor >= 'A' e valor <= 'Z');
+    retornar valor == 'a' ou
+        valor == 'b' ou
+        valor == 'c' ou
+        valor == 'd' ou
+        valor == 'e' ou
+        valor == 'f' ou
+        valor == 'g' ou
+        valor == 'h' ou
+        valor == 'i' ou
+        valor == 'j' ou
+        valor == 'k' ou
+        valor == 'l' ou
+        valor == 'm' ou
+        valor == 'n' ou
+        valor == 'o' ou
+        valor == 'p' ou
+        valor == 'q' ou
+        valor == 'r' ou
+        valor == 's' ou
+        valor == 't' ou
+        valor == 'u' ou
+        valor == 'v' ou
+        valor == 'w' ou
+        valor == 'x' ou
+        valor == 'y' ou
+        valor == 'z' ou
+        valor == 'A' ou
+        valor == 'B' ou
+        valor == 'C' ou
+        valor == 'D' ou
+        valor == 'E' ou
+        valor == 'F' ou
+        valor == 'G' ou
+        valor == 'H' ou
+        valor == 'I' ou
+        valor == 'J' ou
+        valor == 'K' ou
+        valor == 'L' ou
+        valor == 'M' ou
+        valor == 'N' ou
+        valor == 'O' ou
+        valor == 'P' ou
+        valor == 'Q' ou
+        valor == 'R' ou
+        valor == 'S' ou
+        valor == 'T' ou
+        valor == 'U' ou
+        valor == 'V' ou
+        valor == 'W' ou
+        valor == 'X' ou
+        valor == 'Y' ou
+        valor == 'Z';
 };
 
 publico funcao nml_identificador_continuacao(valor: car) -> booleano: {
