@@ -5649,15 +5649,22 @@ funcao principal() -> i32: {
         "posicao_x: 3dp; posicao_y: 6dp;" +
         "}; };"
     );
+    se (nao documento_todas_propriedades_layout.ok): {
+        exibir_linha("FALHA: documento de propriedades visuais foi rejeitado.");
+        retornar 134;
+    };
     var ir_todas_propriedades_layout: NmlIRDocument = nml_ir_compilar_resultado(
         documento_todas_propriedades_layout
     );
+    se (nao ir_todas_propriedades_layout.ok ou
+        nml_ir_contar_filhos(ir_todas_propriedades_layout.root.children) == 0): {
+        exibir_linha("FALHA: IR de propriedades visuais nao foi produzida.");
+        retornar 134;
+    };
     var modelo_todas_propriedades_layout: NmlLayoutNode = nml_layout_converter_ir(
         ir_todas_propriedades_layout.root.children[0]
     );
-    se (nao documento_todas_propriedades_layout.ok ou
-        nao ir_todas_propriedades_layout.ok ou
-        modelo_todas_propriedades_layout.width != "200dp" ou
+    se (modelo_todas_propriedades_layout.width != "200dp" ou
         modelo_todas_propriedades_layout.height != "100dp" ou
         modelo_todas_propriedades_layout.min_width != "10dp" ou
         modelo_todas_propriedades_layout.max_width != "190dp" ou
