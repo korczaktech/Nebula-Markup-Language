@@ -8870,7 +8870,7 @@ publico funcao nml_zenithos_renderizar_arquivo(
         retornar -21;
     };
     var informacoes: lista_u64 = graphics_info();
-    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 or
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 ou
         informacoes[1] * informacoes[2] > 1048576): {
         retornar -22;
     };
