@@ -3038,6 +3038,13 @@ publico estrutura NmlLayoutNode: {
     children: lista_NmlLayoutNode;
 };
 
+estrutura NmlLayoutValidationWalk: {
+    ok: booleano,
+    node_count: u64,
+    seen_ids: lista_texto,
+    diagnostics: lista_NmlDiagnostic;
+};
+
 publico estrutura NmlLayoutBox: {
     id: u64,
     parent_id: u64,
@@ -3309,30 +3316,36 @@ funcao nml_layout_medida(
     retornar numero;
 };
 
-funcao nml_layout_contar_id(no: NmlLayoutNode, alvo: u64, profundidade: u64) -> u64: {
-    se (profundidade > 512): { retornar 0; };
-    var total: u64 = 0;
-    se (no.id == alvo): { total = 1; };
-    para (filho_id em no.children): {
-        total = total + nml_layout_contar_id(filho_id, alvo, profundidade + 1);
-    };
-    retornar total;
-};
-
 funcao nml_layout_validar_no(
     no: NmlLayoutNode,
-    raiz: NmlLayoutNode,
     pai: u64,
-    profundidade: u64
-) -> lista_NmlDiagnostic: {
+    profundidade: u64,
+    vistos: lista_texto
+) -> NmlLayoutValidationWalk: {
     var diagnosticos: lista_NmlDiagnostic = [];
+    var ids: lista_texto = vistos;
+    var quantidade: u64 = 1;
     se (profundidade > 512): {
-        retornar [nml_layout_diagnostico("NML-LAY-001", "Profundidade maxima da arvore visual excedida.")];
+        retornar NmlLayoutValidationWalk(
+            ok = falso, node_count = 0, seen_ids = vistos,
+            diagnostics = [nml_layout_diagnostico(
+                "NML-LAY-001", "Profundidade maxima da arvore visual excedida."
+            )]
+        );
     };
-    se (no.id == 0 ou no.parent_id != pai ou nml_layout_contar_id(raiz, no.id, 0) > 1): {
+    se (no.id == 0 ou no.parent_id != pai): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
-            "NML-LAY-002", "Identidade duplicada ou relacao pai-filho invalida na arvore visual."
+            "NML-LAY-002", "Identidade ou relacao pai-filho invalida na arvore visual."
         )];
+    };
+    var id_texto: texto = texto_de_u64(no.id);
+    se (nml_validacao_contem(ids, id_texto)): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-002", "Identidade duplicada na arvore visual: " + id_texto + "."
+        )];
+    };
+    senao: {
+        ids = ids + [id_texto];
     };
     se (nao nml_layout_elemento_visual(no.tag)): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
@@ -3374,11 +3387,17 @@ funcao nml_layout_validar_no(
         )];
     };
     para (filho_layout em no.children): {
-        diagnosticos = diagnosticos + nml_layout_validar_no(
-            filho_layout, raiz, no.id, profundidade + 1
+        var validacao_filho: NmlLayoutValidationWalk = nml_layout_validar_no(
+            filho_layout, no.id, profundidade + 1, ids
         );
+        ids = validacao_filho.seen_ids;
+        quantidade = quantidade + validacao_filho.node_count;
+        diagnosticos = diagnosticos + validacao_filho.diagnostics;
     };
-    retornar diagnosticos;
+    retornar NmlLayoutValidationWalk(
+        ok = nml_contar_diagnosticos(diagnosticos) == 0,
+        node_count = quantidade, seen_ids = ids, diagnostics = diagnosticos
+    );
 };
 
 funcao nml_layout_aplicar_heranca(
@@ -3464,6 +3483,16 @@ funcao nml_layout_medida_intrinseca(
             "NML-LAY-011", "min_altura nao pode ser maior que max_altura."
         )];
         max_altura_referencia = min_altura_referencia;
+    };
+    se (largura_base_referencia >= 1000000000000 ou
+        altura_base_referencia >= 1000000000000 ou
+        min_largura_referencia >= 1000000000000 ou
+        max_largura_referencia >= 1000000000000 ou
+        min_altura_referencia >= 1000000000000 ou
+        max_altura_referencia >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Restricao ou referencia dimensional excedeu o limite numerico."
+        )];
     };
     largura_base_referencia = nml_layout_limitar(
         largura_base_referencia, min_largura_referencia, max_largura_referencia
@@ -3553,23 +3582,46 @@ funcao nml_layout_medida_intrinseca(
     var altura: u64 = nml_layout_medida(
         no.height, altura_referencia, density_milli, altura_conteudo
     );
+    se (largura >= 1000000000000 ou altura >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Dimensao solicitada excedeu o limite numerico."
+        )];
+    };
     se (no.aspect_ratio != ""): {
         var proporcao: u64 = nml_layout_numero_milli(no.aspect_ratio);
         se (proporcao > 0 e
             (no.width == "automatico" ou no.width == "") e
             no.height != "automatico" e no.height != ""): {
-            largura = nml_layout_multiplicar_seguro(altura, proporcao) / 1000;
+            var produto_largura: u64 = nml_layout_multiplicar_seguro(altura, proporcao);
+            se (produto_largura >= 1000000000000): {
+                diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                    "NML-LAY-010", "Calculo de proporcao excedeu o limite numerico."
+                )];
+            };
+            largura = produto_largura / 1000;
         };
         se (proporcao > 0 e
             (no.height == "automatico" ou no.height == "") e
             no.width != "automatico" e no.width != ""): {
-            altura = nml_layout_multiplicar_seguro(largura, 1000) / proporcao;
+            var produto_altura: u64 = nml_layout_multiplicar_seguro(largura, 1000);
+            se (produto_altura >= 1000000000000): {
+                diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                    "NML-LAY-010", "Calculo de proporcao excedeu o limite numerico."
+                )];
+            };
+            altura = produto_altura / proporcao;
         };
     };
     var min_largura: u64 = nml_layout_medida(no.min_width, largura_referencia, density_milli, 0);
     var max_largura: u64 = nml_layout_medida(no.max_width, largura_referencia, density_milli, largura_referencia);
     var min_altura: u64 = nml_layout_medida(no.min_height, altura_referencia, density_milli, 0);
     var max_altura: u64 = nml_layout_medida(no.max_height, altura_referencia, density_milli, altura_referencia);
+    se (min_largura >= 1000000000000 ou max_largura >= 1000000000000 ou
+        min_altura >= 1000000000000 ou max_altura >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Limite minimo ou maximo excedeu o limite numerico."
+        )];
+    };
     se (max_largura < min_largura): { max_largura = min_largura; };
     se (max_altura < min_altura): { max_altura = min_altura; };
     largura = nml_layout_limitar(largura, min_largura, max_largura);
@@ -3879,9 +3931,14 @@ publico funcao nml_layout_calcular(
                 "NML-LAY-008", "Viewport e densidade devem ser positivos e permanecer no limite numerico suportado."
             )]);
     };
-    var diagnosticos: lista_NmlDiagnostic = nml_layout_validar_no(raiz, raiz, 0, 0);
-    se (nml_contar_diagnosticos(diagnosticos) > 0): {
-        retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(), diagnostics = diagnosticos);
+    var validacao_arvore: NmlLayoutValidationWalk = nml_layout_validar_no(
+        raiz, 0, 0, []
+    );
+    se (nao validacao_arvore.ok): {
+        retornar NmlLayoutResult(
+            ok = falso, root = nml_layout_box_vazio(),
+            diagnostics = validacao_arvore.diagnostics
+        );
     };
     var arvore_resolvida: NmlLayoutNode = nml_layout_aplicar_heranca(
         raiz, "inicio", "inicio", "0dp"
