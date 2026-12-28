@@ -14,3 +14,11 @@ Primeira versão da biblioteca padrão e do ecossistema web opcional.
 - Preservação do pipeline nativo sem dependência de HTML.
 
 A conversão web não executa Signals, handlers, condicionais, loops, animações ou expressões dinâmicas.
+
+## Distribuição nativa NML + NSL
+
+- Adicionado workflow de release Linux x86_64 que compila os fontes NML e NSL em executáveis nativos e os empacota juntos.
+- Adicionado instalador com atualização, remoção e validação SHA-256.
+- Adicionada CI de distribuição que testa execução isolada das CLIs e a validação de Style-IR NSL pela NML.
+
+Limite: a CLI distribuída cobre validação, enumeração de elementos e compatibilidade de Style-IR. O empacotador de aplicações finais e o adaptador gráfico host para renderização fora do ZenithOS ainda não estão implementados.
