@@ -51,6 +51,11 @@ jobs:
           nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-testes.c"
           grep -q "nebula_lista_anexar_valor_u64" "$RUNNER_TEMP/nml-testes.c"
 
+      - name: Validar biblioteca padrao e conversor web
+        run: |
+          nebula check source/biblioteca_padrao.nbx
+          nebula check source/web.nbx
+
       - name: Validar aplicacao demonstrativa ZenithOS
         run: |
           nebula check source/zenith_demo.nbx
