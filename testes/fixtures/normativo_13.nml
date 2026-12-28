@@ -1,0 +1,18 @@
+nml raiz(aceitacao_13): {
+componente(botao_acao): {
+    parametro(rotulo): {
+        tipo: texto;
+    };
+
+    botao(botao_interno): {
+        texto(texto_interno): { rotulo };
+    };
+};
+
+instancia(salvar): {
+    componente: @componente.botao_acao;
+    parametros: {
+        rotulo: "Salvar";
+    };
+};
+};
