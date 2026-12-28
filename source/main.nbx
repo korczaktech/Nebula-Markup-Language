@@ -674,10 +674,25 @@ funcao nml_parser_esperar(valor: texto) -> NmlToken: {
     se (nml_parser_eh(valor)): {
         retornar nml_parser_avancar();
     };
-    nml_parser_falhar(
-        "NML-SYN-001",
-        "Esperado '" + valor + "', encontrado '" + nml_parser_atual().value + "'."
-    );
+    var codigo: texto = "NML-SYN-001";
+    var mensagem: texto = "Esperado '" + valor + "', encontrado '" + nml_parser_atual().value + "'.";
+    se (valor == ")"): {
+        codigo = "NML-SYN-006";
+        mensagem = "Fechamento de parametros ')' esperado.";
+    };
+    se (valor == ";"): {
+        codigo = "NML-SYN-007";
+        mensagem = "Terminador ';' obrigatorio ausente.";
+    };
+    se (valor == "}"): {
+        codigo = "NML-SYN-008";
+        mensagem = "Fechamento de bloco '}' esperado.";
+    };
+    se (valor == ":"): {
+        codigo = "NML-SYN-009";
+        mensagem = "Separador ':' esperado.";
+    };
+    nml_parser_falhar(codigo, mensagem);
     retornar nml_parser_atual();
 };
 
