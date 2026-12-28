@@ -359,7 +359,7 @@ tela(perfil): {
     titulo: "Perfil";
 };
 
-rota(perfil): {
+rota(perfil_rota): {
     destino: @perfil;
     parametro: usuario_id;
 };
