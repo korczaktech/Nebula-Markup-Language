@@ -147,3 +147,5 @@ A suíte negativa cobre, entre outros pontos, raiz ausente ou duplicada, conteú
 O workflow instala Nebula pelo instalador oficial e compila o executor de testes da NML. A compilação C11 é exclusivamente o mecanismo de execução do harness de testes, não um backend de produto da NML.
 
 Os testes também verificam esquemas fechados (propriedade desconhecida como erro) e extensíveis (propriedade desconhecida como aviso sem invalidar o documento).
+
+A suíte também valida tipos de propriedades registrados pelo esquema do elemento, rejeitando valores incompatíveis com o contrato do hospedeiro.
