@@ -133,31 +133,34 @@ publico funcao principal() -> i64: {
 
     var contexto_grafico: NmlGraphicsContext = render.context;
     var contexto_reativo: NmlReactiveContext = teclado.context;
-    enquanto (verdadeiro): {
+    var tentativas: u64 = 0;
+    var recebeu_evento: booleano = falso;
+    enquanto (tentativas < 1024 e nao recebeu_evento): {
         var entrada: NmlGraphicsInputResult = nml_graphics_backend_entrada_zenithos(
             layout, contexto_grafico, contexto_reativo, id_botao
         );
-        se (entrada.ok): {
-            se (entrada.target_element_id != 0): {
-                var atualizado: NmlReactiveResult = nml_reactive_atualizar(
-                    entrada.context
-                );
-                se (atualizado.ok): {
-                    var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
-                        layout, contexto_grafico, atualizado.context
-                    );
-                    se (novo_frame.ok): {
-                        contexto_grafico = novo_frame.context;
-                        var nova_apresentacao: NmlGraphicsPresentResult =
-                            nml_graphics_backend_apresentar(contexto_grafico);
-                    };
-                    contexto_reativo = atualizado.context;
-                };
-            }; senao: {
-                contexto_reativo = entrada.context;
-            };
+        se (nao entrada.ok): { retornar -18; };
+        se (entrada.target_element_id != 0): {
+            var atualizado: NmlReactiveResult = nml_reactive_atualizar(
+                entrada.context
+            );
+            se (nao atualizado.ok): { retornar -19; };
+            var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
+                layout, contexto_grafico, atualizado.context
+            );
+            se (nao novo_frame.ok): { retornar -20; };
+            contexto_grafico = novo_frame.context;
+            var nova_apresentacao: NmlGraphicsPresentResult =
+                nml_graphics_backend_apresentar(contexto_grafico);
+            se (nao nova_apresentacao.ok): { retornar -21; };
+            contexto_reativo = atualizado.context;
+            recebeu_evento = verdadeiro;
+        }; senao: {
+            contexto_reativo = entrada.context;
         };
+        tentativas = tentativas + 1;
         graphics_yield();
     };
+    se (nao recebeu_evento): { retornar -22; };
     retornar 0;
 };
