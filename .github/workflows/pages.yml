@@ -30,7 +30,7 @@ jobs:
           cd external/NebulaCompiler
           test -x build/nebula-stage2
           build/nebula-stage2 check source/main.nbx
-          build/nebula-stage2 emit-c --no-opt source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
           chmod 0755 "$RUNNER_TEMP/nebula"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
@@ -43,7 +43,7 @@ jobs:
       - name: Gerar site HTML5 e CSS
         run: |
           mkdir -p build/site
-          nebula emit-c --no-opt source/site_web_build.nbx -o "$RUNNER_TEMP/nml-site-build.c"
+          nebula emit-c source/site_web_build.nbx -o "$RUNNER_TEMP/nml-site-build.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-site-build.c" -o "$RUNNER_TEMP/nml-site-build" -lm
           "$RUNNER_TEMP/nml-site-build"
           test -s build/site/index.html

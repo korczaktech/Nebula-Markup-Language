@@ -43,7 +43,7 @@ jobs:
           cd external/NebulaCompiler
           test -x build/nebula-stage2
           build/nebula-stage2 check source/main.nbx
-          build/nebula-stage2 emit-c --no-opt source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
           chmod 0755 "$RUNNER_TEMP/nebula"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
@@ -56,7 +56,7 @@ jobs:
 
       - name: Gerar o executor de testes da NML
         run: |
-          nebula emit-c --no-opt source/main.nbx -o "$RUNNER_TEMP/nml-testes.c"
+          nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-testes.c" --no-opt
           grep -q "nebula_lista_anexar_valor_u64" "$RUNNER_TEMP/nml-testes.c"
 
       - name: Validar biblioteca padrao e conversor web
@@ -75,14 +75,14 @@ jobs:
 
       - name: Gerar e compilar aplicacao demonstrativa
         run: |
-          nebula emit-c --no-opt source/zenith_demo.nbx -o "$RUNNER_TEMP/nml-zenith-demo.c"
+          nebula emit-c source/zenith_demo.nbx -o "$RUNNER_TEMP/nml-zenith-demo.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-zenith-demo.c" -o "$RUNNER_TEMP/nml-zenith-demo" -lm
           cc -std=c11 -O2 -D__ZENITHOS__ -c "$RUNNER_TEMP/nml-zenith-demo.c" -o "$RUNNER_TEMP/nml-zenith-demo-zenith.o"
 
       - name: Compilar e executar testes da Fase 3
         run: |
           mkdir -p build/fase3-site
-          nebula emit-c --no-opt source/fase3_testes.nbx -o "$RUNNER_TEMP/nml-fase3-testes.c"
+          nebula emit-c source/fase3_testes.nbx -o "$RUNNER_TEMP/nml-fase3-testes.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase3-testes.c" -o "$RUNNER_TEMP/nml-fase3-testes" -lm
           saida_fase3="$("$RUNNER_TEMP/nml-fase3-testes" 2>&1)"
           echo "$saida_fase3"
@@ -91,7 +91,7 @@ jobs:
       - name: Validar geracao de artefatos estaticos
         run: |
           mkdir -p build/site
-          nebula emit-c --no-opt source/site_web_build.nbx -o "$RUNNER_TEMP/nml-site-build.c"
+          nebula emit-c source/site_web_build.nbx -o "$RUNNER_TEMP/nml-site-build.c" --no-opt
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-site-build.c" -o "$RUNNER_TEMP/nml-site-build" -lm
           "$RUNNER_TEMP/nml-site-build"
           test -s build/site/index.html
