@@ -2119,7 +2119,6 @@ funcao nml_validacao_componentes_visitar(no: NmlNode) -> vazio: {
                                 );
                             };
                             senao: {
-                                nml_validacao_componentes_parametros(no, componente_encontrado.node);
                                 se (nao nml_validacao_contem(nml_componentes_visitados, nome_componente)): {
                                     var ativos_anteriores: lista_texto = nml_componentes_ativos;
                                     nml_componentes_ativos = nml_componentes_ativos + [nome_componente];
@@ -2139,11 +2138,31 @@ funcao nml_validacao_componentes_visitar(no: NmlNode) -> vazio: {
     };
 };
 
+funcao nml_validacao_componentes_instancias(no: NmlNode) -> vazio: {
+    se (no.kind == "element" e no.value == "instancia"): {
+        var busca_componente_instancia: NmlLookup = nml_validacao_propriedade_buscar(no, "componente");
+        se (busca_componente_instancia.found e nml_contar_nos(busca_componente_instancia.node.children) > 0): {
+            var referencia_componente: NmlNode = busca_componente_instancia.node.children[0];
+            se (referencia_componente.kind == "reference"): {
+                var nome_componente_instancia: texto = nml_validacao_nome_final(referencia_componente.name);
+                var componente_instancia: NmlLookup = nml_validacao_componente_buscar(nome_componente_instancia);
+                se (componente_instancia.found e componente_instancia.matches == 1): {
+                    nml_validacao_componentes_parametros(no, componente_instancia.node);
+                };
+            };
+        };
+    };
+    para (filho_instancia_documento em no.children): {
+        nml_validacao_componentes_instancias(filho_instancia_documento);
+    };
+};
+
 funcao nml_validacao_componentes_analisar(documento: NmlNode) -> vazio: {
     nml_componentes_registrados = [];
     nml_componentes_visitados = [];
     nml_componentes_ativos = [];
     nml_validacao_componentes_coletar(documento);
+    nml_validacao_componentes_instancias(documento);
     para (componente_raiz em nml_componentes_registrados): {
         se (nao nml_validacao_contem(nml_componentes_visitados, componente_raiz.name)): {
             nml_componentes_ativos = [componente_raiz.name];
