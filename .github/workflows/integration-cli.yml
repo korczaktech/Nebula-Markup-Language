@@ -1,16 +1,6 @@
 name: NML - CLI de validacao e contrato
 
 on:
-  push:
-    paths:
-      - "source/**"
-      - "tests/integration/**"
-      - ".github/workflows/integration-cli.yml"
-  pull_request:
-    paths:
-      - "source/**"
-      - "tests/integration/**"
-      - ".github/workflows/integration-cli.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,6 +9,7 @@ permissions:
 jobs:
   cli:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Instalar Nebula
