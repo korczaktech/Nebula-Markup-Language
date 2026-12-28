@@ -34,6 +34,8 @@ jobs:
           cc -std=c11 -O2 build/nml-cli.c -o build/nml
       - name: Validar documento NML
         run: build/nml check tests/integration/fixtures/cli.nml
+      - name: Resolver importações entre documentos NML
+        run: build/nml check testes/fixtures/principal_importacao.nml
       - name: Exportar IDs estáveis dos elementos
         run: |
           build/nml elements tests/integration/fixtures/cli.nml | tee /tmp/nml-elements.txt
