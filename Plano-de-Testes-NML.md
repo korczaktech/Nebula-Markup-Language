@@ -55,6 +55,16 @@ SEM-009 propriedade desconhecida.
 SEM-010 ciclo de importação.
 SEM-011 caminho fora da raiz.
 SEM-012 versão incompatível.
+SEM-013 escopos aninhados com identificadores repetidos.
+SEM-014 referências locais, ancestrais, fora de escopo e membros inexistentes.
+SEM-015 precedência e associatividade das expressões.
+SEM-016 incompatibilidade de operandos e divisão por zero.
+SEM-017 aliases simbólicos de importação.
+IMP-001 importação de arquivo válida.
+IMP-002 arquivo importado ausente.
+IMP-003 ciclo de importação.
+IMP-004 confinamento à raiz autorizada.
+AST-001 intervalos de origem e tipo inferido preservados.
 
 Critério: todos os exemplos normativos são analisados e validados; testes negativos produzem códigos e posições estáveis; AST preserva ordem, origem e tipo declarado/inferido.
 
