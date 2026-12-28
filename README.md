@@ -72,7 +72,7 @@ O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checko
 
 ## Fase 3 — Biblioteca padrão e ecossistema
 
-**Status: concluída — 100%.** A Fase 3 foi implementada e validada em GitHub Actions (run [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933)). A versão inicial `1.0.0` está registrada em `VERSION` e `CHANGELOG.md`.
+**Status: concluída — 100%.** A Fase 3 foi implementada e validada em GitHub Actions (run [#52291524230](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52291524230)). A versão inicial `1.0.0` está registrada em `VERSION` e `CHANGELOG.md`.
 
 Entregas em módulos Nebula separados:
 
