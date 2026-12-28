@@ -1025,22 +1025,93 @@ funcao nml_validacao_caminho_seguro(caminho: texto) -> booleano: {
     retornar verdadeiro;
 };
 
-funcao nml_validacao_referencia(no: NmlNode) -> vazio: {
+funcao nml_validacao_buscar(nos: lista_NmlNode, nome: texto) -> NmlLookup: {
+    para (item_atual em nos): {
+        se ((item_atual.kind == "element" ou item_atual.kind == "property") e item_atual.name == nome): {
+            retornar NmlLookup(found = verdadeiro, node = item_atual);
+        };
+    };
+    retornar NmlLookup(found = falso, node = nml_node_empty());
+};
+
+funcao nml_validacao_membros(no: NmlNode) -> lista_NmlNode: {
+    se (no.kind == "block" ou no.kind == "object"): {
+        retornar no.children;
+    };
+    se (nml_contar_nos(no.children) > 0): {
+        var conteudo: NmlNode = no.children[0];
+        se (conteudo.kind == "block" ou conteudo.kind == "object"): {
+            retornar conteudo.children;
+        };
+    };
+    retornar [];
+};
+
+funcao nml_validacao_referencia(
+    no: NmlNode,
+    escopo: lista_NmlNode,
+    ancestrais: lista_NmlNode
+) -> vazio: {
     var total: u64 = nml_tamanho_bytes(no.name);
     var indice: u64 = 0;
-    var primeiro: texto = "";
-    enquanto (indice < total): {
-        var atual: car = nml_caractere_em_byte(no.name, indice);
-        se (atual == '.'): { parar; };
-        primeiro = primeiro + nml_car_para_texto(atual);
-        indice = indice + nml_tamanho_bytes_car(atual);
-    };
-    se (nao nml_validacao_contem(nml_validacao_nomes, primeiro)): {
-        nml_validacao_adicionar(
-            "NML-REF-001",
-            "Referencia nao resolvida: @" + no.name + ".",
-            no
-        );
+    var segmento: texto = "";
+    var atual: NmlNode = nml_node_empty();
+    var primeiro: booleano = verdadeiro;
+    var encontrado: booleano = falso;
+
+    enquanto (indice <= total): {
+        var fim_segmento: booleano = indice == total;
+        var caractere: car = ' ';
+        se (nao fim_segmento): {
+            caractere = nml_caractere_em_byte(no.name, indice);
+            fim_segmento = caractere == '.';
+        };
+
+        se (fim_segmento): {
+            se (segmento == ""): {
+                nml_validacao_adicionar("NML-REF-001", "Caminho de referencia malformado: @" + no.name + ".", no);
+                retornar;
+            };
+
+            var busca: NmlLookup = NmlLookup(found = falso, node = nml_node_empty());
+            se (primeiro): {
+                busca = nml_validacao_buscar(escopo, segmento);
+                se (nao busca.found): {
+                    var indice_ancestral: u64 = nml_contar_nos(ancestrais);
+                    enquanto (indice_ancestral > 0 e nao busca.found): {
+                        indice_ancestral = indice_ancestral - 1;
+                        busca = nml_validacao_buscar(ancestrais[indice_ancestral].children, segmento);
+                    };
+                };
+                primeiro = falso;
+            };
+            senao: {
+                busca = nml_validacao_buscar(nml_validacao_membros(atual), segmento);
+            };
+
+            se (nao busca.found): {
+                nml_validacao_adicionar(
+                    "NML-REF-001",
+                    "Referencia nao resolvida ou membro inexistente: @" + no.name + ".",
+                    no
+                );
+                retornar;
+            };
+            atual = busca.node;
+            segmento = "";
+        };
+        senao: {
+            segmento = segmento + nml_car_para_texto(caractere);
+            indice = indice + nml_tamanho_bytes_car(caractere);
+        };
+        se (fim_segmento): {
+            se (indice < total): {
+                indice = indice + 1;
+            };
+            senao: {
+                indice = total + 1;
+            };
+        };
     };
 };
 
@@ -1078,7 +1149,11 @@ funcao nml_validacao_escopo(no: NmlNode) -> vazio: {
     };
 };
 
-funcao nml_validacao_no(no: NmlNode) -> vazio: {
+funcao nml_validacao_no(
+    no: NmlNode,
+    escopo: lista_NmlNode,
+    ancestrais: lista_NmlNode
+) -> vazio: {
     nml_validacao_total = nml_validacao_total + 1;
     se (nml_validacao_total > 250000): {
         nml_validacao_adicionar("NML-SEM-009", "Limite de nos da AST excedido.", no);
@@ -1087,13 +1162,14 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
 
     nml_validacao_escopo(no);
 
+    se (no.kind == "element" e
+        (no.value == "arquivo" ou no.value == "arq" ou no.value == "versao" ou no.value == "vers")): {
+        nml_validacao_adicionar("NML-STR-004", "Metadado raiz declarado fora da raiz.", no);
+    };
+
     se (no.kind == "element" e no.declared_type != ""): {
         se (nao nml_validacao_tipo_conhecido(no.declared_type)): {
-            nml_validacao_adicionar(
-                "NML-TYP-005",
-                "Tipo de conteudo desconhecido: " + no.declared_type + ".",
-                no
-            );
+            nml_validacao_adicionar("NML-TYP-005", "Tipo de conteudo desconhecido: " + no.declared_type + ".", no);
         };
         senao: {
             se (nml_contar_nos(no.children) == 0): {
@@ -1104,7 +1180,7 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
                 se (nao nml_validacao_tipo_compativel(no.declared_type, conteudo)): {
                     nml_validacao_adicionar(
                         "NML-TYP-001",
-                        "Conteudo incompatível com o tipo declarado '" + no.declared_type + "'.",
+                        "Conteudo incompativel com o tipo declarado '" + no.declared_type + "'.",
                         no
                     );
                 };
@@ -1116,44 +1192,91 @@ funcao nml_validacao_no(no: NmlNode) -> vazio: {
         se (no.declared_type != "unico" e no.declared_type != "multiplo" e no.declared_type != "todas"): {
             nml_validacao_adicionar("NML-SEM-006", "Qualificador de metadado invalido.", no);
         };
+        se (nml_contar_nos(no.children) > 0): {
+            var valor_metadado: NmlNode = no.children[0];
+            se (valor_metadado.kind != "literal" ou valor_metadado.name != "texto"): {
+                nml_validacao_adicionar("NML-TYP-001", "Metadados arquivo e versao exigem texto.", no);
+            };
+            senao: {
+                se ((no.name == "versao" ou no.name == "vers") e valor_metadado.value != "1.0.0"): {
+                    nml_validacao_adicionar("NML-RUN-006", "Versao do documento nao suportada: " + valor_metadado.value + ".", no);
+                };
+            };
+        };
     };
 
     se (no.kind == "reference"): {
-        nml_validacao_referencia(no);
+        nml_validacao_referencia(no, escopo, ancestrais);
     };
 
     se (no.kind == "element" e no.value == "importar"): {
-        se (nml_contar_nos(no.children) == 0): {
-            nml_validacao_adicionar("NML-IMP-005", "Importacao sem declaracao de origem.", no);
+        se (nml_contar_nos(no.children) == 0 ou no.children[0].kind != "block"): {
+            nml_validacao_adicionar("NML-IMP-005", "Importacao exige um bloco de origem.", no);
         };
         senao: {
-            var bloco: NmlNode = no.children[0];
-            var tem_origem: booleano = falso;
-            para (propriedade em bloco.children): {
-                se (propriedade.kind == "property" e
-                    (propriedade.name == "arquivo" ou propriedade.name == "biblioteca")): {
-                    tem_origem = verdadeiro;
-                    se (propriedade.name == "arquivo" e nml_contar_nos(propriedade.children) > 0): {
-                        var valor_caminho: NmlNode = propriedade.children[0];
-                        se (valor_caminho.kind == "literal" e
-                            nao nml_validacao_caminho_seguro(valor_caminho.value)): {
-                            nml_validacao_adicionar(
-                                "NML-IMP-003",
-                                "Caminho de importacao deve ser relativo e permanecer na raiz permitida.",
-                                propriedade
-                            );
+            var bloco_importacao: NmlNode = no.children[0];
+            var quantidade_origens: u64 = 0;
+            var caminho_importado: texto = "";
+            var biblioteca_importada: texto = "";
+            var alias_importacao: texto = "";
+            para (propriedade_importacao em bloco_importacao.children): {
+                se (propriedade_importacao.kind == "property" e
+                    (propriedade_importacao.name == "arquivo" ou propriedade_importacao.name == "biblioteca")): {
+                    quantidade_origens = quantidade_origens + 1;
+                    se (nml_contar_nos(propriedade_importacao.children) > 0): {
+                        var origem: NmlNode = propriedade_importacao.children[0];
+                        se (origem.kind != "literal" e origem.kind != "symbol"): {
+                            nml_validacao_adicionar("NML-IMP-005", "Origem de importacao deve ser um texto ou identificador literal.", propriedade_importacao);
+                        };
+                        senao: {
+                            se (propriedade_importacao.name == "arquivo"): {
+                                caminho_importado = origem.value;
+                                se (origem.kind != "literal" ou nao nml_validacao_caminho_seguro(caminho_importado)): {
+                                    nml_validacao_adicionar("NML-IMP-003", "Caminho de importacao deve ser relativo e permanecer na raiz permitida.", propriedade_importacao);
+                                };
+                            };
+                            senao: {
+                                biblioteca_importada = origem.value;
+                                se (biblioteca_importada == ""): {
+                                    nml_validacao_adicionar("NML-IMP-004", "Nome de biblioteca vazio.", propriedade_importacao);
+                                };
+                            };
                         };
                     };
                 };
+                se (propriedade_importacao.kind == "property" e propriedade_importacao.name == "como"): {
+                    se (nml_contar_nos(propriedade_importacao.children) > 0): {
+                        alias_importacao = propriedade_importacao.children[0].value;
+                    };
+                };
             };
-            se (nao tem_origem): {
+            se (quantidade_origens == 0): {
                 nml_validacao_adicionar("NML-IMP-005", "Importacao exige arquivo ou biblioteca.", no);
+            };
+            se (quantidade_origens > 1): {
+                nml_validacao_adicionar("NML-IMP-005", "Importacao deve declarar exatamente uma origem.", no);
             };
         };
     };
 
-    para (filho_atual em no.children): {
-        nml_validacao_no(filho_atual);
+    se (no.kind == "document"): {
+        para (filho_documento em no.children): {
+            nml_validacao_no(filho_documento, no.children, ancestrais);
+        };
+    };
+    senao: {
+        se (no.kind == "block"): {
+            var escopo_ancestral: NmlNode = nml_node("scope", "", "", "", escopo, no.line, no.column);
+            var novos_ancestrais: lista_NmlNode = ancestrais + [escopo_ancestral];
+            para (filho_bloco em no.children): {
+                nml_validacao_no(filho_bloco, no.children, novos_ancestrais);
+            };
+        };
+        senao: {
+            para (filho_atual em no.children): {
+                nml_validacao_no(filho_atual, escopo, ancestrais);
+            };
+        };
     };
 };
 
@@ -1161,9 +1284,8 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_diagnosticos = [];
     nml_validacao_nomes = [];
     nml_validacao_total = 0;
-    nml_validacao_coletar_nomes(documento);
     nml_validacao_total = 0;
-    nml_validacao_no(documento);
+    nml_validacao_no(documento, documento.children, []);
     retornar nml_validacao_diagnosticos;
 };
 
