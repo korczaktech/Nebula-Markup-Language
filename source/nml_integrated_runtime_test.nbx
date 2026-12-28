@@ -8,8 +8,6 @@ importar main(nml_analisar);
 importar main(nml_tamanho_bytes);
 importar main(nml_tamanho_bytes_car);
 importar main(nml_caractere_em_byte);
-importar main(nml_car_para_texto);
-importar main(nml_texto_de_u64);
 importar main(nml_ir_compilar_resultado);
 importar main(nml_runtime_criar);
 importar main(nml_runtime_preparar);
@@ -27,14 +25,7 @@ publico funcao principal() -> i32: {
     var bytes_utf8: u64 = nml_tamanho_bytes("AçB");
     var caractere_utf8_um: car = nml_caractere_em_byte("AçB", 1);
     var caractere_utf8_tres: car = nml_caractere_em_byte("AçB", 3);
-    exibir_linha("DIAG_UTF8_BYTES=" + nml_texto_de_u64(bytes_utf8));
-    exibir_linha("DIAG_WIDTH_A=" + nml_texto_de_u64(nml_tamanho_bytes_car('A')));
-    exibir_linha("DIAG_WIDTH_CEDILLA=" + nml_texto_de_u64(nml_tamanho_bytes_car('ç')));
-    exibir_linha("DIAG_WIDTH_B=" + nml_texto_de_u64(nml_tamanho_bytes_car('B')));
-    exibir_linha("DIAG_ONLY_CEDILLA=" + nml_texto_de_u64(nml_tamanho_bytes("ç")));
-    exibir_linha("DIAG_UTF8_BYTE_1=" + nml_car_para_texto(caractere_utf8_um));
-    exibir_linha("DIAG_UTF8_BYTE_3=" + nml_car_para_texto(caractere_utf8_tres));
-    se (bytes_utf8 != 4 ou caractere_utf8_um != 'ç' ou caractere_utf8_tres != 'B'): {
+    se (bytes_utf8 != 4 ou nml_tamanho_bytes_car('ç') != 2 ou caractere_utf8_um != 'ç' ou caractere_utf8_tres != 'B'): {
         exibir_linha("FALHA: builtins UTF-8 por byte no interpretador.");
         retornar 7;
     };
@@ -42,7 +33,6 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: tamanho_texto deve contar caracteres Unicode.");
         retornar 8;
     };
-    exibir_linha("CHECKPOINT: antes_analisar");
     var documento: NmlResult = nml_analisar(
         "nml raiz(app): { janela(principal): { texto(titulo): \"Frame integrado\"; }; };"
     );
@@ -50,48 +40,38 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: documento NML do frame integrado.");
         retornar 1;
     };
-    exibir_linha("CHECKPOINT: depois_analisar");
     var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
-    exibir_linha("CHECKPOINT: depois_ir");
     se (nao ir.ok): {
         exibir_linha("FALHA: NML-IR do frame integrado.");
         retornar 2;
     };
-    exibir_linha("CHECKPOINT: antes_runtime");
     var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "integrated-frame-test");
-    exibir_linha("CHECKPOINT: antes_preparar");
     var preparado: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
-    exibir_linha("CHECKPOINT: depois_preparar");
     se (nao runtime.ok ou nao preparado.ok): {
         exibir_linha("FALHA: runtime NML do frame integrado.");
         retornar 3;
     };
-    exibir_linha("CHECKPOINT: antes_reatividade");
     var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(preparado.instance);
-    exibir_linha("CHECKPOINT: depois_reatividade");
-    exibir_linha("CHECKPOINT: antes_superficie");
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
-        8, 8, 8000, 8000, "#000000"
+        96, 64, 96000, 64000, "#000000"
     );
     se (nao reatividade.ok ou nao superficie.ok): {
         exibir_linha("FALHA: contextos reativo e grafico.");
         retornar 4;
     };
-    exibir_linha("CHECKPOINT: antes_frame");
     var frame: NmlIntegratedFrameResult = nml_integrated_frame(
         preparado.instance,
         reatividade.context,
-        NmlLayoutViewport(width = 8000, height = 8000, density_milli = 1000),
+        NmlLayoutViewport(width = 96000, height = 64000, density_milli = 1000),
         "",
         superficie.context,
         verdadeiro
     );
     se (nao frame.ok ou frame.graphics.lifecycle != "active" ou
-        frame.graphics.surface.width != 8 ou frame.graphics.surface.height != 8): {
+        frame.graphics.surface.width != 96 ou frame.graphics.surface.height != 64): {
         exibir_linha("FALHA: composição de frame integrado.");
         retornar 5;
     };
-    exibir_linha("CHECKPOINT: depois_frame");
     var grafico_descartado: NmlGraphicsResult = nml_graphics_descartar(frame.graphics);
     var reatividade_descartada: NmlReactiveResult = nml_reactive_descartar(frame.reactive);
     var runtime_descartado: NmlRuntimeResult = nml_runtime_descartar(preparado.instance);
