@@ -4298,7 +4298,7 @@ funcao nml_layout_medida_intrinseca(
         var indice_texto: u64 = 0;
         enquanto (indice_texto < nml_tamanho_bytes(no.text_content)): {
             var caractere_texto: car = nml_caractere_em_byte(no.text_content, indice_texto);
-            se (caractere_texto == '\\n'): {
+            se (caractere_texto == '\n'): {
                 se (largura_linha_texto > maior_linha_texto): {
                     maior_linha_texto = largura_linha_texto;
                 };
