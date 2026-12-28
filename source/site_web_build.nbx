@@ -1,0 +1,20 @@
+importar web(NmlWebFilesResult);
+importar web(nml_web_gerar_artefatos);
+importar sistema(ler_arquivo);
+
+publico funcao principal() -> i64: {
+    var fonte: texto = ler_arquivo("examples/site_web.nml");
+    se (fonte == "") {
+        retornar 1;
+    };
+    var resultado: NmlWebFilesResult = nml_web_gerar_artefatos(
+        fonte, "build/site"
+    );
+    se (nao resultado.ok) {
+        para (diagnostico em resultado.diagnostics) {
+            exibir(diagnostico);
+        };
+        retornar 2;
+    };
+    retornar 0;
+};
