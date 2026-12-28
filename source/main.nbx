@@ -4746,6 +4746,23 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
     retornar convertido;
 };
 
+publico funcao nml_layout_buscar_id_por_texto(
+    raiz: NmlLayoutBox,
+    tag: texto,
+    conteudo: texto
+) -> u64: {
+    se (raiz.tag == tag e raiz.text_content == conteudo): {
+        retornar raiz.id;
+    };
+    para (filho em raiz.children): {
+        var encontrado: u64 = nml_layout_buscar_id_por_texto(
+            filho, tag, conteudo
+        );
+        se (encontrado != 0): { retornar encontrado; };
+    };
+    retornar 0;
+};
+
 publico funcao nml_layout_calcular_ir(
     documento: NmlIRDocument,
     viewport: NmlLayoutViewport
