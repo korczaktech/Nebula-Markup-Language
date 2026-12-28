@@ -2,7 +2,7 @@
 
 **Organização:** Korczak Technologies  
 **Extensão:** .nml  
-**Implementação prevista:** 100% na linguagem Nebula, em repositório separado  
+**Implementação:** 100% na linguagem Nebula, neste repositório separado da linguagem Nebula  
 **Prioridade:** interfaces nativas, especialmente ZenithOS
 
 ## 1. Identidade e separação das linguagens
@@ -470,4 +470,4 @@ nml raiz(contador): {
 - Plano-de-Testes-NML.md: testes e critérios de aceitação.
 - Roadmap-Oficial-NML.md: fases e distribuição do trabalho.
 
-A conclusão documental não significa que lexer, parser, runtime ou backends estejam implementados.
+O lexer, parser, AST e validador da Fase 1 estão implementados em Nebula. Runtime visual, Signals, layout e backend nativo ainda não estão implementados e pertencem à Fase 2.
