@@ -935,6 +935,20 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
 global variavel nml_validacao_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_validacao_nomes: lista_texto = [];
 global variavel nml_validacao_total: u64 = 0;
+global variavel nml_bibliotecas_registradas: lista_texto = [];
+global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
+global variavel nml_import_ativos: lista_texto = [];
+global variavel nml_import_visitados: lista_texto = [];
+
+publico funcao nml_registrar_biblioteca(nome: texto) -> vazio: {
+    se (nome != "" e nao nml_validacao_contem(nml_bibliotecas_registradas, nome)): {
+        nml_bibliotecas_registradas = nml_bibliotecas_registradas + [nome];
+    };
+};
+
+publico funcao nml_limpar_bibliotecas_registradas() -> vazio: {
+    nml_bibliotecas_registradas = [];
+};
 
 funcao nml_validacao_contem(valores: lista_texto, procurado: texto) -> booleano: {
     para (valor em valores): {
@@ -1237,8 +1251,9 @@ funcao nml_validacao_no(
                             };
                             senao: {
                                 biblioteca_importada = origem.value;
-                                se (biblioteca_importada == ""): {
-                                    nml_validacao_adicionar("NML-IMP-004", "Nome de biblioteca vazio.", propriedade_importacao);
+                                se (biblioteca_importada == "" ou
+                                    nao nml_validacao_contem(nml_bibliotecas_registradas, biblioteca_importada)): {
+                                    nml_validacao_adicionar("NML-IMP-004", "Biblioteca nao registrada no ambiente: " + biblioteca_importada + ".", propriedade_importacao);
                                 };
                             };
                         };
@@ -1306,6 +1321,110 @@ publico funcao nml_analisar(codigo: texto) -> NmlResult: {
 publico funcao nml_documento_valido(codigo: texto) -> booleano: {
     var resultado: NmlResult = nml_analisar(codigo);
     retornar resultado.ok;
+};
+
+funcao nml_import_adicionar(codigo: texto, mensagem: texto) -> vazio: {
+    nml_import_diagnosticos = nml_import_diagnosticos + [
+        nml_diagnostic(codigo, "erro", mensagem, 1, 1)
+    ];
+};
+
+funcao nml_import_propriedade(bloco: NmlNode, nome: texto) -> NmlLookup: {
+    para (item_importacao em bloco.children): {
+        se (item_importacao.kind == "property" e item_importacao.name == nome e
+            nml_contar_nos(item_importacao.children) > 0): {
+            retornar NmlLookup(found = verdadeiro, node = item_importacao.children[0]);
+        };
+    };
+    retornar NmlLookup(found = falso, node = nml_node_empty());
+};
+
+funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: texto) -> vazio: {
+    se (no.kind == "element" e no.value == "importar" e nml_contar_nos(no.children) > 0): {
+        var bloco_importacao: NmlNode = no.children[0];
+        var arquivo: NmlLookup = nml_import_propriedade(bloco_importacao, "arquivo");
+        var biblioteca: NmlLookup = nml_import_propriedade(bloco_importacao, "biblioteca");
+
+        se (arquivo.found): {
+            var caminho_base: texto = diretorio_de_no_sistema(caminho_atual);
+            var caminho_resolvido: texto = caminho_canonico_no_sistema(
+                juntar_caminho_no_sistema(caminho_base, arquivo.node.value)
+            );
+            se (nao caminho_dentro_de_no_sistema(raiz_permitida, caminho_resolvido)): {
+                nml_import_adicionar("NML-IMP-003", "Importacao fora da raiz permitida: " + arquivo.node.value + ".");
+            };
+            senao: {
+                se (nml_validacao_contem(nml_import_ativos, caminho_resolvido)): {
+                    nml_import_adicionar("NML-IMP-002", "Ciclo de importacao detectado em: " + caminho_resolvido + ".");
+                };
+                senao: {
+                    se (nao nml_validacao_contem(nml_import_visitados, caminho_resolvido)): {
+                        se (nao arquivo_existe_no_sistema(caminho_resolvido)): {
+                            nml_import_adicionar("NML-IMP-001", "Arquivo importado nao encontrado: " + caminho_resolvido + ".");
+                        };
+                        senao: {
+                            var ativos_anteriores: lista_texto = nml_import_ativos;
+                            nml_import_ativos = nml_import_ativos + [caminho_resolvido];
+                            nml_import_visitados = nml_import_visitados + [caminho_resolvido];
+                            var fonte_importada: texto = ler_arquivo(caminho_resolvido);
+                            var documento_importado: NmlNode = nml_parser_analisar(fonte_importada);
+                            se (nml_parser_falhou): {
+                                nml_import_diagnosticos = nml_import_diagnosticos + [nml_parser_diagnostico];
+                            };
+                            senao: {
+                                nml_import_diagnosticos = nml_import_diagnosticos + nml_validar(documento_importado);
+                                nml_import_processar(documento_importado, caminho_resolvido, raiz_permitida);
+                            };
+                            nml_import_ativos = ativos_anteriores;
+                        };
+                    };
+                };
+            };
+        };
+        se (biblioteca.found e
+            nao nml_validacao_contem(nml_bibliotecas_registradas, biblioteca.node.value)): {
+            nml_import_adicionar("NML-IMP-004", "Biblioteca nao registrada no ambiente: " + biblioteca.node.value + ".");
+        };
+    };
+
+    para (filho_importacao em no.children): {
+        nml_import_processar(filho_importacao, caminho_atual, raiz_permitida);
+    };
+};
+
+publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> NmlResult: {
+    var raiz_canonica: texto = caminho_canonico_no_sistema(raiz_permitida);
+    var arquivo_canonico: texto = caminho_canonico_no_sistema(caminho);
+    se (nao caminho_dentro_de_no_sistema(raiz_canonica, arquivo_canonico)): {
+        var diagnostico_raiz: NmlDiagnostic = nml_diagnostic(
+            "NML-IMP-003", "erro", "Documento fora da raiz permitida.", 1, 1
+        );
+        retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_raiz]);
+    };
+    se (nao arquivo_existe_no_sistema(arquivo_canonico)): {
+        var diagnostico_arquivo: NmlDiagnostic = nml_diagnostic(
+            "NML-IMP-001", "erro", "Arquivo NML nao encontrado: " + arquivo_canonico + ".", 1, 1
+        );
+        retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_arquivo]);
+    };
+
+    var fonte: texto = ler_arquivo(arquivo_canonico);
+    var documento: NmlNode = nml_parser_analisar(fonte);
+    se (nml_parser_falhou): {
+        retornar NmlResult(ok = falso, root = documento, diagnostics = [nml_parser_diagnostico]);
+    };
+
+    var diagnosticos: lista_NmlDiagnostic = nml_validar(documento);
+    nml_import_diagnosticos = [];
+    nml_import_ativos = [arquivo_canonico];
+    nml_import_visitados = [arquivo_canonico];
+    nml_import_processar(documento, arquivo_canonico, raiz_canonica);
+    diagnosticos = diagnosticos + nml_import_diagnosticos;
+    retornar NmlResult(
+        ok = nml_contar_diagnosticos(diagnosticos) == 0,
+        root = documento,
+        diagnostics = diagnosticos
+    );
 };
 
 funcao principal() -> i32: {
