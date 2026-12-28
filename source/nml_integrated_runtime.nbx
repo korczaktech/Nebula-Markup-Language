@@ -4,6 +4,8 @@ importar main(NmlReactiveContext);
 importar main(NmlReactiveResult);
 importar main(NmlLayoutViewport);
 importar main(NmlLayoutResult);
+importar main(NmlLayoutBox);
+importar main(nml_layout_box_vazio);
 importar main(NmlGraphicsContext);
 importar main(NmlGraphicsResult);
 importar main(NmlDiagnostic);
@@ -65,11 +67,15 @@ publico funcao nml_integrated_frame(
             graphics = graphics, diagnostics = layout_reativo.diagnostics
         );
     };
-    var renderizado: NmlGraphicsResult = nml_graphics_renderizar_reativo(
-        layout, graphics, ciclo.context
+    var renderizado: NmlGraphicsResult = NmlGraphicsResult(
+        ok = falso, context = graphics, diagnostics = []
     );
     se (force_full_redraw): {
         renderizado = nml_graphics_renderizar(layout_reativo, graphics);
+    }; senao: {
+        renderizado = nml_graphics_renderizar_reativo(
+            layout, graphics, ciclo.context
+        );
     };
     retornar NmlIntegratedFrameResult(
         ok = renderizado.ok, reactive = ciclo.context,
