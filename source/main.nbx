@@ -480,6 +480,11 @@ funcao nml_lex_numero() -> vazio: {
     enquanto (nml_lex_tem_atual() e nml_digito(nml_lex_atual())): {
         valor = valor + nml_car_para_texto(nml_lex_avancar());
     };
+    se (nml_lex_tem_atual() e nml_lex_atual() == '.' e
+        (nao nml_lex_tem_proximo() ou nao nml_digito(nml_lex_proximo()))): {
+        nml_lex_falhar("NML-LEX-005", "Numero decimal exige digitos depois do ponto.", linha_inicio, coluna_inicio);
+        retornar;
+    };
     se (nml_lex_tem_proximo() e nml_lex_atual() == '.' e nml_digito(nml_lex_proximo())): {
         tipo = "decimal";
         valor = valor + nml_car_para_texto(nml_lex_avancar());
@@ -597,6 +602,7 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     se (nml_lex_total > 4194304): {
         nml_lex_falhou = verdadeiro;
         nml_lex_diagnostico = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1);
+        nml_lex_diagnostico.phase = "lexico";
         retornar falso;
     };
 
@@ -1241,6 +1247,7 @@ publico funcao nml_definir_esquemas_fechados(ativo: booleano) -> vazio: {
 
 publico funcao nml_limpar_esquemas_elementos() -> vazio: {
     nml_esquemas_elementos = [];
+    nml_esquema_ambiente_fechado = falso;
 };
 
 publico funcao nml_registrar_tipo_propriedade_esquema(
@@ -1812,7 +1819,7 @@ funcao nml_validacao_no(
 
     se (no.kind == "metadata"): {
         se (no.declared_type != "unico" e no.declared_type != "multiplo" e no.declared_type != "todas"): {
-            nml_validacao_adicionar("NML-SEM-006", "Qualificador de metadado invalido.", no);
+            nml_validacao_adicionar("NML-STR-008", "Qualificador de metadado invalido.", no);
         };
         se (nml_contar_nos(no.children) > 0): {
             var valor_metadado: NmlNode = no.children[0];
@@ -3065,6 +3072,27 @@ funcao principal() -> i32: {
         retornar 65;
     };
     nml_limpar_esquemas_elementos();
+
+    var resultado_numero_malformado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { valor(x): 1.; };"
+    );
+    se (resultado_numero_malformado.ok ou
+        resultado_numero_malformado.diagnostic.code != "NML-LEX-005"): {
+        exibir_linha("FALHA: numero decimal malformado.");
+        retornar 74;
+    };
+
+    var texto_acima_limite: texto = "x";
+    enquanto (nml_tamanho_bytes(texto_acima_limite) <= 4194304): {
+        texto_acima_limite = texto_acima_limite + texto_acima_limite;
+    };
+    var resultado_limite_arquivo: NmlLexResult = nml_lexer_analisar(texto_acima_limite);
+    se (resultado_limite_arquivo.ok ou
+        resultado_limite_arquivo.diagnostic.code != "NML-LEX-008" ou
+        resultado_limite_arquivo.diagnostic.phase != "lexico"): {
+        exibir_linha("FALHA: limite de 4 MiB e diagnostico lexico.");
+        retornar 75;
+    };
 
     var documento_ast_origem: texto = "nml raiz(t): {" +
         "\n  texto(rotulo, texto): \"ação\";" +
