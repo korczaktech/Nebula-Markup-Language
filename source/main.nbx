@@ -5705,6 +5705,18 @@ publico funcao nml_graphics_renderizar_reativo(
     );
 };
 
+
+publico funcao nml_graphics_superficie_clonar(
+    superficie: NmlGraphicsSurface
+) -> NmlGraphicsSurface: {
+    var copia: NmlGraphicsSurface = superficie;
+    copia.pixels = [];
+    para (pixel em superficie.pixels): {
+        copia.pixels = copia.pixels + [pixel];
+    };
+    retornar copia;
+};
+
 publico funcao nml_graphics_contar_cor(
     superficie: NmlGraphicsSurface,
     cor: u64
@@ -7467,8 +7479,11 @@ funcao principal() -> i32: {
         glyph_surface.context.surface, "ABRIR", 0, 0, 64000, 16000,
         4294967295, 1000, 0, 0, 64, 16
     );
+    var glyph_surface_b: NmlGraphicsResult = nml_graphics_superficie_criar(
+        64, 16, 64000, 16000, "#000000"
+    );
     var glyph_b: NmlGraphicsSurface = nml_graphics_texto(
-        glyph_surface.context.surface, "FEITO", 0, 0, 64000, 16000,
+        glyph_surface_b.context.surface, "FEITO", 0, 0, 64000, 16000,
         4294967295, 1000, 0, 0, 64, 16
     );
     se (nml_graphics_contar_cor(glyph_a, 4294967295) == 0 ou
@@ -7583,6 +7598,9 @@ funcao principal() -> i32: {
     var demo_layout_reativo: NmlLayoutResult = nml_graphics_layout_reativo(
         demo_layout, demo_estado_atualizado.context
     );
+    var demo_superficie_antes_update: NmlGraphicsSurface = nml_graphics_superficie_clonar(
+        demo_render.context.surface
+    );
     var demo_render_reativo: NmlGraphicsResult = nml_graphics_renderizar_reativo(
         demo_layout, demo_render.context, demo_estado_atualizado.context
     );
@@ -7621,13 +7639,13 @@ funcao principal() -> i32: {
         retornar 175;
     };
     se (nml_graphics_contar_diferencas(
-            demo_render.context.surface, demo_render_reativo.context.surface
+            demo_superficie_antes_update, demo_render_reativo.context.surface
         ) == 0): {
         var demo_render_full_reativo: NmlGraphicsResult = nml_graphics_renderizar(
             demo_layout_reativo, demo_render.context
         );
         se (nml_graphics_contar_diferencas(
-                demo_render.context.surface, demo_render_full_reativo.context.surface
+                demo_superficie_antes_update, demo_render_full_reativo.context.surface
             ) == 0): {
             exibir_linha("FALHA: rasterizacao de texto nao diferencia os glifos reativos.");
             retornar 176;
