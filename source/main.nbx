@@ -5306,6 +5306,17 @@ funcao nml_graphics_imagem(
     retornar atualizado;
 };
 
+funcao nml_graphics_limitar_borda(
+    largura: u64,
+    altura: u64,
+    borda: u64
+) -> u64: {
+    var limite: u64 = largura;
+    se (altura < limite): { limite = altura; };
+    se (borda > limite): { retornar limite; };
+    retornar borda;
+};
+
 funcao nml_graphics_render_no(
     superficie: NmlGraphicsSurface,
     recursos: lista_NmlGraphicsResource,
@@ -5348,7 +5359,10 @@ funcao nml_graphics_render_no(
         caixa.border_width, superficie.logical_width, 1000, 0
     );
     largura_borda = nml_graphics_mapear_x(largura_borda, superficie);
-    se (borda != 0 e largura_borda == 0): { largura_borda = 1; };
+    largura_borda = nml_graphics_limitar_borda(largura, altura, largura_borda);
+    se (borda != 0 e largura_borda == 0 e largura > 0 e altura > 0): {
+        largura_borda = 1;
+    };
     se (borda != 0 e largura_borda > 0): {
         atualizado = nml_graphics_retangulo(atualizado, x, y, largura, largura_borda,
             borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
@@ -7979,6 +7993,12 @@ funcao principal() -> i32: {
     se (retangulo_direto_test.pixels[65] != 4294967295): {
         exibir_linha("FALHA: rasterizacao de retangulos unitarios.");
         retornar 183;
+    };
+    se (nml_graphics_limitar_borda(4, 3, 9) != 3 ou
+        nml_graphics_limitar_borda(8, 8, 2) != 2 ou
+        nml_graphics_limitar_borda(0, 8, 2) != 0): {
+        exibir_linha("FALHA: largura de borda deve ser limitada pela geometria sem underflow.");
+        retornar 197;
     };
     var pixel_direto_test: NmlGraphicsSurface = nml_graphics_pixel(
         glyph_surface.context.surface, 0, 0, 4294967295, 1000
