@@ -27,6 +27,8 @@ Códigos não mudam com idioma ou texto da mensagem.
 - NML-PLT: plataforma.
 - NML-WEB: conversão web.
 - NML-RUN: execução e compatibilidade de versão.
+- NML-IR: representação intermediária e integridade estrutural.
+- NML-RT: ciclo de vida das instâncias do runtime.
 
 ## 3. Léxico
 
@@ -131,10 +133,23 @@ Códigos não mudam com idioma ou texto da mensagem.
 | NML-RUN-006 | erro | versão incompatível |
 | NML-RUN-007 | erro | expansão de componente falhou |
 
-## 9. Recuperação
+## 9. IR e runtime
+
+| Código | Severidade | Condição |
+|---|---|---|
+| NML-IR-001 | erro | raiz AST/IR incompatível com documento |
+| NML-IR-002 | erro | tipo de nó desconhecido |
+| NML-IR-003 | erro | identidade nula ou duplicada |
+| NML-IR-004 | erro | relação pai-filho inconsistente |
+| NML-IR-005 | erro | forma do nó, origem ou contagem estrutural inválida |
+| NML-IR-006 | erro | limite de profundidade ou quantidade de nós excedido |
+| NML-RT-001 | erro | identificador de contexto inválido |
+| NML-RT-002 | erro | transição de ciclo de vida inválida |
+
+## 10. Recuperação
 
 Nesta versão, o parser é fail-fast: registra o primeiro erro sintático fatal e interrompe a análise do documento. Não produz uma sequência de diagnósticos sintáticos nem recupera nós inválidos. A recuperação multipla poderá ser adicionada sem alterar os códigos estáveis já publicados.
 
-## 10. Severidade e segurança
+## 11. Severidade e segurança
 
 Erros impedem execução ou geração de artefatos. Avisos permitem continuar. Modo estrito pode elevar avisos selecionados a erros sem alterar seus códigos. Diagnósticos não incluem segredos, tokens ou conteúdo sensível.
