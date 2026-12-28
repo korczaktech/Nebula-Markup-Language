@@ -6330,7 +6330,7 @@ funcao nml_cli_documento(caminho: texto) -> NmlResult: {
         diagnostico_arquivo.file = caminho;
         retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_arquivo]);
     };
-    var resultado: NmlResult = nml_analisar(ler_arquivo(caminho));
+    var resultado: NmlResult = nml_analisar_arquivo(caminho, ".");
     se (nao resultado.ok): { nml_cli_mostrar_diagnosticos(resultado.diagnostics); };
     retornar resultado;
 };
