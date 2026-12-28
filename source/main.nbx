@@ -3087,6 +3087,12 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
     );
 };
 
+funcao nml_layout_contar_caixas(valores: lista_NmlLayoutBox) -> u64: {
+    var total: u64 = 0;
+    para (valor_caixa em valores): { total = total + 1; };
+    retornar total;
+};
+
 publico funcao nml_layout_box_vazio() -> NmlLayoutBox: {
     retornar NmlLayoutBox(
         id = 0, parent_id = 0, tag = "invalid",
@@ -4543,7 +4549,7 @@ funcao principal() -> i32: {
     se (nao documento_layout_ir.ok ou nao layout_resultado.ok ou
         layout_resultado.root.width != 800000 ou
         layout_resultado.root.height != 600000 ou
-        nml_ir_contar_filhos(layout_resultado.root.children) != 1): {
+        nml_layout_contar_caixas(layout_resultado.root.children) != 1): {
         exibir_linha("FALHA: integracao IR, viewport e geometria de layout.");
         retornar 109;
     };
