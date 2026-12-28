@@ -21,7 +21,7 @@ jobs:
 
       - name: Instalar Nebula
         run: |
-          curl -fsSl https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Validar gerador e documento
