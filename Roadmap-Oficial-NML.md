@@ -14,7 +14,7 @@ Korczak Technologies
 
 **Status: Concluída — 100%.**
 
-Implementação concluída em 28/12/2026. O critério de aceitação foi atendido: o parser interpreta e valida a gramática NML, e a suíte automatizada cobre os exemplos normativos e casos inválidos. A execução verificada está no GitHub Actions da NML (run #156).
+Implementação concluída em 28/12/2026. O critério de aceitação foi atendido: o parser interpreta e valida a gramática NML, e a suíte automatizada cobre os exemplos normativos e casos inválidos. A execução verificada está no GitHub Actions da NML (run #193).
 
 Entregas:
 - gramática formal normativa;
