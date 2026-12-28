@@ -1,0 +1,30 @@
+// Modulo oficial nml.recursos.
+importar sistema(caminho_canonico_no_sistema);
+importar sistema(juntar_caminho_no_sistema);
+importar sistema(caminho_dentro_de_no_sistema);
+importar sistema(arquivo_existe_no_sistema);
+
+publico estrutura NmlResourceResult: {
+    ok: booleano,
+    path: texto,
+    diagnostic: texto;
+};
+
+publico funcao nml_recurso_resolver(raiz: texto, relativo: texto) -> NmlResourceResult: {
+    se (raiz == "" ou relativo == "" ou
+        relativo == "." ou relativo == ".." ou
+        (tamanho_bytes_texto(relativo) > 0 e caractere_em_byte(relativo, 0) == '/')) {
+        retornar NmlResourceResult(ok = falso, path = "", diagnostic = "NML-RES-001: caminho de recurso vazio ou absoluto.");
+    };
+    var base: texto = caminho_canonico_no_sistema(raiz);
+    var candidato: texto = caminho_canonico_no_sistema(
+        juntar_caminho_no_sistema(base, relativo)
+    );
+    se (nao caminho_dentro_de_no_sistema(base, candidato)) {
+        retornar NmlResourceResult(ok = falso, path = "", diagnostic = "NML-RES-002: recurso fora da raiz autorizada.");
+    };
+    se (nao arquivo_existe_no_sistema(candidato)) {
+        retornar NmlResourceResult(ok = falso, path = candidato, diagnostic = "NML-RES-003: recurso nao encontrado.");
+    };
+    retornar NmlResourceResult(ok = verdadeiro, path = candidato, diagnostic = "");
+};
