@@ -1584,7 +1584,7 @@ funcao nml_validacao_no(
         se (bloco_recurso.kind == "block"): {
             para (propriedade_recurso em bloco_recurso.children): {
                 se (propriedade_recurso.kind == "property" e
-                    (propriedade_recurso.name == "caminho" ou propriedade_recurso.name == "origem" ou propriedade_recurso.name == "arquivo") and
+                    (propriedade_recurso.name == "caminho" ou propriedade_recurso.name == "origem" ou propriedade_recurso.name == "arquivo") e
                     nml_contar_nos(propriedade_recurso.children) > 0): {
                     var valor_caminho_recurso: NmlNode = propriedade_recurso.children[0];
                     se (valor_caminho_recurso.kind != "literal" ou
