@@ -5401,7 +5401,7 @@ funcao nml_graphics_hit_no(
     se (profundidade > 512): {
         retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
     };
-    var indice: u64 = nml_graphics_contar_pixels(caixa.children);
+    var indice: u64 = nml_layout_contar_caixas(caixa.children);
     enquanto (indice > 0): {
         indice = indice - 1;
         var filho: NmlGraphicsHitResult = nml_graphics_hit_no(
