@@ -35,8 +35,10 @@ jobs:
         run: |
           curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - name: Disponibilizar módulos NSL para o compilador de módulos Nebula
-        run: cp external/NSL/source/*.nbx source/
+      - name: Disponibilizar módulos de runtime externos
+        run: |
+          cp source/main.nbx source/nml_main.nbx
+          cp external/NSL/source/*.nbx source/
       - name: Validar módulos de runtime
         run: |
           nebula check source/nsl_runtime.nbx
