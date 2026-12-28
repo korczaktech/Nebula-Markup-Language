@@ -2592,6 +2592,7 @@ funcao principal() -> i32: {
     nml_registrar_funcao("validar_nome");
     nml_registrar_funcao("validar_email");
     nml_registrar_funcao("registrar_usuario");
+    nml_registrar_funcao("cadastrar");
     nml_registrar_biblioteca("nml.ui");
 
     var exemplos_normativos: lista_texto = [
