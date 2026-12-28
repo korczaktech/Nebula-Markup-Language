@@ -3786,9 +3786,9 @@ funcao principal() -> i32: {
         "nml raiz(app): { texto(rotulo, texto): \"Inicio\"; };"
     );
     var documento_tipo_ir: NmlIRDocument = nml_ir_compilar_resultado(resultado_tipo_ir);
-    se (nao documento_tipo_ir.ok or
-        documento_tipo_ir.root.children[0].declared_type != "texto" or
-        documento_tipo_ir.root.children[0].inferred_type != "texto" or
+    se (nao documento_tipo_ir.ok ou
+        documento_tipo_ir.root.children[0].declared_type != "texto" ou
+        documento_tipo_ir.root.children[0].inferred_type != "texto" ou
         documento_tipo_ir.root.children[0].children[0].value != "Inicio"): {
         exibir_linha("FALHA: tipos declarados, inferidos e valores nao preservados.");
         retornar 100;
@@ -3796,7 +3796,7 @@ funcao principal() -> i32: {
     var ir_id_duplicado: NmlIRNode = ir_documento_teste.root;
     ir_id_duplicado.children[0].id = ir_id_duplicado.id;
     var validacao_id_duplicado: NmlIRValidationResult = nml_ir_validar(ir_id_duplicado);
-    se (validacao_id_duplicado.ok or
+    se (validacao_id_duplicado.ok ou
         validacao_id_duplicado.diagnostics[0].code != "NML-IR-003"): {
         exibir_linha("FALHA: identidade duplicada nao foi rejeitada.");
         retornar 101;
