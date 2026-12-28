@@ -25,4 +25,26 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Plano de testes](Plano-de-Testes-NML.md) | Casos e critérios por fase |
 | [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
 
-A documentação define o contrato técnico. Ela não significa que lexer, parser, runtime ou backends já estejam implementados.
+## Implementação
+
+A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e separada da linguagem NML. Ela fornece:
+
+- lexer com comentários, strings, escapes, números e unidades;
+- parser com AST hierárquica, posições de origem e tipo inferido;
+- validação estrutural, tipos declarados e expressões;
+- escopos e resolução de referências por identificador e caminho;
+- registro de bibliotecas e funções do ambiente;
+- resolução recursiva de arquivos importados, detecção de ciclos e confinamento à raiz;
+- verificação de dependências e ciclos de componentes;
+- validação de caminhos relativos de recursos;
+- diagnósticos com código, fase, severidade, arquivo e localização.
+
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, `nml_registrar_biblioteca` e `nml_registrar_funcao`.
+
+A Fase 1 não implementa renderização gráfica. Runtime visual, Signals, layout e backend nativo continuam pertencendo à Fase 2.
+
+## CI
+
+O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checkout do repositório Nebula. O backend C11 é usado somente para compilar e executar o programa de testes da implementação NML; não é backend de produto da NML.
+
+A conclusão da Fase 1 depende da suíte de conformidade completa permanecer verde no GitHub Actions.
