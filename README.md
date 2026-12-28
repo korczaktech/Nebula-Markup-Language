@@ -25,7 +25,8 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Plano de testes](Plano-de-Testes-NML.md) | Casos e critérios por fase |
 | [Reatividade e eventos](Reatividade-e-Eventos-NML.md) | Signals, dependências, ciclo de atualização e handlers |
 | [Renderização nativa e ZenithOS](Renderizacao-Nativa-e-ZenithOS-NML.md) | Rasterização, recursos, entrada e ABI de framebuffer |
-| [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |\n| [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md) | APIs oficiais e conversão estática opcional |
+| [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
+| [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md) | APIs oficiais e conversão estática opcional |
 
 ## Implementação
 
@@ -64,12 +65,14 @@ O renderer, parser, IR, layout e reatividade continuam implementados em Nebula. 
 
 O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checkout do repositório Nebula. O backend C11 é usado somente para compilar e executar o programa de testes da implementação NML; não é backend de produto da NML.
 
-**Fase 1 concluída (100%). Fase 2 concluída (100%).** A suíte automatizada valida a linguagem, IR, layout, reatividade, rasterização e integração ABI do framebuffer. A Fase 3 permanece pendente.
+**Fase 1 concluída (100%). Fase 2 concluída (100%). Fase 3 concluída (100%).** A suíte automatizada valida a linguagem, IR, layout, reatividade, rasterização, integração ABI do framebuffer, biblioteca padrão e geração de artefatos web estáticos. A versão inicial da biblioteca padrão é `1.0.0` (`VERSION`).
 
 
 ## Fase 3 — Biblioteca padrão e ecossistema
 
-A implementação da Fase 3 está em andamento em módulos Nebula separados:
+**Status: concluída — 100%.** A Fase 3 foi implementada e validada em GitHub Actions (run [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933)). A versão inicial `1.0.0` está registrada em `VERSION` e `CHANGELOG.md`.
+
+Entregas em módulos Nebula separados:
 
 - `source/biblioteca_padrao.nbx`: catálogo versionado e registro explícito dos módulos oficiais;
 - `source/stdlib_texto.nbx`: utilitários de texto e escaping HTML;
@@ -79,4 +82,4 @@ A implementação da Fase 3 está em andamento em módulos Nebula separados:
 - `source/fase3_testes.nbx`: testes automatizados da biblioteca e conversor;
 - `examples/site_web.nml`: exemplo de documento preparado para GitHub Pages.
 
-A documentação completa está em [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md). O conversor exige `importar(web): { biblioteca: "nml.web"; };` e uma declaração `conversao(... destino: "html" ...)`. Expressões e recursos sem equivalência estática são rejeitados; o renderer nativo não chama o conversor.
+A documentação completa está em [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md). O workflow manual [pages.yml](.github/workflows/pages.yml) gera e publica o exemplo no GitHub Pages após habilitar a fonte **GitHub Actions** em Settings → Pages. O conversor exige `importar(web): { biblioteca: "nml.web"; };` e uma declaração `conversao(... destino: "html" ...)`. Expressões e recursos sem equivalência estática são rejeitados; o renderer nativo não chama o conversor.
