@@ -2856,6 +2856,14 @@ funcao principal() -> i32: {
         retornar 62;
     };
 
+    var documento_lista_igualdade: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { [1] == [2] }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_lista_igualdade, "NML-TYP-002")): {
+        exibir_linha("FALHA: lista nao comparavel por igualdade.");
+        retornar 66;
+    };
+
     nml_registrar_esquema_elemento("botao", ["texto", "estilo"], verdadeiro);
     var documento_esquema_fechado: NmlResult = nml_analisar(
         "nml raiz(t): { botao(x): { texto: \"OK\"; desconhecida: 1; }; };"
