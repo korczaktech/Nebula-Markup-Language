@@ -698,7 +698,7 @@ funcao nml_parser_esperar(valor: texto) -> NmlToken: {
 };
 
 funcao nml_parser_nome_esperado() -> texto: {
-    se (nml_parser_atual().kind == "identificador"): {
+    se (nml_parser_atual().kind == "identificador" ou nml_parser_proximo().value == ":"): {
         retornar nml_parser_avancar().value;
     };
     nml_parser_falhar("NML-SYN-003", "Identificador esperado.");
@@ -1066,6 +1066,9 @@ funcao nml_parser_item(raiz: booleano) -> NmlNode: {
     se (token.value == "senao"): {
         nml_parser_falhar("NML-STR-005", "senao sem se associado.");
         retornar nml_node_empty();
+    };
+    se (nml_parser_proximo().value == ":"): {
+        retornar nml_parser_propriedade();
     };
     se (raiz e (token.value == "arquivo" ou token.value == "arq" ou
         token.value == "versao" ou token.value == "vers")): {
