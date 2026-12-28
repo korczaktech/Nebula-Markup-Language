@@ -7,7 +7,7 @@ nsl visual(aplicacao): {
         largura: 160dp;
         altura: 48dp;
     };
-    regra(botao, salvar): {
+    regra(botao, @salvar): {
         estado(normal): {
             fundo: "#3157D5";
         };
