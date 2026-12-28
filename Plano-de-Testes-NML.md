@@ -91,13 +91,30 @@ RUN-010 elementos mantêm identidade, tag e estados created/prepared/disposed in
 
 A suíte automatizada atual executa RUN-001 a RUN-010. Expansão de componentes, condicionais reativos e reconciliação de coleções permanecem para as etapas correspondentes da Fase 2.
 
-### Signals
-SIG-001 leitura registra dependência.
-SIG-002 escrita invalida dependentes.
-SIG-003 atualizações são agrupadas.
-SIG-004 somente subárvore afetada é atualizada.
-SIG-005 ciclo é diagnosticado.
+### Signals e reatividade
+SIG-001 criação de contexto reativo exige runtime preparado.
+SIG-002 Signals exigem ID e nome únicos e ciclo de vida ativo.
+SIG-003 propriedades reativas exigem elemento e nome válidos; dependências rejeitam destinos inexistentes e duplicados.
+SIG-004 dependências Signal → Signal e Signal → propriedade são registradas.
+SIG-005 ciclos no grafo de Signals são rejeitados com diagnóstico estável.
 SIG-006 escrita em contexto somente leitura é rejeitada.
+SIG-007 escrita em Signal altera sua versão e invalida dependentes.
+SIG-008 Signals derivados recebem o valor propagado e invalidam seus próprios dependentes.
+SIG-009 propriedades recebem valor pendente; o valor aplicado permanece estável até o ciclo de atualização.
+SIG-010 escrita do mesmo valor não incrementa versão nem gera invalidação.
+SIG-011 alterações agrupadas são coalescidas; retornar ao valor aplicado cancela a invalidação pendente.
+SIG-012 o ciclo de atualização aplica somente propriedades marcadas como alteradas e informa os elementos afetados.
+SIG-013 descarte encerra Signals e impede novas escritas.
+
+### Eventos e interações
+EVT-001 emissão exige evento nomeado e elemento ativo.
+EVT-002 handler exige elemento ativo, evento e Signal de destino válido.
+EVT-003 payload do evento pode atualizar Signal por handler.
+EVT-004 evento percorre os ancestrais visuais até handlers registrados.
+EVT-005 fila preserva ordem de emissão e é esvaziada após processamento.
+EVT-006 ciclo de atualização processa eventos antes de aplicar propriedades pendentes.
+EVT-007 descarte encerra handlers e remove eventos pendentes.
+
 
 ### Layout
 LAY-GEN-001 mesma entrada produz mesma geometria.
