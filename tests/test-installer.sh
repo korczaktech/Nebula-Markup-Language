@@ -8,7 +8,10 @@ cat > "$TMP/package/nml/bin/nml" <<'NML'
 #!/bin/bash
 if [[ "${1:-}" == "help" ]]; then exit 0; fi
 if [[ "${1:-}" == "render" ]]; then
-  printf '%s\\n' P3 '1 1' 255 '0 0 0'
+  echo P3
+  echo '1 1'
+  echo 255
+  echo '0 0 0'
   exit 0
 fi
 echo "NML native test: ${*:-help}"
