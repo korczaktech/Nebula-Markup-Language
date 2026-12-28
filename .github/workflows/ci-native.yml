@@ -26,6 +26,7 @@ jobs:
       - name: Build standalone NSL compiler
         run: |
           git clone --depth 1 --recurse-submodules https://github.com/korczaktech/Nebula-Stylish-Language.git external/NSL
+          git -C external/NSL log -1 --format='NSL source revision: %H'
           mkdir -p external/NSL/source/Nebula/source
           cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
           (cd external/NSL && NEBULA="$RUNNER_TEMP/nebula" bash tools/build-native-cli.sh "$RUNNER_TEMP/nsl")
