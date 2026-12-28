@@ -11,8 +11,7 @@ importar sistema(juntar_caminho_no_sistema);
 importar sistema(caminho_canonico_no_sistema);
 importar sistema(caminho_dentro_de_no_sistema);
 
-importar runtime_texto(tamanho_bytes_texto);
-importar runtime_texto(caractere_em_byte);
+importar runtime_texto(caracteres_texto);
 importar runtime_texto(tamanho_bytes_car);
 importar runtime_texto(car_para_texto);
 importar runtime_texto(eh_espaco);
@@ -22,11 +21,22 @@ importar runtime_texto(texto_de_u64);
 importar runtime_texto(substituir_texto);
 
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
-    retornar tamanho_bytes_texto(valor);
+    var total_bytes: u64 = 0;
+    para (caractere_atual em caracteres_texto(valor)): {
+        total_bytes = total_bytes + nml_tamanho_bytes_car(caractere_atual);
+    };
+    retornar total_bytes;
 };
 
 publico funcao nml_caractere_em_byte(valor: texto, indice: u64) -> car: {
-    retornar caractere_em_byte(valor, indice);
+    var deslocamento_bytes: u64 = 0;
+    para (caractere_atual em caracteres_texto(valor)): {
+        se (deslocamento_bytes == indice): {
+            retornar caractere_atual;
+        };
+        deslocamento_bytes = deslocamento_bytes + nml_tamanho_bytes_car(caractere_atual);
+    };
+    retornar ' ';
 };
 
 publico funcao nml_tamanho_bytes_car(valor: car) -> u64: {
