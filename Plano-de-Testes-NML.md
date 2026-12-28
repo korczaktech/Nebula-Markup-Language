@@ -276,3 +276,33 @@ A suíte executável cobre os seguintes casos:
 Os casos gerais de rolagem efetiva e breakpoints responsivos permanecem fora do critério da Etapa 2. A etapa entrega o cálculo geométrico determinístico para o viewport recebido, sem implementar a interação de rolagem nem regras responsivas condicionais.
 
 O motor mantém dimensões e coordenadas inteiras em milipontos lógicos. Métricas reais de glifos, rasterização, superfícies e integração com o backend gráfico permanecem na Etapa 4.
+
+
+
+## 10. Fase 3 — Biblioteca padrão e ecossistema
+
+### Biblioteca padrão
+STD-001 catálogo versionado dos módulos oficiais.
+STD-002 registro idempotente sem apagar bibliotecas externas.
+STD-003 utilitários de texto e escaping HTML.
+STD-004 validação/normalização de #RGB, #RRGGBB e #RRGGBBAA.
+STD-005 resolução de recursos confinada à raiz autorizada.
+
+### Conversão web
+WEB-001 conversão sem importar nml.web é rejeitada.
+WEB-002 conversão sem declaração explícita de destino HTML é rejeitada.
+WEB-003 documento válido gera HTML5 e CSS separados.
+WEB-004 hierarquia e ordem dos filhos são preservadas.
+WEB-005 expressões e recursos sem equivalência estática são rejeitados.
+WEB-006 artefatos index.html e nml.css são gravados.
+WEB-007 a mesma entrada produz saída determinística.
+WEB-008 conteúdo textual e atributos são escapados antes da emissão HTML.
+WEB-009 caminhos de imagens absolutos ou externos são rejeitados.
+
+### Integração e publicação
+INT-001 exemplo completo passa por análise NML e conversão web.
+INT-002 módulos Nebula da biblioteca padrão passam por nebula check.
+INT-003 executor de integração compila e executa na CI.
+INT-004 HTML referencia CSS por caminho relativo para hospedagem estática.
+INT-005 documentação lista APIs, mapeamentos, limitações e diagnósticos.
+INT-006 a suíte anterior das Fases 1 e 2 continua verde.
