@@ -1,25 +1,65 @@
-nml raiz(demo): {
+nml raiz(login): {
     janela(principal): {
-        largura: 320dp;
-        altura: 200dp;
-        preenchimento: 16dp;
+        largura: "100%";
+        altura: "100%";
         direcao: "vertical";
-        cor_fundo: "#10131C";
-        painel(cabecalho): {
-            largura: 288dp;
-            altura: 56dp;
-            preenchimento: 8dp;
-            cor_fundo: "#26364A";
-            texto(status): "NML NATIVA NO ZENITHOS";
-        };
-        botao(teste): {
-            largura: 180dp;
-            altura: 48dp;
-            margem: 8dp;
-            preenchimento: 8dp;
-            cor_fundo: "#2F80ED";
-            cor_texto: "#FFFFFF";
-            texto: "BOTAO DE TESTE";
+        alinhamento: "centro";
+        distribuicao: "centro";
+        cor_fundo: "#0B1020";
+        painel(cartao): {
+            largura: 340dp;
+            altura: 260dp;
+            preenchimento: 24dp;
+            direcao: "vertical";
+            espacamento: 8dp;
+            cor_fundo: "#17243A";
+            texto(marca): {
+                cor_texto: "#57D6FF";
+                texto: "ZENITHOS";
+            };
+            texto(titulo): {
+                cor_texto: "#FFFFFF";
+                texto: "BEM-VINDO";
+            };
+            texto(subtitulo): {
+                cor_texto: "#AAB7CC";
+                texto: "ENTRE PARA CONTINUAR";
+            };
+            texto(rotulo_usuario): {
+                cor_texto: "#AAB7CC";
+                texto: "USUARIO";
+            };
+            painel(campo_usuario): {
+                largura: "100%";
+                altura: 36dp;
+                preenchimento: 8dp;
+                cor_fundo: "#0B1020";
+                texto(placeholder_usuario): {
+                    cor_texto: "#FFFFFF";
+                    texto: "DIGITE SEU USUARIO";
+                };
+            };
+            texto(rotulo_senha): {
+                cor_texto: "#AAB7CC";
+                texto: "SENHA";
+            };
+            painel(campo_senha): {
+                largura: "100%";
+                altura: 36dp;
+                preenchimento: 8dp;
+                cor_fundo: "#0B1020";
+                texto(placeholder_senha): {
+                    cor_texto: "#FFFFFF";
+                    texto: "********";
+                };
+            };
+            botao(entrar): {
+                largura: "100%";
+                altura: 40dp;
+                cor_fundo: "#2F80ED";
+                cor_texto: "#FFFFFF";
+                texto: "ENTRAR";
+            };
         };
     };
 };
