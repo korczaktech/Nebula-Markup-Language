@@ -50,6 +50,11 @@ nml raiz(componentes): {
     texto(exportado): "Modulo importado";
 };
 NML
+"$NML_BIN" elements "$TMP/project/app.nml" > "$TMP/project/elements.txt"
+if grep -q '|importar|' "$TMP/project/elements.txt"; then
+  echo "Diretiva importar foi exposta como elemento visual." >&2
+  exit 1
+fi
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
