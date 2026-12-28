@@ -174,8 +174,7 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
             senao: { regra = regra + "flex-direction:column;"; };
         };
     };
-    nml_web_css_atual = nml_web_css_atual + regra + "}
-";
+    nml_web_css_atual = nml_web_css_atual + regra + "}\n";
 };
 
 funcao nml_web_tag(no: NmlNode) -> texto: {
