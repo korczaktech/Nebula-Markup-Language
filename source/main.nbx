@@ -3799,7 +3799,7 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
         id = 0, parent_id = 0, tag = "invalid", name = "",
         text_content = "", background_color = "", foreground_color = "",
         border_color = "", border_width = "0dp", corner_radius = "0dp",
-        opacity = "1000", resource_id = "",
+        opacity = "1", resource_id = "",
         width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -3826,7 +3826,7 @@ publico funcao nml_layout_box_vazio() -> NmlLayoutBox: {
         id = 0, parent_id = 0, tag = "invalid",
         text_content = "", background_color = "", foreground_color = "",
         border_color = "", border_width = "0dp", corner_radius = "0dp",
-        opacity = "1000", resource_id = "",
+        opacity = "1", resource_id = "",
         x = 0, y = 0, width = 0, height = 0,
         content_x = 0, content_y = 0, content_width = 0,
         content_height = 0, children = []
@@ -4753,7 +4753,10 @@ publico funcao nml_layout_calcular_ir(
     };
     var arvore_visual: NmlLayoutNode = NmlLayoutNode(
         id = documento.root.id, parent_id = 0, tag = "janela",
-        name = documento.root.name, width = "automatico", height = "automatico",
+        name = documento.root.name,
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "", width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
         margin = "0dp", padding = "0dp", spacing = "0dp",
@@ -4872,6 +4875,12 @@ publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     );
 };
 
+funcao nml_graphics_contar_u32(valores: lista_u32) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
 funcao nml_graphics_hex(c: car) -> u64: {
     se (c == '0'): { retornar 0; };
     se (c == '1'): { retornar 1; };
@@ -4936,7 +4945,7 @@ publico funcao nml_graphics_superficie_criar(
     cor_limpeza: texto
 ) -> NmlGraphicsResult: {
     se (largura == 0 ou altura == 0 ou largura_logica == 0 ou altura_logica == 0 ou
-        largura > 8192 ou altura > 8192 or largura * altura > 16777216): {
+        largura > 8192 ou altura > 8192 ou largura * altura > 16777216): {
         retornar NmlGraphicsResult(
             ok = falso, context = nml_graphics_contexto_vazio(),
             diagnostics = [nml_graphics_diagnostico(
@@ -4973,9 +4982,9 @@ publico funcao nml_graphics_recurso_registrar(
     altura: u64,
     pixels: lista_u32
 ) -> NmlGraphicsResult: {
-    se (contexto.lifecycle != "active" ou id == "" ou largura == 0 ou altura == 0 or
+    se (contexto.lifecycle != "active" ou id == "" ou largura == 0 ou altura == 0 ou
         largura > 4096 ou altura > 4096 ou largura * altura > 4194304 ou
-        nml_contar_u64(pixels) != largura * altura): {
+        nml_graphics_contar_u32(pixels) != largura * altura): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico("NML-GFX-002", "Recurso grafico invalido ou contexto encerrado.")]);
     };
@@ -5023,7 +5032,7 @@ funcao nml_graphics_pixel(
         retornar atualizado;
     };
     var indice: u64 = y * superficie.width + x;
-    se (indice >= nml_contar_u64(superficie.pixels)): { retornar atualizado; };
+    se (indice >= nml_graphics_contar_u32(superficie.pixels)): { retornar atualizado; };
     var alpha: u64 = opacidade;
     se (alpha > 1000): { alpha = 1000; };
     alpha = alpha * 255 / 1000;
@@ -5207,7 +5216,7 @@ funcao nml_graphics_imagem(
                 var origem_x: u64 = (px - x) * recurso.width / largura;
                 var origem_y: u64 = (py - y) * recurso.height / altura;
                 var indice: u64 = origem_y * recurso.width + origem_x;
-                se (indice < nml_contar_u64(recurso.pixels)): {
+                se (indice < nml_graphics_contar_u32(recurso.pixels)): {
                     atualizado = nml_graphics_pixel(
                         atualizado, px, py, recurso.pixels[indice], opacidade
                     );
@@ -5313,7 +5322,7 @@ publico funcao nml_graphics_renderizar(
     layout: NmlLayoutResult,
     contexto: NmlGraphicsContext
 ) -> NmlGraphicsResult: {
-    se (nao layout.ok ou contexto.lifecycle != "active" or
+    se (nao layout.ok ou contexto.lifecycle != "active" ou
         contexto.surface.lifecycle != "active"): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico("NML-GFX-004", "Renderizacao exige layout valido e superficie ativa.")]);
@@ -5321,7 +5330,7 @@ publico funcao nml_graphics_renderizar(
     var atualizado: NmlGraphicsContext = contexto;
     var superficie: NmlGraphicsSurface = contexto.surface;
     var indice: u64 = 0;
-    enquanto (indice < nml_contar_u64(superficie.pixels)): {
+    enquanto (indice < nml_graphics_contar_u32(superficie.pixels)): {
         superficie.pixels[indice] = superficie.clear_color;
         indice = indice + 1;
     };
@@ -5392,7 +5401,7 @@ funcao nml_graphics_hit_no(
     se (profundidade > 512): {
         retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
     };
-    var indice: u64 = nml_contar_u64(caixa.children);
+    var indice: u64 = nml_graphics_contar_u32(caixa.children);
     enquanto (indice > 0): {
         indice = indice - 1;
         var filho: NmlGraphicsHitResult = nml_graphics_hit_no(
@@ -5404,7 +5413,7 @@ funcao nml_graphics_hit_no(
     var py: u64 = nml_graphics_mapear_y(caixa.y, superficie);
     var pw: u64 = nml_graphics_mapear_x(caixa.width, superficie);
     var ph: u64 = nml_graphics_mapear_y(caixa.height, superficie);
-    se (x >= px e y >= py e x < px + pw e y < py + ph and
+    se (x >= px e y >= py e x < px + pw e y < py + ph e
         (caixa.tag == "botao" ou caixa.tag == "campo" ou
          caixa.tag == "lista" ou caixa.tag == "controle")): {
         retornar NmlGraphicsHitResult(found = verdadeiro, element_id = caixa.id, tag = caixa.tag);
@@ -5418,7 +5427,7 @@ publico funcao nml_graphics_hit_test(
     x: u64,
     y: u64
 ) -> NmlGraphicsHitResult: {
-    se (nao layout.ok ou contexto.lifecycle != "active" or
+    se (nao layout.ok ou contexto.lifecycle != "active" ou
         x >= contexto.surface.width ou y >= contexto.surface.height): {
         retornar NmlGraphicsHitResult(found = falso, element_id = 0, tag = "");
     };
@@ -6566,6 +6575,9 @@ funcao principal() -> i32: {
     };
     var layout_tag_invalida: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "tag_inexistente", name = "x",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6585,6 +6597,9 @@ funcao principal() -> i32: {
     // LAY-006: unidade px convertida pela densidade logica do destino.
     var layout_px: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "janela", name = "px",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "800px", height = "100dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6631,6 +6646,9 @@ funcao principal() -> i32: {
     // LAY-009: margem, preenchimento, alinhamento e distribuicao deterministas.
     var filho_linha_a: NmlLayoutNode = NmlLayoutNode(
         id = 2, parent_id = 1, tag = "botao", name = "a",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "100dp", height = "40dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6640,6 +6658,9 @@ funcao principal() -> i32: {
     );
     var filho_linha_b: NmlLayoutNode = NmlLayoutNode(
         id = 3, parent_id = 1, tag = "botao", name = "b",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "200dp", height = "40dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6649,6 +6670,9 @@ funcao principal() -> i32: {
     );
     var layout_linha: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "linha", name = "linha",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "800dp", height = "200dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6684,6 +6708,9 @@ funcao principal() -> i32: {
     // LAY-005: fluxo vertical, sobreposicao e medicao intrinseca por filhos.
     var filho_coluna_a: NmlLayoutNode = NmlLayoutNode(
         id = 12, parent_id = 11, tag = "texto", name = "a",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "20dp", height = "30dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6693,6 +6720,9 @@ funcao principal() -> i32: {
     );
     var filho_coluna_b: NmlLayoutNode = NmlLayoutNode(
         id = 13, parent_id = 11, tag = "texto", name = "b",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "40dp", height = "50dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6702,6 +6732,9 @@ funcao principal() -> i32: {
     );
     var layout_coluna: NmlLayoutNode = NmlLayoutNode(
         id = 11, parent_id = 0, tag = "coluna", name = "coluna",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6735,6 +6768,9 @@ funcao principal() -> i32: {
     filho_sobreposto.parent_id = 21;
     var layout_sobreposicao: NmlLayoutNode = NmlLayoutNode(
         id = 21, parent_id = 0, tag = "painel", name = "sobreposicao",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "100dp", height = "100dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6756,6 +6792,9 @@ funcao principal() -> i32: {
     // LAY-011: heranca de alinhamento, distribuicao e espacamento.
     var filho_herdado: NmlLayoutNode = NmlLayoutNode(
         id = 2, parent_id = 1, tag = "botao", name = "acao",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "20dp", height = "10dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6766,6 +6805,9 @@ funcao principal() -> i32: {
     );
     var pai_heranca: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "janela", name = "principal",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "100%", height = "100%",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6787,6 +6829,9 @@ funcao principal() -> i32: {
     // LAY-012: medidas proporcionais e limites minimo/maximo.
     var layout_proporcional: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "janela", name = "proporcional",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "50%", height = "25%",
         min_width = "300dp", max_width = "500dp",
         min_height = "0dp", max_height = "maximo",
@@ -6920,6 +6965,9 @@ funcao principal() -> i32: {
     // LAY-020: offsets percentuais usam a area interna do elemento pai.
     var filho_offset_percentual: NmlLayoutNode = NmlLayoutNode(
         id = 2, parent_id = 1, tag = "botao", name = "offset",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "20dp", height = "10dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -6929,6 +6977,9 @@ funcao principal() -> i32: {
     );
     var pai_offset_percentual: NmlLayoutNode = NmlLayoutNode(
         id = 1, parent_id = 0, tag = "janela", name = "pai",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
         width = "200dp", height = "100dp",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
