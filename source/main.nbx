@@ -7435,6 +7435,23 @@ funcao principal() -> i32: {
     };
 
 
+    var glyph_surface: NmlGraphicsResult = nml_graphics_superficie_criar(
+        64, 16, 64000, 16000, "#000000"
+    );
+    var glyph_a: NmlGraphicsSurface = nml_graphics_texto(
+        glyph_surface.context.surface, "ABRIR", 0, 0, 64000, 16000,
+        4294967295, 1000, 0, 0, 64, 16
+    );
+    var glyph_b: NmlGraphicsSurface = nml_graphics_texto(
+        glyph_surface.context.surface, "FEITO", 0, 0, 64000, 16000,
+        4294967295, 1000, 0, 0, 64, 16
+    );
+    se (nml_graphics_contar_cor(glyph_a, 4294967295) == 0 ou
+        nml_graphics_contar_diferencas(glyph_a, glyph_b) == 0): {
+        exibir_linha("FALHA: rasterizador bitmap de texto nao produziu glifos distintos.");
+        retornar 179;
+    };
+
     // GFX-001..GFX-012: aplicacao NML, rasterizacao, recursos, entrada e ZenithOS.
     var demo_nml: NmlResult = nml_analisar_arquivo(
         "testes/fixtures/aplicacao_demo_nativa.nml", "testes/fixtures"
