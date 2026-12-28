@@ -39,12 +39,12 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização, além de limites de entrada e AST.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo` (inclui resolução de arquivos e aliases de importação), `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo` (inclui resolução de arquivos e aliases de importação), `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`, `nml_ir_compilar_resultado`, `nml_ir_validar`, `nml_ir_buscar_no`, `nml_ir_buscar_propriedade`, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar` e consultas do runtime.
 
-A Fase 1 não implementa renderização gráfica. Runtime visual, Signals, layout e backend nativo continuam pertencendo à Fase 2.
+A Etapa 1 da Fase 2 implementa a IR, a conversão AST → IR, a árvore declarativa, identidade e origem dos nós, consulta de propriedades, validação estrutural e instâncias isoladas do runtime. Layout, Signals, eventos e renderização gráfica continuam nas etapas seguintes.
 
 ## CI
 
 O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checkout do repositório Nebula. O backend C11 é usado somente para compilar e executar o programa de testes da implementação NML; não é backend de produto da NML.
 
-**Fase 1 concluída (100%).** A suíte de conformidade passou no GitHub Actions, run #227. Essa conclusão cobre a linguagem, parser, AST e validação; não representa a existência do motor gráfico, que pertence à Fase 2.
+**Fase 1 concluída (100%). Etapa 1 da Fase 2 concluída (25% da Fase 2).** A suíte automatizada valida a linguagem, a IR e o ciclo de vida inicial do runtime. Isso ainda não representa renderização gráfica nativa.
