@@ -1,0 +1,17 @@
+nml raiz(aceitacao_7): {
+estado(contador): {
+    inicial: 0;
+};
+
+signal(valor): {
+    inicial: 0;
+};
+
+texto(resultado): { valor.valor };
+
+botao(incrementar): {
+    ao_clicar: {
+        valor.valor = valor.valor + 1;
+    };
+};
+};
