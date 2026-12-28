@@ -195,4 +195,12 @@ LAY-008 dimensões automáticas e proporção são resolvidas de forma determin�
 LAY-009 margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
 LAY-010 alinhamento e distribuição são herdados quando não há valor explícito; deslocamentos locais são preservados.
 
+LAY-011 alinhamento, distribuição e espaçamento são herdados pelos descendentes quando omitidos.
+LAY-012 percentuais e limites mínimos/máximos são aplicados às duas dimensões.
+LAY-013 unidades desconhecidas e proporções inválidas são rejeitadas.
+LAY-014 todos os elementos visuais de primeiro nível são preservados na árvore de layout.
+LAY-015 preenchimento maior que a caixa resulta em área interna zero, sem underflow.
+
+A validação de medidas aceita apenas valores numéricos com dp, px ou %, além de automatico, minimo e maximo nas posições compatíveis. O motor mantém dimensões e coordenadas não negativas e em milipontos lógicos.
+
 O motor de layout produz caixas geométricas, não pixels. Métricas reais de glifos, rasterização, superfícies e integração com o backend gráfico permanecem na Etapa 4.
