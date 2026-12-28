@@ -1,5 +1,4 @@
 importar sistema(exibir_linha);
-importar sistema(texto_de_u64);
 importar nml_main(NmlResult);
 importar nml_main(NmlIRDocument);
 importar nml_main(NmlRuntimeResult);
@@ -13,6 +12,7 @@ importar nml_main(NmlGraphicsResult);
 importar nml_main(NmlGraphicsContext);
 importar nml_main(NmlGraphicsSurface);
 importar nml_main(nml_analisar_arquivo);
+importar nml_main(nml_texto_de_u64);
 importar nml_main(nml_ir_compilar_resultado);
 importar nml_main(nml_runtime_criar);
 importar nml_main(nml_runtime_preparar);
@@ -66,7 +66,7 @@ publico funcao principal() -> i32: {
         };
     };
     se (elemento_id == 0 ou rotulo_id == 0): { exibir_linha("FAIL: botao salvar ou rotulo ausente."); retornar 5; };
-    exibir_linha("DIAG: botao_id=" + texto_de_u64(elemento_id) + " rotulo_id=" + texto_de_u64(rotulo_id));
+    exibir_linha("DIAG: botao_id=" + nml_texto_de_u64(elemento_id) + " rotulo_id=" + nml_texto_de_u64(rotulo_id));
 
     var reatividade_criada: NmlReactiveResult = nml_reactive_contexto_criar(
         runtime_preparado.instance
@@ -137,12 +137,12 @@ publico funcao principal() -> i32: {
     se (nao primeiro_frame.ok): { exibir_linha("FAIL: primeiro frame integrado falhou."); retornar 15; };
     exibir_linha("DIAG: primeiro_frame_ok");
     var caixa_rotulo_inicial: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
-        primeiro_frame.layout.root, texto_de_u64(rotulo_id)
+        primeiro_frame.layout.root, nml_texto_de_u64(rotulo_id)
     );
     exibir_linha("DIAG: rotulo_inicial_texto=" + caixa_rotulo_inicial.text_content);
-    exibir_linha("DIAG: rotulo_inicial_xywh=" + texto_de_u64(caixa_rotulo_inicial.x) + "," +
-        texto_de_u64(caixa_rotulo_inicial.y) + "," + texto_de_u64(caixa_rotulo_inicial.width) + "," +
-        texto_de_u64(caixa_rotulo_inicial.height));
+    exibir_linha("DIAG: rotulo_inicial_xywh=" + nml_texto_de_u64(caixa_rotulo_inicial.x) + "," +
+        nml_texto_de_u64(caixa_rotulo_inicial.y) + "," + nml_texto_de_u64(caixa_rotulo_inicial.width) + "," +
+        nml_texto_de_u64(caixa_rotulo_inicial.height));
     var snapshot_primeiro_frame: NmlGraphicsSurface = nml_graphics_superficie_clonar(
         primeiro_frame.graphics.surface
     );
@@ -161,30 +161,30 @@ publico funcao principal() -> i32: {
     var elemento_com_texto_atualizado: u64 = nml_layout_buscar_id_por_texto(
         frame_incremental.layout.root, "texto", "Concluido incremental"
     );
-    exibir_linha("DIAG: elemento_com_texto_atualizado=" + texto_de_u64(elemento_com_texto_atualizado));
+    exibir_linha("DIAG: elemento_com_texto_atualizado=" + nml_texto_de_u64(elemento_com_texto_atualizado));
     se (elemento_com_texto_atualizado != rotulo_id): {
         exibir_linha("FAIL: propriedade reativa nao chegou a caixa visual do botao.");
         retornar 25;
     };
     var caixa_alterada: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
-        frame_incremental.layout.root, texto_de_u64(rotulo_id)
+        frame_incremental.layout.root, nml_texto_de_u64(rotulo_id)
     );
-    exibir_linha("DIAG: caixa_xywh=" + texto_de_u64(caixa_alterada.x) + "," +
-        texto_de_u64(caixa_alterada.y) + "," + texto_de_u64(caixa_alterada.width) + "," +
-        texto_de_u64(caixa_alterada.height));
-    exibir_linha("DIAG: caixa_conteudo_xywh=" + texto_de_u64(caixa_alterada.content_x) + "," +
-        texto_de_u64(caixa_alterada.content_y) + "," + texto_de_u64(caixa_alterada.content_width) + "," +
-        texto_de_u64(caixa_alterada.content_height));
+    exibir_linha("DIAG: caixa_xywh=" + nml_texto_de_u64(caixa_alterada.x) + "," +
+        nml_texto_de_u64(caixa_alterada.y) + "," + nml_texto_de_u64(caixa_alterada.width) + "," +
+        nml_texto_de_u64(caixa_alterada.height));
+    exibir_linha("DIAG: caixa_conteudo_xywh=" + nml_texto_de_u64(caixa_alterada.content_x) + "," +
+        nml_texto_de_u64(caixa_alterada.content_y) + "," + nml_texto_de_u64(caixa_alterada.content_width) + "," +
+        nml_texto_de_u64(caixa_alterada.content_height));
     var quantidade_elementos_atualizados: u64 = 0;
     para (id_atualizado em frame_incremental.reactive.updated_elements): {
         quantidade_elementos_atualizados = quantidade_elementos_atualizados + 1;
         exibir_linha("DIAG: updated_element=" + id_atualizado);
     };
-    exibir_linha("DIAG: updated_count=" + texto_de_u64(quantidade_elementos_atualizados));
+    exibir_linha("DIAG: updated_count=" + nml_texto_de_u64(quantidade_elementos_atualizados));
     var pixels_alterados_incremental: u64 = nml_graphics_contar_diferencas(
         snapshot_primeiro_frame, frame_incremental.graphics.surface
     );
-    exibir_linha("DIAG: pixels_alterados_incremental=" + texto_de_u64(pixels_alterados_incremental));
+    exibir_linha("DIAG: pixels_alterados_incremental=" + nml_texto_de_u64(pixels_alterados_incremental));
     var contexto_redraw: NmlGraphicsContext = primeiro_frame.graphics;
     contexto_redraw.surface = nml_graphics_superficie_clonar(snapshot_primeiro_frame);
     var redraw_completo: NmlGraphicsResult = nml_graphics_renderizar(
@@ -193,7 +193,7 @@ publico funcao principal() -> i32: {
     var pixels_redraw_completo: u64 = nml_graphics_contar_diferencas(
         snapshot_primeiro_frame, redraw_completo.context.surface
     );
-    exibir_linha("DIAG: pixels_redraw_completo=" + texto_de_u64(pixels_redraw_completo));
+    exibir_linha("DIAG: pixels_redraw_completo=" + nml_texto_de_u64(pixels_redraw_completo));
     se (pixels_alterados_incremental == 0): {
         exibir_linha("FAIL: renderizacao incremental nao alterou pixels.");
         retornar 18;
