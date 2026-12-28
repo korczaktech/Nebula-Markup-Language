@@ -54,12 +54,10 @@ jobs:
           saida_smoke="$("$RUNNER_TEMP/nebula-stage2" run source/teste_execucao.nbx)"
           test "$saida_smoke" = "NML_EXECUCAO_OK"
 
-      - name: Executar testes da Fase 1
+      - name: Compilar e executar testes da Fase 1
         run: |
-          set +e
-          saida="$("$RUNNER_TEMP/nebula-stage2" run source/main.nbx 2>&1)"
-          codigo=$?
-          set -e
-          printf '%s\n' "$saida"
-          printf 'Codigo de saida: %s\n' "$codigo"
-          test "$codigo" -eq 0
+          "$RUNNER_TEMP/nebula-stage2" emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase1.c" -o "$RUNNER_TEMP/nml-fase1" -lm
+          saida="$("$RUNNER_TEMP/nml-fase1" 2>&1)"
+          printf '%s\\n' "$saida"
+          test "$saida" = "NML_FASE1_TESTES_OK"
