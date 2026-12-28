@@ -3506,12 +3506,24 @@ funcao nml_layout_dispor_no(
         };
         se (no.direction == "sobreposicao"): {
             se (no.alignment == "centro"): {
-                filho_x = caixa.content_x + (caixa.content_width - filho_w) / 2;
-                filho_y = caixa.content_y + (caixa.content_height - filho_h) / 2;
+                filho_x = caixa.content_x;
+                filho_y = caixa.content_y;
+                se (filho_w < caixa.content_width): {
+                    filho_x = caixa.content_x + (caixa.content_width - filho_w) / 2;
+                };
+                se (filho_h < caixa.content_height): {
+                    filho_y = caixa.content_y + (caixa.content_height - filho_h) / 2;
+                };
             };
             se (no.alignment == "fim"): {
-                filho_x = caixa.content_x + caixa.content_width - filho_w;
-                filho_y = caixa.content_y + caixa.content_height - filho_h;
+                filho_x = caixa.content_x;
+                filho_y = caixa.content_y;
+                se (filho_w < caixa.content_width): {
+                    filho_x = caixa.content_x + caixa.content_width - filho_w;
+                };
+                se (filho_h < caixa.content_height): {
+                    filho_y = caixa.content_y + caixa.content_height - filho_h;
+                };
             };
             se (no.alignment == "esticar"): {
                 filho_x = caixa.content_x;
@@ -4987,6 +4999,32 @@ funcao principal() -> i32: {
         layout_padding_resultado.root.content_height != 0): {
         exibir_linha("FALHA: caixa pequena com padding maior que o espaco.");
         retornar 118;
+    };
+
+    // LAY-016: filhos maiores que o container nao causam underflow no alinhamento.
+    var filho_excedente: NmlLayoutNode = filho_sobreposto;
+    filho_excedente.width = "120dp";
+    filho_excedente.height = "130dp";
+    var pai_excedente_centro: NmlLayoutNode = layout_sobreposicao;
+    pai_excedente_centro.alignment = "centro";
+    pai_excedente_centro.children = [filho_excedente];
+    var excedente_centro: NmlLayoutResult = nml_layout_calcular(
+        pai_excedente_centro,
+        NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    var pai_excedente_fim: NmlLayoutNode = pai_excedente_centro;
+    pai_excedente_fim.alignment = "fim";
+    var excedente_fim: NmlLayoutResult = nml_layout_calcular(
+        pai_excedente_fim,
+        NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    se (nao excedente_centro.ok ou nao excedente_fim.ok ou
+        excedente_centro.root.children[0].x != 0 ou
+        excedente_centro.root.children[0].y != 0 ou
+        excedente_fim.root.children[0].x != 0 ou
+        excedente_fim.root.children[0].y != 0): {
+        exibir_linha("FALHA: alinhamento sobreposto excedente.");
+        retornar 120;
     };
 
     exibir_linha("NML_TESTES_OK");
