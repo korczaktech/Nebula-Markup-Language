@@ -16,8 +16,8 @@ NML é a linguagem de marcação. Nebula é a linguagem de programação. São l
 8. Runtime: estados, Signals, eventos, controles e ciclo de vida.
 9. Layout: restrições, medidas e geometria determinística.
 10. Backend nativo: integração com APIs da plataforma, inicialmente ZenithOS.
-11. Biblioteca web: conversão opcional de IR para HTML5/CSS estáticos.
-12. Diagnósticos: códigos, severidade, localização e mensagens.
+11. Biblioteca padrão: catálogo e módulos opcionais de texto, cores e recursos.\n12. Biblioteca web: conversão opcional de estrutura NML validada para HTML5/CSS estáticos.
+13. Diagnósticos: códigos, severidade, localização e mensagens.
 
 ## 3. Pipeline
 
