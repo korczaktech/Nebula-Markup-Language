@@ -1488,6 +1488,9 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
             se (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito): {
                 nml_validacao_adicionar("NML-TYP-002", "Igualdade exige operandos do mesmo tipo.", no);
             };
+            se (tipo_esquerdo == "lista" ou tipo_esquerdo == "objeto" ou tipo_esquerdo == "bloco_execucao"): {
+                nml_validacao_adicionar("NML-TYP-002", "Este tipo nao admite comparacao por igualdade.", no);
+            };
             se (tipo_esquerdo == "dimensao"): {
                 var unidade_esquerda_igual: texto = nml_validacao_unidade_dimensao(no.children[0]);
                 var unidade_direita_igual: texto = nml_validacao_unidade_dimensao(no.children[1]);
