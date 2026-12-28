@@ -1179,6 +1179,7 @@ global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
 global variavel nml_import_aliases: lista_NmlNode = [];
+global variavel nml_import_documentos: lista_NmlNode = [];
 global variavel nml_esquemas_elementos: lista_NmlElementSchema = [];
 global variavel nml_esquema_ambiente_fechado: booleano = falso;
 global variavel nml_componentes_registrados: lista_NmlNode = [];
@@ -2315,7 +2316,10 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
                                     nml_import_diagnosticos = nml_import_diagnosticos + [diagnostico_importado];
                                 };
                                 senao: {
-                                    nml_arquivo_definir(documento_importado, caminho_resolvido);
+                                    documento_importado = nml_arquivo_com_fonte(
+                                        documento_importado, caminho_resolvido
+                                    );
+                                    nml_import_documentos = nml_import_documentos + [documento_importado];
                                     var alias_importado: NmlLookup = nml_import_propriedade(bloco_importacao, "como");
                                     se (alias_importado.found e alias_importado.node.kind == "symbol" e
                                         alias_importado.node.value != ""): {
@@ -2352,11 +2356,19 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
     };
 };
 
-funcao nml_arquivo_definir(no: NmlNode, caminho: texto) -> vazio: {
-    no.file = caminho;
+funcao nml_arquivo_com_fonte(no: NmlNode, caminho: texto) -> NmlNode: {
+    // Reconstrói a árvore porque iterar uma lista de estruturas não garante
+    // que atribuições nos elementos iterados alterem os valores armazenados.
+    var atualizado: NmlNode = no;
+    var filhos_com_fonte: lista_NmlNode = [];
     para (filho_arquivo em no.children): {
-        nml_arquivo_definir(filho_arquivo, caminho);
+        filhos_com_fonte = filhos_com_fonte + [
+            nml_arquivo_com_fonte(filho_arquivo, caminho)
+        ];
     };
+    atualizado.file = caminho;
+    atualizado.children = filhos_com_fonte;
+    retornar atualizado;
 };
 
 funcao nml_diagnosticos_com_arquivo(
@@ -2400,9 +2412,10 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
         retornar NmlResult(ok = falso, root = documento, diagnostics = [diagnostico_fonte]);
     };
 
-    nml_arquivo_definir(documento, arquivo_canonico);
+    documento = nml_arquivo_com_fonte(documento, arquivo_canonico);
     nml_import_diagnosticos = [];
     nml_import_aliases = [];
+    nml_import_documentos = [];
     nml_import_ativos = [arquivo_canonico];
     nml_import_visitados = [arquivo_canonico];
     nml_import_processar(documento, arquivo_canonico, raiz_canonica);
@@ -6488,6 +6501,9 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
         var documento_recursos: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_recursos.ok): { retornar 1; };
         nml_cli_emitir_recursos(documento_recursos.root);
+        para (documento_importado_recurso em nml_import_documentos): {
+            nml_cli_emitir_recursos(documento_importado_recurso);
+        };
         retornar 0;
     };
     se (total == 3 e argumentos[0] == "style-check"): {
