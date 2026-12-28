@@ -11,6 +11,7 @@ importar nml_main(NmlLayoutViewport);
 importar nml_main(NmlLayoutBox);
 importar nml_main(NmlGraphicsResult);
 importar nml_main(NmlGraphicsContext);
+importar nml_main(NmlGraphicsSurface);
 importar nml_main(nml_analisar_arquivo);
 importar nml_main(nml_ir_compilar_resultado);
 importar nml_main(nml_runtime_criar);
@@ -30,6 +31,7 @@ importar nml_main(nml_graphics_descartar);
 importar nml_main(nml_graphics_contar_diferencas);
 importar nml_main(nml_graphics_buscar_caixa_texto);
 importar nml_main(nml_graphics_renderizar);
+importar nml_main(nml_graphics_superficie_clonar);
 importar nml_main(nml_layout_buscar_id_por_texto);
 importar nml_integrated_runtime(NmlIntegratedFrameResult);
 importar nml_integrated_runtime(nml_integrated_frame);
@@ -130,6 +132,9 @@ publico funcao principal() -> i32: {
     );
     se (nao primeiro_frame.ok): { exibir_linha("FAIL: primeiro frame integrado falhou."); retornar 15; };
     exibir_linha("DIAG: primeiro_frame_ok");
+    var snapshot_primeiro_frame: NmlGraphicsSurface = nml_graphics_superficie_clonar(
+        primeiro_frame.graphics.surface
+    );
     var evento_incremental: NmlReactiveResult = nml_reactive_evento_emitir(
         primeiro_frame.reactive, elemento_id, "click", "Salvo incremental"
     );
@@ -166,14 +171,16 @@ publico funcao principal() -> i32: {
     };
     exibir_linha("DIAG: updated_count=" + texto_de_u64(quantidade_elementos_atualizados));
     var pixels_alterados_incremental: u64 = nml_graphics_contar_diferencas(
-        primeiro_frame.graphics.surface, frame_incremental.graphics.surface
+        snapshot_primeiro_frame, frame_incremental.graphics.surface
     );
     exibir_linha("DIAG: pixels_alterados_incremental=" + texto_de_u64(pixels_alterados_incremental));
+    var contexto_redraw: NmlGraphicsContext = primeiro_frame.graphics;
+    contexto_redraw.surface = nml_graphics_superficie_clonar(snapshot_primeiro_frame);
     var redraw_completo: NmlGraphicsResult = nml_graphics_renderizar(
-        frame_incremental.layout, primeiro_frame.graphics
+        frame_incremental.layout, contexto_redraw
     );
     var pixels_redraw_completo: u64 = nml_graphics_contar_diferencas(
-        primeiro_frame.graphics.surface, redraw_completo.context.surface
+        snapshot_primeiro_frame, redraw_completo.context.surface
     );
     exibir_linha("DIAG: pixels_redraw_completo=" + texto_de_u64(pixels_redraw_completo));
     se (pixels_alterados_incremental == 0): {
