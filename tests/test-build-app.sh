@@ -9,10 +9,11 @@ bash "$ROOT/tools/build-app.sh" \
   "$ROOT/tests/integration/fixtures/cli.nml" \
   "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" \
   cartao "$TMP/demo.nmlapp" - 800 600 paisagem 1000
-tar -tzf "$TMP/demo.nmlapp" | grep -Fq './app.nml'
-tar -tzf "$TMP/demo.nmlapp" | grep -Fq './app.nslir'
-tar -tzf "$TMP/demo.nmlapp" | grep -Fq './manifest.json'
-tar -tzf "$TMP/demo.nmlapp" | grep -Fq './preview.ppm'
+tar -tzf "$TMP/demo.nmlapp" > "$TMP/contents"
+grep -Fq './app.nml' "$TMP/contents"
+grep -Fq './app.nslir' "$TMP/contents"
+grep -Fq './manifest.json' "$TMP/contents"
+grep -Fq './preview.ppm' "$TMP/contents"
 mkdir -p "$TMP/unpacked"
 tar -xzf "$TMP/demo.nmlapp" -C "$TMP/unpacked"
 grep -Fxq 'P3' "$TMP/unpacked/preview.ppm"
