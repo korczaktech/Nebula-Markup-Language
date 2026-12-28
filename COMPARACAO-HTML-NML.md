@@ -411,7 +411,7 @@ Expandir o bloco `acessibilidade` existente para suportar, conforme a especifica
 - `descricao` e `descricao_referenciada` (equivalentes a `aria-description` e `aria-describedby`);
 - `papel` (equivalente a `role`);
 - estados `expandido`, `recolhido`, `marcado`, `selecionado`, `desabilitado`, `ocupado`, `oculto` e `modal`;
-- relações `controle`, `proprietario), `nivel), `posicao) e `total), quando aplicáveis;
+- relações `controle`, `proprietario`, `nivel`, `posicao` e `total`, quando aplicáveis;
 - navegação por teclado, ordem de foco, foco visível e anúncios de atualização dinâmica.
 
 Adicionar propriedades globais `idioma`, `direcao_texto`, `texto_alternativo` e `ordem_foco`. Os valores e relações devem ser validados e mapeados para o backend nativo e, quando houver conversão web, para atributos HTML/ARIA equivalentes.
