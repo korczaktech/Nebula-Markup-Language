@@ -151,3 +151,5 @@ Os testes também verificam esquemas fechados (propriedade desconhecida como err
 A suíte também valida tipos de propriedades registrados pelo esquema do elemento, rejeitando valores incompatíveis com o contrato do hospedeiro.
 
 A suíte também verifica o modo de esquema fechado (elemento não registrado como erro) e o modo extensível (elementos customizados aceitos).
+
+A validação de componentes também cobre parâmetros obrigatórios, parâmetros extras, compatibilidade de tipos e parâmetros opcionais.
