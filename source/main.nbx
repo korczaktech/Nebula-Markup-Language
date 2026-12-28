@@ -4808,6 +4808,9 @@ publico estrutura NmlGraphicsResource: {
 publico estrutura NmlGraphicsContext: {
     surface: NmlGraphicsSurface,
     resources: lista_NmlGraphicsResource,
+    backend_kind: texto,
+    target_stride: u64,
+    target_format: u64,
     lifecycle: texto,
     generation: u64;
 };
@@ -4840,10 +4843,13 @@ publico estrutura NmlGraphicsInputResult: {
 };
 
 publico estrutura NmlZenithOSFrame: {
+    abi_size: u64,
+    abi_version: u64,
     width: u64,
     height: u64,
     stride: u64,
     pixel_format: u64,
+    pixel_count: u64,
     generation: u64,
     pixels: lista_u64,
     lifecycle: texto;
@@ -4871,7 +4877,8 @@ publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
 publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     retornar NmlGraphicsContext(
         surface = nml_graphics_superficie_vazia(),
-        resources = [], lifecycle = "invalid", generation = 0
+        resources = [], backend_kind = "invalid", target_stride = 0,
+        target_format = 0, lifecycle = "invalid", generation = 0
     );
 };
 
@@ -4969,7 +4976,9 @@ publico funcao nml_graphics_superficie_criar(
     retornar NmlGraphicsResult(
         ok = verdadeiro,
         context = NmlGraphicsContext(
-            surface = superficie, resources = [], lifecycle = "active", generation = 1
+            surface = superficie, resources = [], backend_kind = "software_surface",
+            target_stride = largura, target_format = 1,
+            lifecycle = "active", generation = 1
         ),
         diagnostics = []
     );
@@ -5496,8 +5505,9 @@ publico funcao nml_zenithos_frame_preparar(
         stride * superficie.height > 16777216): {
         retornar NmlZenithOSFrameResult(
             ok = falso,
-            frame = NmlZenithOSFrame(width = 0, height = 0, stride = 0,
-                pixel_format = 0, generation = 0, pixels = [], lifecycle = "invalid"),
+            frame = NmlZenithOSFrame(abi_size = 0, abi_version = 0,
+                width = 0, height = 0, stride = 0, pixel_format = 0,
+                pixel_count = 0, generation = 0, pixels = [], lifecycle = "invalid"),
             diagnostics = [nml_graphics_diagnostico(
                 "NML-GFX-008", "Parametros de framebuffer ZenithOS invalidos ou formato de pixel nao suportado."
             )]
@@ -5526,12 +5536,90 @@ publico funcao nml_zenithos_frame_preparar(
     retornar NmlZenithOSFrameResult(
         ok = verdadeiro,
         frame = NmlZenithOSFrame(
+            abi_size = 40, abi_version = 1,
             width = superficie.width, height = superficie.height, stride = stride,
-            pixel_format = formato_pixel, generation = superficie.generation,
-            pixels = pixels, lifecycle = "ready"
+            pixel_format = formato_pixel, pixel_count = stride * superficie.height,
+            generation = superficie.generation, pixels = pixels, lifecycle = "ready"
         ),
         diagnostics = []
     );
+};
+
+
+publico funcao nml_graphics_backend_definir_zenithos(
+    contexto: NmlGraphicsContext,
+    stride: u64,
+    formato_pixel: u64
+) -> NmlGraphicsResult: {
+    se (contexto.lifecycle != "active" ou stride < contexto.surface.width ou
+        stride > 16384 ou formato_pixel > 1 ou
+        stride * contexto.surface.height > 16777216): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-011", "Backend ZenithOS exige stride e formato GOP validos."
+            )]);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    atualizado.backend_kind = "zenithos_framebuffer";
+    atualizado.target_stride = stride;
+    atualizado.target_format = formato_pixel;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_graphics_backend_frame(
+    contexto: NmlGraphicsContext
+) -> NmlZenithOSFrameResult: {
+    se (contexto.lifecycle != "active" ou
+        contexto.backend_kind != "zenithos_framebuffer"): {
+        retornar NmlZenithOSFrameResult(
+            ok = falso,
+            frame = NmlZenithOSFrame(abi_size = 0, abi_version = 0,
+                width = 0, height = 0, stride = 0, pixel_format = 0,
+                pixel_count = 0, generation = 0, pixels = [], lifecycle = "invalid"),
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-012", "A superficie nao esta associada ao backend ZenithOS."
+            )]
+        );
+    };
+    retornar nml_zenithos_frame_preparar(
+        contexto.surface, contexto.target_stride, contexto.target_format
+    );
+};
+
+publico funcao nml_graphics_recurso_descartar(
+    contexto: NmlGraphicsContext,
+    id: texto
+) -> NmlGraphicsResult: {
+    se (contexto.lifecycle != "active" ou id == ""): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-013", "Descarte de recurso exige contexto ativo e ID."
+            )]);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    var recursos: lista_NmlGraphicsResource = [];
+    var encontrado: booleano = falso;
+    para (recurso em contexto.resources): {
+        se (recurso.id == id e recurso.lifecycle == "active"): {
+            var encerrado: NmlGraphicsResource = recurso;
+            encerrado.lifecycle = "disposed";
+            encerrado.pixels = [];
+            recursos = recursos + [encerrado];
+            encontrado = verdadeiro;
+        }; senao: {
+            recursos = recursos + [recurso];
+        };
+    };
+    se (nao encontrado): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-014", "Recurso grafico nao encontrado."
+            )]);
+    };
+    atualizado.resources = recursos;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
 };
 
 publico funcao nml_graphics_descartar(contexto: NmlGraphicsContext) -> NmlGraphicsResult: {
