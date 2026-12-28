@@ -1279,6 +1279,8 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
         se (no.name == "nulo"): { retornar "nulo"; };
         retornar no.name;
     };
+    se (no.kind == "list"): { retornar "lista"; };
+    se (no.kind == "object"): { retornar "objeto"; };
     se (no.kind == "expression" ou no.kind == "group"): {
         se (nml_contar_nos(no.children) > 0): {
             retornar nml_validacao_tipo_expressao(no.children[0]);
@@ -1637,6 +1639,18 @@ funcao nml_validacao_no(
         };
     };
 
+    se (no.kind == "conditional" e nml_contar_nos(no.children) > 0): {
+        var tipo_condicao: texto = nml_validacao_tipo_expressao(no.children[0]);
+        se (tipo_condicao != "" e tipo_condicao != "booleano"): {
+            nml_validacao_adicionar("NML-TYP-002", "Condicao exige uma expressao booleana.", no.children[0]);
+        };
+    };
+    se (no.kind == "for" e nml_contar_nos(no.children) > 0): {
+        var tipo_iteravel: texto = nml_validacao_tipo_expressao(no.children[0]);
+        se (tipo_iteravel != "" e tipo_iteravel != "lista" e tipo_iteravel != "texto"): {
+            nml_validacao_adicionar("NML-TYP-002", "Iteracao exige uma lista ou texto.", no.children[0]);
+        };
+    };
     se (no.kind == "reference"): {
         nml_validacao_referencia(no, escopo, ancestrais);
     };
