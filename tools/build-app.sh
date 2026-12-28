@@ -22,6 +22,8 @@ fi
 
 app="$(realpath "$1")"
 styles="$(realpath "$2")"
+styles_root="$(dirname "$styles")"
+style_entry="$(basename "$styles")"
 style_name="$3"
 output="$4"
 theme="${5:--}"
@@ -45,6 +47,18 @@ command -v tar >/dev/null 2>&1 || { echo "tar não encontrado." >&2; exit 127; }
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/ir" "$tmp/package"
+mapfile -t style_dependencies < <("$NSL_BIN" dependencies "$styles" | sed -n 's/^NSL-DEPENDENCY|//p')
+[[ ${#style_dependencies[@]} -gt 0 ]] || { echo "NSL não informou as dependências do projeto." >&2; exit 1; }
+for dependency in "${style_dependencies[@]}"; do
+  dependency="$(realpath "$dependency")"
+  case "$dependency" in
+    "$styles_root"/*) ;;
+    *) echo "Dependência NSL fora da raiz do projeto: $dependency" >&2; exit 1 ;;
+  esac
+  relative_dependency="${dependency#"$styles_root"/}"
+  mkdir -p "$tmp/package/$(dirname "$relative_dependency")"
+  cp "$dependency" "$tmp/package/$relative_dependency"
+done
 mapfile -t elements < <("$NML_BIN" elements "$app" | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p')
 [[ ${#elements[@]} -gt 0 ]] || { echo "NML não exportou elementos visuais." >&2; exit 1; }
 
@@ -92,16 +106,15 @@ python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
 grep -q '^P3$' "$tmp/package/preview.ppm"
 
 cp "$app" "$tmp/package/app.nml"
-cp "$styles" "$tmp/package/theme.nsl"
-python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" <<'PY'
+python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$style_entry" <<'PY'
 import json, sys
 from pathlib import Path
-target, style, theme, width, height, orientation, density, count = sys.argv[1:]
+target, style, theme, width, height, orientation, density, count, nsl_entry = sys.argv[1:]
 Path(target).write_text(json.dumps({
   "format": "NML-APP",
   "version": 1,
   "nml": "app.nml",
-  "nsl": "theme.nsl",
+  "nsl": nsl_entry,
   "style_ir": "app.nslir",
   "style_ir_version": 2,
   "default_style": style,
