@@ -69,7 +69,7 @@ publico funcao principal() -> i64: {
     var fonte: texto =
         "nml raiz(site): {" +
         "importar(web): { biblioteca: \"nml.web\"; };" +
-        "conversao(site): { origem: \"site.nml\"; destino: \"html\"; saida: \"build/web\"; };" +
+        "conversao(site): { destino: \"html\"; };" +
         "janela(principal): {" +
         "titulo: \"Site & Web\"; largura: 240dp; altura: 100dp; cor_fundo: \"#101820\";" +
         "coluna(conteudo): {" +
