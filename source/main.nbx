@@ -6285,6 +6285,115 @@ publico estrutura NmlCliElementLookup: {
     next_id: u64;
 };
 
+publico estrutura NmlCliNumber: {
+    ok: booleano,
+    value: u64;
+};
+
+funcao nml_cli_digito(valor: car) -> u64: {
+    combinar valor: {
+        caso '0': { retornar 0; }; caso '1': { retornar 1; };
+        caso '2': { retornar 2; }; caso '3': { retornar 3; };
+        caso '4': { retornar 4; }; caso '5': { retornar 5; };
+        caso '6': { retornar 6; }; caso '7': { retornar 7; };
+        caso '8': { retornar 8; }; caso '9': { retornar 9; };
+        padrao: { retornar 99; };
+    };
+};
+
+funcao nml_cli_parse_numero(valor: texto) -> NmlCliNumber: {
+    var tamanho: u64 = nml_tamanho_bytes(valor);
+    se (tamanho == 0 ou tamanho > 4): {
+        retornar NmlCliNumber(ok = falso, value = 0);
+    };
+    var resultado: u64 = 0;
+    var indice: u64 = 0;
+    enquanto (indice < tamanho): {
+        var digito: u64 = nml_cli_digito(nml_caractere_em_byte(valor, indice));
+        se (digito > 9): { retornar NmlCliNumber(ok = falso, value = 0); };
+        resultado = resultado * 10 + digito;
+        se (resultado > 2048): { retornar NmlCliNumber(ok = falso, value = 0); };
+        indice = indice + 1;
+    };
+    se (resultado == 0): { retornar NmlCliNumber(ok = falso, value = 0); };
+    retornar NmlCliNumber(ok = verdadeiro, value = resultado);
+};
+
+funcao nml_cli_renderizar_ppm(
+    caminho_nml: texto,
+    caminho_style_ir: texto,
+    largura_texto: texto,
+    altura_texto: texto
+) -> i32: {
+    se (nao arquivo_existe_no_sistema(caminho_nml)): {
+        exibir_linha("NML-RENDER-001: arquivo NML não encontrado: " + caminho_nml);
+        retornar 1;
+    };
+    var largura: NmlCliNumber = nml_cli_parse_numero(largura_texto);
+    var altura: NmlCliNumber = nml_cli_parse_numero(altura_texto);
+    se (nao largura.ok ou nao altura.ok ou largura.value * altura.value > 4194304): {
+        exibir_linha("NML-RENDER-002: viewport inválido; use dimensões entre 1 e 2048 e até 4 MP.");
+        retornar 2;
+    };
+    var documento: NmlResult = nml_analisar_arquivo(caminho_nml, ".");
+    se (nao documento.ok): {
+        nml_cli_mostrar_diagnosticos(documento.diagnostics);
+        retornar 1;
+    };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+    se (nao ir.ok): {
+        exibir_linha("NML-RENDER-003: falha ao compilar NML-IR.");
+        retornar 1;
+    };
+    var style_ir: texto = "";
+    se (caminho_style_ir != "-"): {
+        se (nao arquivo_existe_no_sistema(caminho_style_ir)): {
+            exibir_linha("NML-RENDER-004: arquivo Style-IR não encontrado: " + caminho_style_ir);
+            retornar 1;
+        };
+        style_ir = ler_arquivo(caminho_style_ir);
+    };
+    var viewport: NmlLayoutViewport = NmlLayoutViewport(
+        width = largura.value * 1000,
+        height = altura.value * 1000,
+        density_milli = 1000
+    );
+    var layout: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(ir, viewport, style_ir);
+    se (nao layout.ok): {
+        para (diagnostico_layout em layout.diagnostics): {
+            exibir_linha(diagnostico_layout.code + ": " + diagnostico_layout.message);
+        };
+        retornar 1;
+    };
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        largura.value, altura.value,
+        largura.value * 1000, altura.value * 1000, "#000000"
+    );
+    se (nao superficie.ok): {
+        exibir_linha("NML-RENDER-005: não foi possível criar a superfície CPU.");
+        retornar 1;
+    };
+    var renderizado: NmlGraphicsResult = nml_graphics_renderizar(
+        layout, superficie.context
+    );
+    se (nao renderizado.ok): {
+        exibir_linha("NML-RENDER-006: rasterização CPU falhou.");
+        retornar 1;
+    };
+    exibir_linha("P3");
+    exibir_linha(texto_de_u64(largura.value) + " " + texto_de_u64(altura.value));
+    exibir_linha("255");
+    para (pixel em renderizado.context.surface.pixels): {
+        var vermelho: u64 = (pixel / 65536) % 256;
+        var verde: u64 = (pixel / 256) % 256;
+        var azul: u64 = pixel % 256;
+        exibir_linha(texto_de_u64(vermelho) + " " +
+            texto_de_u64(verde) + " " + texto_de_u64(azul));
+    };
+    retornar 0;
+};
+
+
 funcao nml_cli_contar_argumentos(valores: lista_texto) -> u64: {
     var total: u64 = 0;
     para (valor em valores): { total = total + 1; };
@@ -6369,7 +6478,10 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
         };
         retornar 0;
     };
-    exibir_linha("NML CLI: check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir>");
+    se (total == 5 e argumentos[0] == "render"): {
+        retornar nml_cli_renderizar_ppm(argumentos[1], argumentos[2], argumentos[3], argumentos[4]);
+    };
+    exibir_linha("NML CLI: check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
     retornar 2;
 };
 
