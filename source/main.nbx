@@ -3478,10 +3478,10 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
         convertido.tag = no.value;
         convertido.name = no.name;
         convertido.direction = nml_layout_direcao_padrao(no.value);
-        se (nml_contar_filhos(no.children) > 0): {
+        se (nml_ir_contar_filhos(no.children) > 0): {
             var bloco: NmlIRNode = no.children[0];
             para (propriedade_ir em bloco.children): {
-                se (propriedade_ir.kind == "property" e nml_contar_filhos(propriedade_ir.children) > 0): {
+                se (propriedade_ir.kind == "property" e nml_ir_contar_filhos(propriedade_ir.children) > 0): {
                     var valor_propriedade: texto = propriedade_ir.children[0].value;
                     se (propriedade_ir.name == "largura"): { convertido.width = valor_propriedade; };
                     se (propriedade_ir.name == "altura"): { convertido.height = valor_propriedade; };
