@@ -74,7 +74,8 @@ jobs:
           if [[ "$integrated_demo_status" -ne 0 ]]; then exit "$integrated_demo_status"; fi
           echo "$integrated_demo_output" | grep -q "NML-INTEGRATED-RUNTIME-PASS"
           python3 -m py_compile tools/merge-style-ir.py
-          bash -n tools/build-app.sh tests/test-build-app.sh
+          bash -n tools/build-app.sh tests/test-build-app.sh tests/test-merge-style-ir.sh
+          bash tests/test-merge-style-ir.sh
       - name: Test independent installers
         run: |
           bash -n install.sh tests/test-installer.sh tools/build-cli.sh

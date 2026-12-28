@@ -5,7 +5,7 @@ import argparse
 from pathlib import Path
 import sys
 
-SPECIAL = set("CDTRL YABSF MQ".replace(" ", ""))
+SPECIAL = {"C", "D", "T", "R", "L", "Y", "A", "B", "S", "F", "M", "Q"}
 
 def parse(path: Path):
     lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line]
@@ -16,16 +16,23 @@ def parse(path: Path):
         raise ValueError(f"{path}: cabeçalho inválido")
     nodes, props, special = [], [], []
     ended = False
+    footer_special_count = None
     for line in lines[1:]:
         fields = line.split("|")
         tag = fields[0]
+        if ended:
+            raise ValueError(f"{path}: registros após o rodapé")
         if tag == "X":
             if len(fields) != 3 or fields[1] != "END":
                 raise ValueError(f"{path}: rodapé inválido")
+            try:
+                footer_special_count = int(fields[2])
+            except ValueError as exc:
+                raise ValueError(f"{path}: contagem do rodapé inválida") from exc
+            if footer_special_count < 0:
+                raise ValueError(f"{path}: contagem do rodapé negativa")
             ended = True
             continue
-        if ended:
-            raise ValueError(f"{path}: registros após o rodapé")
         if tag == "N":
             if len(fields) != 7:
                 raise ValueError(f"{path}: registro N inválido")
@@ -42,6 +49,8 @@ def parse(path: Path):
         raise ValueError(f"{path}: rodapé ausente")
     if len(nodes) != int(head[2]) or len(props) != int(head[3]):
         raise ValueError(f"{path}: contagens do cabeçalho não correspondem aos registros")
+    if len(special) != footer_special_count:
+        raise ValueError(f"{path}: contagem do rodapé não corresponde aos registros especializados")
     return nodes, props, special
 
 def merge(paths):
