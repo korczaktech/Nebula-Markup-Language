@@ -2582,6 +2582,136 @@ funcao nml_ir_compilar_no(
     );
 };
 
+
+funcao nml_ir_validar_forma(no: NmlIRNode) -> booleano: {
+    var total: u64 = nml_contar_nos(no.children);
+    se (no.kind == "document"): { retornar no.parent_id == 0; };
+    se (no.kind == "element" ou no.kind == "property" ou no.kind == "metadata" ou
+        no.kind == "expression" ou no.kind == "group" ou no.kind == "unary" ou
+        no.kind == "member" ou no.kind == "else"): { retornar total == 1; };
+    se (no.kind == "binary" ou no.kind == "for"): { retornar total == 2; };
+    se (no.kind == "conditional"): { retornar total == 2 ou total == 3; };
+    se (no.kind == "call"): { retornar total >= 1; };
+    se (no.kind == "literal" ou no.kind == "symbol" ou no.kind == "reference" ou
+        no.kind == "identifier"): { retornar total == 0; };
+    retornar verdadeiro;
+};
+
+funcao nml_ir_validar_no(
+    no: NmlIRNode,
+    id_pai: u64,
+    profundidade: u64,
+    vistos: lista_texto
+) -> NmlIRValidationWalk: {
+    var diagnosticos: lista_NmlDiagnostic = [];
+    var ids: lista_texto = vistos;
+    var quantidade: u64 = 1;
+    se (profundidade > 512): {
+        retornar NmlIRValidationWalk(
+            ok = falso, node_count = 0, seen_ids = vistos,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Profundidade maxima da IR excedida.", no.line, no.column
+            )]
+        );
+    };
+    se (no.id == 0): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-003", "Identidade de no IR nao pode ser zero.", no.line, no.column
+        )];
+    };
+    se (no.parent_id != id_pai): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-004", "Relacao pai-filho inconsistente na IR.", no.line, no.column
+        )];
+    };
+    var id_texto: texto = texto_de_u64(no.id);
+    se (nml_validacao_contem(ids, id_texto)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-003", "Identidade duplicada na IR: " + id_texto + ".", no.line, no.column
+        )];
+    };
+    senao: {
+        ids = ids + [id_texto];
+    };
+    se (nao nml_ir_tipo_conhecido(no.kind)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-002", "Tipo de no IR desconhecido: " + no.kind + ".", no.line, no.column
+        )];
+    };
+    se (nao nml_ir_validar_forma(no)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Estrutura invalida para o tipo de no IR: " + no.kind + ".",
+            no.line, no.column
+        )];
+    };
+    se (no.line == 0 ou no.column == 0 ou no.end_line < no.line ou no.start > no.finish): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Intervalo de origem invalido na IR.", no.line, no.column
+        )];
+    };
+
+    para (filho_ir em no.children): {
+        var validacao_filho: NmlIRValidationWalk = nml_ir_validar_no(
+            filho_ir, no.id, profundidade + 1, ids
+        );
+        ids = validacao_filho.seen_ids;
+        quantidade = quantidade + validacao_filho.node_count;
+        diagnosticos = diagnosticos + validacao_filho.diagnostics;
+    };
+    se (quantidade > 250000): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-006", "Limite de 250000 nos da IR excedido.", no.line, no.column
+        )];
+    };
+    retornar NmlIRValidationWalk(
+        ok = nml_contar_diagnosticos(diagnosticos) == 0,
+        node_count = quantidade,
+        seen_ids = ids,
+        diagnostics = diagnosticos
+    );
+};
+
+publico funcao nml_ir_validar(raiz: NmlIRNode) -> NmlIRValidationResult: {
+    se (raiz.kind != "document"): {
+        retornar NmlIRValidationResult(
+            ok = falso, node_count = 0,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-001", "A raiz da IR deve ser um documento NML.", raiz.line, raiz.column
+            )]
+        );
+    };
+    var caminhada: NmlIRValidationWalk = nml_ir_validar_no(raiz, 0, 0, []);
+    retornar NmlIRValidationResult(
+        ok = caminhada.ok,
+        node_count = caminhada.node_count,
+        diagnostics = caminhada.diagnostics
+    );
+};
+
+publico funcao nml_ir_compilar(ast: NmlNode) -> NmlIRDocument: {
+    se (ast.kind != "document"): {
+        retornar NmlIRDocument(
+            ok = falso, root = nml_ir_no_vazio(), node_count = 0,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-001", "A AST de entrada deve possuir raiz document.", ast.line, ast.column
+            )]
+        );
+    };
+    var compilacao: NmlIRBuildResult = nml_ir_compilar_no(ast, 0, 1, 0);
+    se (nao compilacao.ok): {
+        retornar NmlIRDocument(
+            ok = falso, root = nml_ir_no_vazio(),
+            node_count = compilacao.node_count, diagnostics = compilacao.diagnostics
+        );
+    };
+    var validacao: NmlIRValidationResult = nml_ir_validar(compilacao.node);
+    retornar NmlIRDocument(
+        ok = validacao.ok, root = compilacao.node,
+        node_count = compilacao.node_count,
+        diagnostics = compilacao.diagnostics + validacao.diagnostics
+    );
+};
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
