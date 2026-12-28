@@ -69,15 +69,20 @@ O bootloader do ZenithOS já preenche `BootInfo.framebuffer` com endereço físi
 
 A NML expõe:
 
-- `nml_graphics_backend_definir_zenithos`: associa a superfície a um stride e formato GOP;
-- `nml_graphics_backend_frame`: prepara um frame com ABI versionado;
+- `nml_graphics_backend_iniciar_zenithos`: consulta o GOP real por `graphics_info` e configura a superfície somente quando largura e altura coincidem;
+- `nml_graphics_backend_configurar_zenithos`: valida dimensões, stride e formato recebidos pelo hospedeiro;
+- `nml_graphics_backend_definir_zenithos`: compatibilidade para configurar stride e formato usando as dimensões da superfície;
+- `nml_graphics_backend_frame`: prepara um frame com metadados de apresentação;
+- `nml_graphics_backend_apresentar`: envia a lista contígua de pixels ao helper nativo de apresentação;
 - `nml_zenithos_frame_preparar`: converte a superfície para o formato físico solicitado.
 
 O contrato compartilhado do ZenithOS está em `include/zenith/graphics/abi.hpp`. `FrameRequest` contém tamanho, versão, dimensões, stride, formato, ponteiro para pixels u64 e contagem de pixels.
 
-A syscall `GraphicsPresent` (número 15, ABI 1.3) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
+A syscall `GraphicsGetInfo` (número 16, ABI 1.4) retorna um `DisplayInfo` versionado de 32 bytes com dimensões e formato GOP. A syscall `GraphicsPresent` (número 15, ABI 1.4) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
 
-API de user space: `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`.
+API de user space: `zenith::user::graphics::query` e `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`.
+
+No backend C da Nebula, `graphics_info()` retorna uma lista com status, largura, altura, stride e formato. `graphics_present(..., pixels, count)` recebe a lista contígua, valida seus metadados e constrói exatamente o `FrameRequest` de 40 bytes antes de executar a syscall. O helper só executa as interrupções quando o aplicativo é compilado para x86-64 com `-D__ZENITHOS__`; em outros hosts retorna Unsupported.
 
 O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, aceleração GPU, múltiplas janelas, composição entre processos e gerenciamento de display hotplug permanecem fora deste contrato inicial.
 
@@ -104,10 +109,10 @@ A suíte da NML carrega a fixture `testes/fixtures/aplicacao_demo_nativa.nml`, c
 
 O repositório ZenithOS tem testes host-side para o serviço de framebuffer e para a syscall, incluindo validação de processo proprietário, tamanho, dimensões, formato, buffer truncado e cópia de pixels. O workflow isolado compila os módulos gráficos e de syscall sem depender de outras partes do kernel.
 
-- NML: GitHub Actions run #376 — análise semântica, geração do executor e execução terminada em `NML_TESTES_OK`.
-- ZenithOS: workflow Graphics ABI Tests run #15 — build dos módulos e testes host-side aprovados.
+- NML: os testes de superfície, renderização, eventos e atualização incremental rodam no executor host. A validação da integração usa o ABI e os helpers nativos.
+- ZenithOS: os testes host-side exercitam o serviço de framebuffer, `GraphicsGetInfo` e `GraphicsPresent`.
 
-O build completo do kernel é uma validação adicional separada; no estado atual do repositório, ele também encontra um erro pré-existente e independente no avaliador AML em `kernel/power/acpi.cpp` (`evaluate_aml_dynamic` não declarado). O teste isolado de gráficos compila e executa com sucesso.
+A compilação completa do kernel e o boot QEMU são necessários para validar a apresentação física fim a fim. O workflow gráfico isolado não substitui essa validação.
 
 ## Limites explícitos
 
