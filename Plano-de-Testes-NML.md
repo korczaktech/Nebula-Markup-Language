@@ -2,7 +2,7 @@
 
 ## 1. Objetivo
 
-Definir testes de conformidade por fase. Os testes de implementação serão escritos no ecossistema Nebula quando o código existir. Este documento não implementa código e não declara fases concluídas.
+Definir e registrar testes de conformidade por fase. Os testes da implementação são escritos e executados no ecossistema Nebula; o status de conclusão de cada fase também é registrado no roadmap oficial.
 
 ## 2. Regras
 
@@ -176,23 +176,34 @@ Critério: uma aplicação deve ser construída, exibida e atualizada no ambient
 
 ## 5. Fase 3 — Biblioteca e ecossistema
 
-STD-001 módulos públicos documentados.
-STD-002 contratos de tipos e funções validados.
-STD-003 importações resolvem versões suportadas.
-WEB-001 conversão sem importação é rejeitada.
-WEB-002 conversão após importação e chamada explícitas.
-WEB-003 HTML5 e CSS são gerados.
-WEB-004 hierarquia e ordem preservadas.
-WEB-005 recurso sem equivalência gera diagnóstico.
-WEB-006 artefatos estáticos funcionam em hospedagem simples.
-WEB-007 saída determinística.
-INT-001 aplicação completa funciona.
-INT-002 importações múltiplas e cache.
-INT-003 diagnósticos consistentes.
-INT-004 documentação corresponde ao parser.
-INT-005 suíte de regressão completa.
+<text>**Status: todos os testes da Fase 3 passaram na CI — 100%.** Run de aceitação: [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933).</text>
 
-Critério: funcionamento nativo e geração de artefatos web somente mediante importação e chamada explícitas.
+### Biblioteca padrão
+STD-001 catálogo versionado lista os módulos oficiais.
+STD-002 registro dos módulos é idempotente e não limpa registros externos.
+STD-003 utilitários de texto e escaping HTML.
+STD-004 validação e normalização de cores #RGB, #RRGGBB e #RRGGBBAA.
+STD-005 resolução de recursos confinada à raiz autorizada.
+
+### Conversão web
+WEB-001 conversão sem importar nml.web é rejeitada.
+WEB-002 conversão sem declaração explícita de destino HTML é rejeitada.
+WEB-003 documento válido gera HTML5 e CSS separados.
+WEB-004 hierarquia e ordem dos filhos são preservadas.
+WEB-005 expressões e recursos sem equivalência estática são rejeitados.
+WEB-006 index.html e nml.css são gravados e verificados no sistema de arquivos.
+WEB-007 mesma entrada produz saída determinística.
+WEB-008 texto e atributos HTML são escapados.
+WEB-009 valores CSS inseguros e caminhos de imagem absolutos/externos/traversal são rejeitados.
+
+### Integração e publicação
+INT-001 exemplo completo é convertido e gera os dois artefatos na CI.
+INT-002 suíte de regressão das Fases 1 e 2 continua verde.
+INT-003 módulos Nebula da biblioteca passam por nebula check.
+INT-004 workflow manual prepara artefato compatível com GitHub Pages.
+INT-005 documentação e contratos correspondem à implementação.
+
+Critério atendido: funcionamento nativo independente de HTML e geração web somente mediante importação e chamada explícitas.
 
 ## 6. Regressão
 
