@@ -67,7 +67,9 @@ Valores de medida aceitos:
 - automatico: medição intrínseca;
 - minimo e maximo: limites relativos à referência.
 
-Unidades desconhecidas, especificações malformadas e proporções inválidas produzem NML-LAY-007.
+As medidas numéricas aceitam até três casas decimais, pois a geometria é armazenada em milipontos. A parte inteira é limitada a 999999; percentuais são limitados a 1000%. Proporções são números positivos sem unidade, também limitados a 1000. Valores fora desses formatos são rejeitados com NML-LAY-007.
+
+O limite aritmético do motor é inferior a 1.000.000.000 dp (1.000.000.000.000 milipontos). Viewports e resultados intermediários que atingem esse limite são rejeitados com NML-LAY-010, em vez de sofrer wraparound ou saturação silenciosa. A densidade deve ser positiva e permanecer no intervalo numérico suportado.
 
 ## Fluxos e posicionamento
 
@@ -79,7 +81,9 @@ A ordem original dos filhos é preservada. O espaçamento é aplicado entre filh
 
 Quando alinhamento, distribuição ou espaçamento não são definidos em um nó, o valor efetivo é herdado do pai. Valores explícitos do filho são preservados. Margens, preenchimentos e dimensões não são herdados.
 
-Os deslocamentos posicao_x e posicao_y são locais e não alteram a posição dos irmãos.
+Percentuais de largura/altura são resolvidos pela referência interna do pai quando ela é conhecida; em containers com dimensão automática, a área disponível recebida é usada para quebrar a dependência circular. Margens e preenchimentos percentuais usam a largura de referência do pai. Espaçamento usa a largura interna do container.
+
+Os deslocamentos posicao_x e posicao_y são locais e não alteram a posição dos irmãos. Seus percentuais usam, respectivamente, a largura e a altura internas do pai.
 
 ## Medição e restrições
 
@@ -88,7 +92,7 @@ nml_layout_medida_intrinseca calcula o tamanho necessário a partir dos filhos:
 - em fluxo vertical, soma as alturas e usa a maior largura;
 - em sobreposição, usa a maior largura e a maior altura.
 
-Espaçamento, preenchimento e margem são incorporados à medição. Dimensões automáticas usam esse resultado. Limites mínimo/máximo restringem o resultado. proporcao resolve a dimensão automática quando a outra dimensão está definida.
+Espaçamento, preenchimento e margem são incorporados à medição. Dimensões automáticas usam esse resultado. Limites mínimo/máximo restringem o resultado; quando o mínimo excede o máximo, o motor emite NML-LAY-011 e rejeita o cálculo. O alinhamento esticado respeita os limites do filho. proporcao resolve a dimensão automática quando a outra dimensão está definida. A proporção exige um número positivo sem unidade.
 
 A medição de conteúdo textual baseada em métricas reais de fonte não é realizada nesta etapa; ela depende do sistema de texto do backend gráfico na Etapa 4.
 
@@ -107,24 +111,23 @@ nml_layout_calcular_ir preserva todos os elementos visuais do primeiro nível do
 
 ## Diagnósticos e limites
 
-Os diagnósticos NML-LAY-001 a NML-LAY-009 cobrem profundidade, identidade/hierarquia, catálogo, direção, alinhamento, distribuição, medidas, viewport e ausência de elemento visual raiz.
+Os diagnósticos NML-LAY-001 a NML-LAY-009 cobrem profundidade, identidade/hierarquia, catálogo, direção, alinhamento, distribuição, medidas, viewport e ausência de elemento visual raiz. NML-LAY-010 indica que o limite aritmético foi atingido; NML-LAY-011 indica limites mínimo/máximo inconsistentes.
 
-A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes. Filhos maiores que a área disponível são ancorados no início quando centralização ou alinhamento final exigiriam subtração negativa; o cálculo não produz underflow.
+A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes. IDs são verificados em uma única caminhada com conjunto de identidades já vistas. Operações de soma e multiplicação usam limites explícitos e geram diagnóstico quando o resultado excederia a faixa suportada. Filhos maiores que a área disponível são ancorados no início quando centralização ou alinhamento final exigiriam subtração negativa; o cálculo não produz underflow.
 
 ## Testes
 
-A suíte da Etapa 2 cobre LAY-001 a LAY-016:
-- conversão e hierarquia;
+A suíte da Etapa 2 cobre LAY-001 a LAY-030:
+- conversão IR → árvore visual e preservação de todas as propriedades;
 - catálogo e viewport;
-- determinismo;
+- determinismo e hierarquia;
 - fluxos horizontal, vertical e sobreposição;
-- conversão de px;
-- percentuais, limites e proporções;
-- dimensões automáticas por medição intrínseca;
+- conversão de px e medidas percentuais relativas ao pai;
+- dimensões automáticas, proporções nos dois sentidos e limites;
 - margem, preenchimento, espaçamento, alinhamento e distribuição;
-- herança e deslocamentos;
-- unidades inválidas;
-- múltiplos elementos de primeiro nível;
+- herança, offsets percentuais e esticamento com restrições;
+- unidades, precisão decimal e proporções inválidas;
+- IDs duplicados e limites numéricos;
 - prevenção de underflow em áreas de conteúdo e alinhamento sobreposto.
 
 O executor de testes é compilado pelo Nebula e usa C11 apenas como harness de execução dos testes. C11 não é backend de produto nem renderer da NML.
