@@ -2427,6 +2427,7 @@ publico estrutura NmlIRNode: {
     id: u64,
     parent_id: u64,
     kind: texto,
+    opcode: texto,
     name: texto,
     declared_type: texto,
     inferred_type: texto,
@@ -2491,7 +2492,7 @@ publico estrutura NmlRuntimeResult: {
 
 publico funcao nml_ir_no_vazio() -> NmlIRNode: {
     retornar NmlIRNode(
-        id = 0, parent_id = 0, kind = "invalid", name = "",
+        id = 0, parent_id = 0, kind = "invalid", opcode = "invalid", name = "",
         declared_type = "", inferred_type = "", value = "",
         source_file = "", line = 1, column = 1, end_line = 1,
         end_column = 1, start = 0, finish = 0, children = []
@@ -2512,6 +2513,34 @@ funcao nml_ir_tipo_conhecido(tipo: texto) -> booleano: {
         tipo == "binary" ou tipo == "unary" ou tipo == "identifier" ou
         tipo == "member" ou tipo == "call" ou tipo == "group" ou
         tipo == "conditional" ou tipo == "else" ou tipo == "for";
+};
+
+
+funcao nml_ir_opcode_para_ast(tipo: texto) -> texto: {
+    combinar tipo: {
+        caso "document": { retornar "document_root"; };
+        caso "element": { retornar "create_element"; };
+        caso "property": { retornar "set_property"; };
+        caso "metadata": { retornar "document_metadata"; };
+        caso "block": { retornar "child_scope"; };
+        caso "object": { retornar "object_value"; };
+        caso "list": { retornar "list_value"; };
+        caso "literal": { retornar "constant"; };
+        caso "symbol": { retornar "symbol_value"; };
+        caso "reference": { retornar "resolve_reference"; };
+        caso "expression": { retornar "evaluate_expression"; };
+        caso "code_block": { retornar "instruction_block"; };
+        caso "binary": { retornar "binary_operation"; };
+        caso "unary": { retornar "unary_operation"; };
+        caso "identifier": { retornar "identifier_value"; };
+        caso "member": { retornar "member_access"; };
+        caso "call": { retornar "registered_call"; };
+        caso "group": { retornar "grouped_expression"; };
+        caso "conditional": { retornar "conditional_block"; };
+        caso "else": { retornar "else_branch"; };
+        caso "for": { retornar "iterate_collection"; };
+        padrao: { retornar ""; };
+    };
 };
 
 funcao nml_ir_compilar_no(
@@ -2570,6 +2599,7 @@ funcao nml_ir_compilar_no(
 
     var convertido: NmlIRNode = NmlIRNode(
         id = proximo_id, parent_id = id_pai, kind = origem.kind,
+        opcode = nml_ir_opcode_para_ast(origem.kind),
         name = origem.name, declared_type = origem.declared_type,
         inferred_type = origem.inferred_type, value = origem.value,
         source_file = origem.file, line = origem.line, column = origem.column,
@@ -2642,6 +2672,11 @@ funcao nml_ir_validar_no(
     se (nao nml_ir_tipo_conhecido(no.kind)): {
         diagnosticos = diagnosticos + [nml_ir_diagnostico(
             "NML-IR-002", "Tipo de no IR desconhecido: " + no.kind + ".", no.line, no.column
+        )];
+    };
+    se (no.opcode != nml_ir_opcode_para_ast(no.kind)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Opcode da IR nao corresponde ao tipo do no.", no.line, no.column
         )];
     };
     se (nao nml_ir_validar_forma(no)): {
