@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/package/nml/bin" "$TMP/mock-bin" "$TMP/home"
+cat > "$TMP/package/nml/bin/nml" <<'NML'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "help" ]]; then exit 0; fi
+echo "NML native test: ${*:-help}"
+NML
+cat > "$TMP/package/nml/bin/nsl" <<'NSL'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "--version" ]]; then echo "NSL 1.0.0"; exit 0; fi
+echo "NSL native test: ${*:-help}"
+NSL
+chmod 0755 "$TMP/package/nml/bin/"*
+tar -czf "$TMP/package.tar.gz" -C "$TMP/package" nml
+cat > "$TMP/mock-bin/curl" <<'CURL'
+#!/usr/bin/env bash
+set -euo pipefail
+out=""
+while (($#)); do if [[ "$1" == "-o" ]]; then out="$2"; shift 2; else shift; fi; done
+cp "$MOCK_NML_PACKAGE" "$out"
+CURL
+chmod 0755 "$TMP/mock-bin/curl"
+export MOCK_NML_PACKAGE="$TMP/package.tar.gz"
+export HOME="$TMP/home"
+export NML_PREFIX="$HOME/.local"
+export PATH="$TMP/mock-bin:/usr/bin:/bin"
+bash "$ROOT/install.sh"
+"$HOME/.local/bin/nml" --version | grep -Fq "NML native test"
+"$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
+"$HOME/.local/bin/nml" update
+"$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
+"$HOME/.local/bin/nml" uninstall
+test ! -e "$HOME/.local/bin/nml"
+test ! -e "$HOME/.local/share/nml"
+echo "NML installer tests: 5 verificações aprovadas"
