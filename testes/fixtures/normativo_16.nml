@@ -1,0 +1,23 @@
+nml raiz(aceitacao_16): {
+tela(inicio): {
+    titulo: "Início";
+};
+
+tela(perfil): {
+    titulo: "Perfil";
+};
+
+rota(perfil): {
+    destino: @perfil;
+    parametro: usuario_id;
+};
+
+animacao(entrada): {
+    propriedade: "opacidade";
+    de: 0;
+    para: 1;
+    duracao: 200ms;
+    atraso: 0ms;
+    curva: "suave";
+};
+};
