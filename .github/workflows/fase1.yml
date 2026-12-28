@@ -31,33 +31,29 @@ jobs:
       - name: Baixar NML
         uses: actions/checkout@v4
 
-      - name: Baixar o compilador Nebula
-        uses: actions/checkout@v4
-        with:
-          repository: korczaktech/Nebula
-          path: nebula
-
-      - name: Construir o Stage2 atualizado
+      - name: Instalar Nebula pelo instalador oficial
         run: |
-          command -v cc
-          test -x nebula/build/nebula-stage2
-          timeout 300s nebula/build/nebula-stage2 emit-c nebula/source/main.nbx -o "$RUNNER_TEMP/nebula-stage2.c"
-          cc -std=c11 -O2 "$RUNNER_TEMP/nebula-stage2.c" -o "$RUNNER_TEMP/nebula-stage2" -lm
-          "$RUNNER_TEMP/nebula-stage2" version
+          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Verificar instalacao do Nebula
+        run: |
+          command -v nebula
+          nebula version
 
       - name: Validar o projeto completo da NML
         run: |
-          "$RUNNER_TEMP/nebula-stage2" check source/main.nbx
+          nebula check source/main.nbx
 
       - name: Verificar execucao basica do Nebula
         run: |
-          saida_smoke="$("$RUNNER_TEMP/nebula-stage2" run source/teste_execucao.nbx)"
+          saida_smoke="$(nebula run source/teste_execucao.nbx)"
           test "$saida_smoke" = "NML_EXECUCAO_OK"
 
       - name: Compilar e executar testes da Fase 1
         run: |
-          "$RUNNER_TEMP/nebula-stage2" emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
+          nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase1.c" -o "$RUNNER_TEMP/nml-fase1" -lm
           saida="$("$RUNNER_TEMP/nml-fase1" 2>&1)"
-          printf '%s\n' "$saida"
+          printf '%s\\n' "$saida"
           test "$saida" = "NML_FASE1_TESTES_OK"
