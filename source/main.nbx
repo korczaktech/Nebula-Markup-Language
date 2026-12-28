@@ -17,7 +17,6 @@ importar runtime_texto(car_para_texto);
 importar runtime_texto(eh_espaco);
 importar runtime_texto(eh_digito_ascii);
 importar runtime_texto(eh_alfabetico);
-importar runtime_texto(texto_de_u64);
 importar runtime_texto(substituir_texto);
 
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
@@ -2702,7 +2701,7 @@ funcao nml_ir_validar_no(
             "NML-IR-004", "Relacao pai-filho inconsistente na IR.", no.line, no.column
         )];
     };
-    var id_texto: texto = texto_de_u64(no.id);
+    var id_texto: texto = nml_texto_de_u64(no.id);
     se (nml_validacao_contem(ids, id_texto)): {
         diagnosticos = diagnosticos + [nml_ir_diagnostico(
             "NML-IR-003", "Identidade duplicada na IR: " + id_texto + ".", no.line, no.column
@@ -3338,7 +3337,7 @@ funcao nml_reactive_caminho_existe(
 ) -> booleano: {
     se (origem == destino): { retornar verdadeiro; };
     se (profundidade > 512): { retornar falso; };
-    var chave: texto = texto_de_u64(origem);
+    var chave: texto = nml_texto_de_u64(origem);
     se (nml_reactive_contem(visitados, chave)): { retornar falso; };
     var novos_visitados: lista_texto = visitados + [chave];
     para (dependencia em dependencias): {
@@ -3430,7 +3429,7 @@ funcao nml_reactive_propagar(
                     sinal_alterado.value = valor;
                     sinal_alterado.version = sinal_alterado.version + 1;
                     atualizado = nml_reactive_sinal_substituir(atualizado, sinal_alterado);
-                    var chave_sinal: texto = texto_de_u64(sinal_alterado.id);
+                    var chave_sinal: texto = nml_texto_de_u64(sinal_alterado.id);
                     se (nao nml_reactive_contem(atualizado.dirty_signals, chave_sinal)): {
                         atualizado.dirty_signals = atualizado.dirty_signals + [chave_sinal];
                     };
@@ -3450,7 +3449,7 @@ funcao nml_reactive_propagar(
                         atualizado = nml_reactive_propriedade_substituir(
                             atualizado, propriedade_alterada
                         );
-                        var chave_elemento: texto = texto_de_u64(propriedade_alterada.element_id);
+                        var chave_elemento: texto = nml_texto_de_u64(propriedade_alterada.element_id);
                         se (propriedade_alterada.dirty): {
                             se (nao nml_reactive_contem(atualizado.dirty_elements, chave_elemento)): {
                                 atualizado.dirty_elements = atualizado.dirty_elements + [chave_elemento];
@@ -3543,7 +3542,7 @@ publico funcao nml_reactive_sinal_definir(
     sinal_alterado.value = novo_valor;
     sinal_alterado.version = sinal_alterado.version + 1;
     var atualizado: NmlReactiveContext = nml_reactive_sinal_substituir(contexto, sinal_alterado);
-    var chave: texto = texto_de_u64(id);
+    var chave: texto = nml_texto_de_u64(id);
     se (nao nml_reactive_contem(atualizado.dirty_signals, chave)): {
         atualizado.dirty_signals = atualizado.dirty_signals + [chave];
     };
@@ -3690,7 +3689,7 @@ publico funcao nml_reactive_atualizar(contexto: NmlReactiveContext) -> NmlReacti
             aplicada.version = aplicada.version + 1;
             aplicada.dirty = falso;
             propriedades = propriedades + [aplicada];
-            var chave_elemento: texto = texto_de_u64(aplicada.element_id);
+            var chave_elemento: texto = nml_texto_de_u64(aplicada.element_id);
             se (nao nml_reactive_contem(elementos_atualizados, chave_elemento)): {
                 elementos_atualizados = elementos_atualizados + [chave_elemento];
             };
@@ -4089,7 +4088,7 @@ funcao nml_layout_validar_no(
             "NML-LAY-002", "Identidade ou relacao pai-filho invalida na arvore visual."
         )];
     };
-    var id_texto: texto = texto_de_u64(no.id);
+    var id_texto: texto = nml_texto_de_u64(no.id);
     se (nml_validacao_contem(ids, id_texto)): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-002", "Identidade duplicada na arvore visual: " + id_texto + "."
@@ -5496,12 +5495,12 @@ publico funcao nml_graphics_buscar_caixa_texto(
     raiz: NmlLayoutBox,
     id_texto: texto
 ) -> NmlLayoutBox: {
-    se (texto_de_u64(raiz.id) == id_texto): { retornar raiz; };
+    se (nml_texto_de_u64(raiz.id) == id_texto): { retornar raiz; };
     para (filho em raiz.children): {
         var encontrada: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
             filho, id_texto
         );
-        se (texto_de_u64(encontrada.id) == id_texto): { retornar encontrada; };
+        se (nml_texto_de_u64(encontrada.id) == id_texto): { retornar encontrada; };
     };
     retornar nml_layout_box_vazio();
 };
@@ -5621,7 +5620,7 @@ publico funcao nml_graphics_backend_entrada_zenithos(
     };
     var entrada: NmlGraphicsInput = NmlGraphicsInput(
         kind = kind, x = evento_os[2], y = evento_os[3],
-        element_id = elemento_focado, payload = texto_de_u64(evento_os[4])
+        element_id = elemento_focado, payload = nml_texto_de_u64(evento_os[4])
     );
     retornar nml_graphics_entrada_processar(
         layout, contexto, reatividade, entrada
@@ -6425,14 +6424,14 @@ funcao nml_cli_renderizar_ppm(
         retornar 1;
     };
     exibir_linha("P3");
-    exibir_linha(texto_de_u64(largura.value) + " " + texto_de_u64(altura.value));
+    exibir_linha(nml_texto_de_u64(largura.value) + " " + nml_texto_de_u64(altura.value));
     exibir_linha("255");
     para (pixel em renderizado.context.surface.pixels): {
         var vermelho: u64 = (pixel / 65536) % 256;
         var verde: u64 = (pixel / 256) % 256;
         var azul: u64 = pixel % 256;
-        exibir_linha(texto_de_u64(vermelho) + " " +
-            texto_de_u64(verde) + " " + texto_de_u64(azul));
+        exibir_linha(nml_texto_de_u64(vermelho) + " " +
+            nml_texto_de_u64(verde) + " " + nml_texto_de_u64(azul));
     };
     retornar 0;
 };
@@ -6471,15 +6470,15 @@ funcao nml_cli_contar_argumentos(valores: lista_texto) -> u64: {
 
 funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -> vazio: {
     para (diagnostico em diagnosticos): {
-        exibir_linha(diagnostico.file + ":" + texto_de_u64(diagnostico.line) + ":" +
-            texto_de_u64(diagnostico.column) + ": " + diagnostico.code + ": " + diagnostico.message);
+        exibir_linha(diagnostico.file + ":" + nml_texto_de_u64(diagnostico.line) + ":" +
+            nml_texto_de_u64(diagnostico.column) + ": " + diagnostico.code + ": " + diagnostico.message);
     };
 };
 
 funcao nml_cli_emitir_elementos(no: NmlNode, id: u64) -> u64: {
     var proximo: u64 = id + 1;
     se (no.kind == "element" e nao nml_layout_declaracao_sem_layout(no.value)): {
-        exibir_linha("NML-ELEMENT|" + texto_de_u64(id) + "|" + no.value + "|" + no.name);
+        exibir_linha("NML-ELEMENT|" + nml_texto_de_u64(id) + "|" + no.value + "|" + no.name);
     };
     para (filho em no.children): {
         proximo = nml_cli_emitir_elementos(filho, proximo);
@@ -6549,7 +6548,7 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
                 documento_nml.root, no_estilo.element_id, 1
             );
             se (nao elemento.found): {
-                exibir_linha("NINT-ID-001: element_id " + texto_de_u64(no_estilo.element_id) +
+                exibir_linha("NINT-ID-001: element_id " + nml_texto_de_u64(no_estilo.element_id) +
                     " não identifica um elemento NML em " + argumentos[1]);
                 retornar 1;
             };
@@ -7156,8 +7155,8 @@ funcao principal() -> i32: {
             exibir_linha("FALHA: exemplo normativo " + caminho_exemplo);
             para (diagnostico_exemplo em resultado_exemplo.diagnostics): {
                 exibir_linha(diagnostico_exemplo.code + ": " + diagnostico_exemplo.message +
-                    " linha " + texto_de_u64(diagnostico_exemplo.line) +
-                    " coluna " + texto_de_u64(diagnostico_exemplo.column));
+                    " linha " + nml_texto_de_u64(diagnostico_exemplo.line) +
+                    " coluna " + nml_texto_de_u64(diagnostico_exemplo.column));
             };
             retornar 49;
         };
@@ -8339,7 +8338,7 @@ funcao principal() -> i32: {
     var style_ir_demo: texto = substituir_texto(
         ler_arquivo("tests/fixtures/estilo_nsl.ir"),
         "|42|",
-        "|" + texto_de_u64(demo_botao.id) + "|"
+        "|" + nml_texto_de_u64(demo_botao.id) + "|"
     );
     var layout_com_nsl: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
         demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000),
@@ -8365,7 +8364,7 @@ funcao principal() -> i32: {
     var style_ir_v2: texto = substituir_texto(
         ler_arquivo("tests/fixtures/estilo_nsl_v2.ir"),
         "|42|",
-        "|" + texto_de_u64(demo_botao.id) + "|"
+        "|" + nml_texto_de_u64(demo_botao.id) + "|"
     );
     var parse_style_ir_v2: NmlExternalStyleParseResult = nml_external_style_desserializar(style_ir_v2);
     se (nao parse_style_ir_v2.ok): {
