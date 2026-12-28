@@ -3090,6 +3090,12 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
     );
 };
 
+funcao nml_layout_contar_nos(valores: lista_NmlLayoutNode) -> u64: {
+    var total: u64 = 0;
+    para (valor_layout em valores): { total = total + 1; };
+    retornar total;
+};
+
 funcao nml_layout_contar_caixas(valores: lista_NmlLayoutBox) -> u64: {
     var total: u64 = 0;
     para (valor_caixa em valores): { total = total + 1; };
