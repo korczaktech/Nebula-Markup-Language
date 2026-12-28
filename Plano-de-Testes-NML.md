@@ -105,8 +105,10 @@ LAY-GEN-002 dp, px e percentual.
 LAY-GEN-003 dimensão automática.
 LAY-GEN-004 limites mínimo e máximo.
 LAY-GEN-005 alinhamento e distribuição.
-LAY-GEN-006 overflow e rolagem.
-LAY-GEN-007 adaptações responsivas.
+LAY-GEN-006 overflow de conteúdo e rolagem.
+LAY-GEN-007 adaptações responsivas por condições de viewport.
+
+Esses dois casos gerais permanecem fora do critério de aceite da Etapa 2: rolagem efetiva e regras responsivas por breakpoint dependem de capacidades posteriores do runtime e da integração nativa. A Etapa 2 cobre percentuais, limites e geometria determinística no viewport recebido.
 
 ### Backend nativo
 NAT-001 elementos criam controles esperados.
