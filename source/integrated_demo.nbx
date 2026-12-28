@@ -89,7 +89,13 @@ publico funcao principal() -> i32: {
         "examples/integrated/theme.nsl", "cartao", elemento_id, "botao",
         "salvar", "-", 640, 480, "paisagem", 1000, 0, ["normal"]
     );
-    se (nao estilo_normal.ok): { exibir_linha("FAIL: estilo normal nao compilado."); retornar 12; };
+    se (nao estilo_normal.ok): {
+        exibir_linha("FAIL: estilo normal nao compilado.");
+        para (diagnostico_estilo_normal em estilo_normal.diagnostics): {
+            exibir_linha("NSL-DIAG: " + diagnostico_estilo_normal);
+        };
+        retornar 12;
+    };
     var estilo_pressionado: NslRuntimeStyleResult = nsl_runtime_emitir_style_ir_v2(
         "examples/integrated/theme.nsl", "cartao", elemento_id, "botao",
         "salvar", "-", 640, 480, "paisagem", 1000, estilo_normal.generation, ["pressionado"]
@@ -97,6 +103,9 @@ publico funcao principal() -> i32: {
     se (nao estilo_pressionado.ok ou estilo_normal.text == estilo_pressionado.text ou
         estilo_pressionado.generation <= estilo_normal.generation): {
         exibir_linha("FAIL: estilo pressionado nao diferiu.");
+        para (diagnostico_estilo_pressionado em estilo_pressionado.diagnostics): {
+            exibir_linha("NSL-DIAG: " + diagnostico_estilo_pressionado);
+        };
         retornar 13;
     };
     exibir_linha("DIAG: estilos_ok");
