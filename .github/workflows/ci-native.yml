@@ -38,6 +38,11 @@ jobs:
           "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
           env -i "$RUNNER_TEMP/nml" style-check tests/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
           NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/tests/fixtures/app.nsl" bash tests/test-build-app.sh
+          nebula check source/nml_integrated_runtime.nbx
+          nebula check source/nml_integrated_runtime_test.nbx
+          integrated_output="$(nebula run source/nml_integrated_runtime_test.nbx)"
+          echo "$integrated_output"
+          echo "$integrated_output" | grep -q "NML_INTEGRATED_FRAME_OK"
           python3 -m py_compile tools/merge-style-ir.py
           bash -n tools/build-app.sh tests/test-build-app.sh
       - name: Test independent installers
