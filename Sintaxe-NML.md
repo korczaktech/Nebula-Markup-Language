@@ -132,6 +132,10 @@ Objetos são valores compostos por propriedades; não são elementos e não poss
 | Expressão | expressão entre chaves |
 | Referência | caminho iniciado por @ |
 
+Um identificador sem `@` em posição de valor é um símbolo literal, usado para aliases e seletores declarativos. Ele não é uma referência e não constitui uma décima terceira categoria de tipo. Referências a elementos e membros usam `@caminho`. O primeiro segmento é resolvido no escopo local e, depois, nos escopos ancestrais; os segmentos seguintes percorrem membros do elemento ou objeto encontrado.
+
+Cores literais aceitas: `#RGB`, `#RRGGBB` e `#RRGGBBAA`.
+
 ## 8. Texto, expressões e referências
 
 ~~~nml
