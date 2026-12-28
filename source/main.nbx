@@ -1,6 +1,6 @@
 // Implementacao do analisador e validador da Nebula Markup Language.
 importar sistema(exibir_linha);
-importar sistema(obter_argumentos_cli);
+importar sistema(obter_argumentos);
 importar zenith_graphics(graphics_present);
 importar zenith_graphics(graphics_info);
 importar zenith_graphics(graphics_input_poll);
@@ -6347,8 +6347,8 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
 };
 
 funcao principal() -> i32: {
-    var argumentos_cli: lista_texto = obter_argumentos_cli();
-    se (nml_cli_contar_argumentos(argumentos_cli) > 0): { retornar nml_cli_executar(argumentos_cli); };
+    var argumentos: lista_texto = obter_argumentos();
+    se (nml_cli_contar_argumentos(argumentos) > 0): { retornar nml_cli_executar(argumentos); };
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
         "versao(unico): \"1.0.0\";" +
