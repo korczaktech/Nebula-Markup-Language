@@ -6304,7 +6304,7 @@ funcao principal() -> i32: {
 
     // SIG-001..SIG-012: estados, dependencias, invalidacao e atualizacao incremental.
     var documento_reativo: NmlResult = nml_analisar(
-        "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \"0\"; }; };";
+        "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \"0\"; }; };"
     );
     var ir_reativa: NmlIRDocument = nml_ir_compilar_resultado(documento_reativo);
     var runtime_reativo_criado: NmlRuntimeResult = nml_runtime_criar(ir_reativa, "teste-reativo");
