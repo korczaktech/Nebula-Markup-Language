@@ -32,7 +32,7 @@ Critério: interpretar e validar documentos NML de acordo com a especificação.
 
 ## Fase 2 — Motor de interface nativa (33,33%)
 
-**Status: Etapas 1 e 2 concluídas — 50% da Fase 2.** As etapas 3 e 4 permanecem pendentes.
+**Status: Etapas 1, 2 e 3 concluídas — 75% da Fase 2.** Somente a Etapa 4 permanece pendente.
 
 ### Etapa 1 — Fundação do runtime (25% da Fase 2)
 
@@ -77,7 +77,26 @@ Critério atendido: a IR de uma interface é convertida em uma árvore visual e 
 
 ### Etapa 3 — Reatividade e eventos (25% da Fase 2)
 
-Pendente.
+**Status: Concluída — 100% da etapa (75% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #328, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`.
+
+- contexto reativo isolado, vinculado a uma instância de runtime preparada;
+- Signals identificados por ID e nome, com valor, versão e ciclo de vida;
+- propriedades reativas vinculadas a elementos da árvore visual;
+- dependências Signal → Signal e Signal → propriedade;
+- detecção de ciclos no grafo de dependências e rejeição de dependências circulares;
+- detecção de alteração real, sem invalidar quando o valor permanece igual;
+- propagação de valores para Signals derivados e propriedades dependentes;
+- atualização incremental por propriedades e elementos efetivamente afetados;
+- valores pendentes agrupados até o ciclo de atualização, com coalescência de alterações intermediárias;
+- contexto somente leitura, com bloqueio explícito de escritas;
+- fila ordenada de eventos, payloads e handlers registrados;
+- propagação de eventos pela hierarquia de ancestrais visuais;
+- ciclo de atualização que processa eventos, aplica propriedades pendentes e limpa as filas de invalidação;
+- ciclo de vida dos Signals e handlers associado ao descarte do contexto reativo;
+- diagnósticos NML-SIG e NML-EVT para contexto, Signals, dependências, escrita e eventos;
+- testes de criação, dependências, ciclos, atualização incremental, coalescência, somente leitura, eventos, propagação e descarte.
+
+Critério atendido: alterações de estado invalidam somente os destinos dependentes; eventos são encaminhados aos handlers da hierarquia visual; propriedades pendentes são aplicadas em um ciclo de atualização controlado, sem renderização gráfica ou dependência de HTML.
 
 ### Etapa 4 — Renderização nativa e ZenithOS (25% da Fase 2)
 
