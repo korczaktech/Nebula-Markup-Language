@@ -2312,27 +2312,19 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
                                 senao: {
                                     nml_arquivo_definir(documento_importado, caminho_resolvido);
                                     var alias_importado: NmlLookup = nml_import_propriedade(bloco_importacao, "como");
-                                    se (alias_importado.found): {
-                                        se (alias_importado.node.kind != "symbol" ou alias_importado.node.value == ""): {
-                                            nml_import_adicionar(
-                                                "NML-IMP-005",
-                                                "Alias de importacao deve ser um identificador literal.",
-                                                alias_importado.node
-                                            );
-                                        };
-                                        senao: {
-                                            nml_import_aliases = nml_import_aliases + [
-                                                nml_node(
-                                                    "import_alias",
-                                                    alias_importado.node.value,
-                                                    "",
-                                                    caminho_resolvido,
-                                                    documento_importado.children,
-                                                    no.line,
-                                                    no.column
-                                                )
-                                            ];
-                                        };
+                                    se (alias_importado.found e alias_importado.node.kind == "symbol" e
+                                        alias_importado.node.value != ""): {
+                                        nml_import_aliases = nml_import_aliases + [
+                                            nml_node(
+                                                "import_alias",
+                                                alias_importado.node.value,
+                                                "",
+                                                caminho_resolvido,
+                                                documento_importado.children,
+                                                no.line,
+                                                no.column
+                                            )
+                                        ];
                                     };
                                     nml_import_processar(documento_importado, caminho_resolvido, raiz_permitida);
                                     var diagnosticos_importados: lista_NmlDiagnostic = nml_diagnosticos_com_arquivo(
