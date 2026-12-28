@@ -9,8 +9,10 @@ DEST="$SHARE_DIR/nml"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 fail(){ echo "[NML] erro: $*" >&2; exit 1; }
+[[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || fail "repositório inválido: $REPO"
 download_package(){
   local version="$1" url
+  [[ "$version" == latest || "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]] || fail "versão inválida: $version"
   if [[ "$version" == latest ]]; then
     url="https://github.com/$REPO/releases/latest/download/nml-linux-x86_64.tar.gz"
   else
@@ -48,9 +50,10 @@ cat > "$BIN_DIR/nml" <<'LAUNCHER'
 #!/usr/bin/env bash
 set -Eeuo pipefail
 NML_HOME="${NML_HOME:-@INSTALL_DIR@}"
+NML_REPOSITORY="${NML_REPOSITORY:-@REPOSITORY@}"
 case "${1:-}" in
   nsl) shift; exec "$NML_HOME/bin/nsl" "$@" ;;
-  build) shift; exec "$NML_HOME/tools/build-app.sh" "$@" ;;
+  build) shift; NML_BIN="$NML_HOME/bin/nml" NSL_BIN="$NML_HOME/bin/nsl" exec "$NML_HOME/tools/build-app.sh" "$@" ;;
   preview)
     shift
     [[ $# -ge 4 ]] || { echo "Uso: nml preview <arquivo.nml> <arquivo.nslir|-> <largura> <altura> [saida.ppm]" >&2; exit 2; }
@@ -76,13 +79,14 @@ case "${1:-}" in
     ;;
   update)
     VERSION="${2:-latest}"
+    [[ "$VERSION" == latest || "$VERSION" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]] || { echo "[NML] versão inválida: $VERSION" >&2; exit 2; }
     TMP_UPDATE="$(mktemp -d)"
     trap 'rm -rf "$TMP_UPDATE"' EXIT
     if [[ "$VERSION" == latest ]]; then
-      URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/latest/download/nml-linux-x86_64.tar.gz"
+      URL="https://github.com/$NML_REPOSITORY/releases/latest/download/nml-linux-x86_64.tar.gz"
     else
       TAG="$VERSION"; [[ "$TAG" == v* ]] || TAG="v$TAG"
-      URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/download/$TAG/nml-linux-x86_64.tar.gz"
+      URL="https://github.com/$NML_REPOSITORY/releases/download/$TAG/nml-linux-x86_64.tar.gz"
     fi
     curl -fsSL "$URL" -o "$TMP_UPDATE/package.tar.gz"
     BASE="${URL%/*}"
@@ -102,7 +106,7 @@ case "${1:-}" in
 esac
 exec "$NML_HOME/bin/nml" "$@"
 LAUNCHER
-sed -i -e "s|@INSTALL_DIR@|$DEST|g" -e "s|@BIN_DIR@|$BIN_DIR|g" "$BIN_DIR/nml"
+sed -i -e "s|@INSTALL_DIR@|$DEST|g" -e "s|@BIN_DIR@|$BIN_DIR|g" -e "s|@REPOSITORY@|$REPO|g" "$BIN_DIR/nml"
 chmod 0755 "$BIN_DIR/nml"
 ln -sf "$DEST/bin/nsl" "$BIN_DIR/nsl"
 echo "[NML] NML e NSL instaladas em $DEST"
