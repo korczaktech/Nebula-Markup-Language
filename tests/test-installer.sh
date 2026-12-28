@@ -7,6 +7,10 @@ mkdir -p "$TMP/package/nml/bin" "$TMP/package/nml/tools" "$TMP/mock-bin" "$TMP/h
 cat > "$TMP/package/nml/bin/nml" <<'NML'
 #!/bin/bash
 if [[ "${1:-}" == "help" ]]; then exit 0; fi
+if [[ "${1:-}" == "render" ]]; then
+  printf '%s\\n' P3 '1 1' 255 '0 0 0'
+  exit 0
+fi
 echo "NML native test: ${*:-help}"
 NML
 cat > "$TMP/package/nml/bin/nsl" <<'NSL'
@@ -38,17 +42,27 @@ else
 fi
 CURL
 chmod 0755 "$TMP/mock-bin/curl"
+cat > "$TMP/mock-bin/xdg-open" <<'OPEN'
+#!/bin/bash
+printf '%s' "$1" > "$OPENED_PREVIEW"
+OPEN
+chmod 0755 "$TMP/mock-bin/xdg-open"
 export MOCK_NML_PACKAGE="$TMP/package.tar.gz"
+export OPENED_PREVIEW="$TMP/opened-preview.txt"
 export HOME="$TMP/home"
 export NML_PREFIX="$HOME/.local"
 export PATH="$TMP/mock-bin:/usr/bin:/bin"
 bash "$ROOT/install.sh"
 "$HOME/.local/bin/nml" --version | grep -Fq "NML native test"
 "$HOME/.local/bin/nml" build demo.nml tema.nsl cartao demo.nmlapp | grep -Fq "NML build test"
+"$HOME/.local/bin/nml" preview app.nml app.nslir 640 480 "$TMP/preview.ppm"
+grep -Fxq "P3" "$TMP/preview.ppm"
+for attempt in {1..20}; do [[ -f "$OPENED_PREVIEW" ]] && break; sleep 0.1; done
+test "$(cat "$OPENED_PREVIEW")" = "$TMP/preview.ppm"
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
 "$HOME/.local/bin/nml" update
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
 "$HOME/.local/bin/nml" uninstall
 test ! -e "$HOME/.local/bin/nml"
 test ! -e "$HOME/.local/share/nml"
-echo "NML installer tests: 6 verificações aprovadas"
+echo "NML installer tests: 7 verificações aprovadas"
