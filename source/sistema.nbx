@@ -1,4 +1,3 @@
-importar runtime_texto(arquivo_anexar_texto);
 importar runtime_texto(tamanho_lista_car);
 importar runtime_texto(caracteres_texto);
 importar runtime_texto(car_para_texto);
@@ -158,8 +157,14 @@ publico funcao escrever_arquivo(caminho: texto, conteudo: texto) -> ResultadoExe
 };
 
 publico funcao escrever_arquivo_anexar(caminho: texto, conteudo: texto) -> ResultadoExecucao: {
-    var escrito: booleano = arquivo_anexar_texto(caminho, conteudo);
-    se (nao escrito): {
+    var anterior: texto = "";
+    se (arquivo_existe_no_sistema(caminho)): {
+        anterior = ler_arquivo(caminho);
+    };
+    var novo_conteudo: texto = anterior + conteudo;
+    var escrita: ResultadoExecucao = escrever_arquivo(caminho, novo_conteudo);
+    se (nao escrita.ok ou nao arquivo_existe_no_sistema(caminho) ou
+        ler_arquivo(caminho) != novo_conteudo): {
         retornar resultado_execucao_erro("Falha ao anexar conteudo ao arquivo '" + caminho + "'.");
     };
     retornar resultado_execucao_sucesso();
