@@ -3128,6 +3128,23 @@ publico funcao nml_layout_direcao_padrao(tag: texto) -> texto: {
     retornar "vertical";
 };
 
+funcao nml_layout_somar_seguro(a: u64, b: u64) -> u64: {
+    se (a >= 1000000000000 ou b >= 1000000000000 ou
+        a > 1000000000000 - b): {
+        retornar 1000000000000;
+    };
+    retornar a + b;
+};
+
+funcao nml_layout_multiplicar_seguro(a: u64, b: u64) -> u64: {
+    se (a == 0 ou b == 0): { retornar 0; };
+    se (a >= 1000000000000 ou b >= 1000000000000 ou
+        a > 1000000000000 / b): {
+        retornar 1000000000000;
+    };
+    retornar a * b;
+};
+
 funcao nml_layout_medida_valida(valor: texto) -> booleano: {
     se (valor == "" ou valor == "automatico" ou valor == "minimo" ou valor == "maximo"): {
         retornar verdadeiro;
@@ -3136,6 +3153,8 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
     se (tamanho == 0 ou tamanho > 64): { retornar falso; };
     var i: u64 = 0;
     var digitos: u64 = 0;
+    var inteiro: u64 = 0;
+    var fracao: u64 = 0;
     var casas_decimais: u64 = 0;
     var ponto: booleano = falso;
     var unidade: texto = "";
@@ -3143,7 +3162,42 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
         var c: car = nml_caractere_em_byte(valor, i);
         se (nml_digito(c) e unidade == ""): {
             digitos = digitos + 1;
-            se (ponto): { casas_decimais = casas_decimais + 1; };
+            se (ponto): {
+                se (casas_decimais >= 3): { retornar falso; };
+                fracao = fracao * 10;
+                combinar c: {
+                    caso '0': { fracao = fracao + 0; };
+                    caso '1': { fracao = fracao + 1; };
+                    caso '2': { fracao = fracao + 2; };
+                    caso '3': { fracao = fracao + 3; };
+                    caso '4': { fracao = fracao + 4; };
+                    caso '5': { fracao = fracao + 5; };
+                    caso '6': { fracao = fracao + 6; };
+                    caso '7': { fracao = fracao + 7; };
+                    caso '8': { fracao = fracao + 8; };
+                    caso '9': { fracao = fracao + 9; };
+                    padrao: { retornar falso; };
+                };
+                casas_decimais = casas_decimais + 1;
+            };
+            senao: {
+                se (inteiro > 99999): { retornar falso; };
+                var digito: u64 = 0;
+                combinar c: {
+                    caso '0': { digito = 0; };
+                    caso '1': { digito = 1; };
+                    caso '2': { digito = 2; };
+                    caso '3': { digito = 3; };
+                    caso '4': { digito = 4; };
+                    caso '5': { digito = 5; };
+                    caso '6': { digito = 6; };
+                    caso '7': { digito = 7; };
+                    caso '8': { digito = 8; };
+                    caso '9': { digito = 9; };
+                    padrao: { retornar falso; };
+                };
+                inteiro = inteiro * 10 + digito;
+            };
         };
         senao: {
             se (c == '.' e unidade == "" e nao ponto): {
@@ -3156,7 +3210,24 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
         i = i + nml_tamanho_bytes_car(c);
     };
     se (digitos == 0 ou (ponto e casas_decimais == 0)): { retornar falso; };
-    retornar unidade == "" ou unidade == "dp" ou unidade == "px" ou unidade == "%";
+    se (unidade != "" e unidade != "dp" e unidade != "px" e unidade != "%"): {
+        retornar falso;
+    };
+    var numero_milli: u64 = inteiro * 1000 + fracao;
+    se (unidade == "%" e numero_milli > 1000000): { retornar falso; };
+    retornar verdadeiro;
+};
+
+funcao nml_layout_proporcao_valida(valor: texto) -> booleano: {
+    se (valor == "" ou nao nml_layout_medida_valida(valor)): { retornar falso; };
+    var i: u64 = 0;
+    enquanto (i < nml_tamanho_bytes(valor)): {
+        var c: car = nml_caractere_em_byte(valor, i);
+        se (nao nml_digito(c) e c != '.'): { retornar falso; };
+        i = i + nml_tamanho_bytes_car(c);
+    };
+    var numero: u64 = nml_layout_numero_milli(valor);
+    retornar numero > 0 e numero <= 1000000;
 };
 
 funcao nml_layout_numero_milli(valor: texto) -> u64: {
@@ -3225,25 +3296,42 @@ funcao nml_layout_medida(
     var numero: u64 = nml_layout_numero_milli(especificacao);
     var tamanho: u64 = nml_tamanho_bytes(especificacao);
     se (tamanho > 0 e nml_caractere_em_byte(especificacao, tamanho - 1) == '%'): {
-        retornar (referencia * numero) / 100000;
+        var parte_inteira: u64 = nml_layout_multiplicar_seguro(referencia / 100000, numero);
+        var parte_fracionaria: u64 = nml_layout_multiplicar_seguro(referencia % 100000, numero) / 100000;
+        retornar nml_layout_somar_seguro(parte_inteira, parte_fracionaria);
     };
     se (tamanho >= 2 e
         nml_caractere_em_byte(especificacao, tamanho - 2) == 'p' e
         nml_caractere_em_byte(especificacao, tamanho - 1) == 'x'): {
         se (density_milli == 0): { retornar numero; };
-        retornar (numero * 1000) / density_milli;
+        retornar nml_layout_multiplicar_seguro(numero, 1000) / density_milli;
     };
     retornar numero;
 };
 
-funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> lista_NmlDiagnostic: {
+funcao nml_layout_contar_id(no: NmlLayoutNode, alvo: u64, profundidade: u64) -> u64: {
+    se (profundidade > 512): { retornar 0; };
+    var total: u64 = 0;
+    se (no.id == alvo): { total = 1; };
+    para (filho_id em no.children): {
+        total = total + nml_layout_contar_id(filho_id, alvo, profundidade + 1);
+    };
+    retornar total;
+};
+
+funcao nml_layout_validar_no(
+    no: NmlLayoutNode,
+    raiz: NmlLayoutNode,
+    pai: u64,
+    profundidade: u64
+) -> lista_NmlDiagnostic: {
     var diagnosticos: lista_NmlDiagnostic = [];
     se (profundidade > 512): {
         retornar [nml_layout_diagnostico("NML-LAY-001", "Profundidade maxima da arvore visual excedida.")];
     };
-    se (no.id == 0 ou no.parent_id != pai): {
+    se (no.id == 0 ou no.parent_id != pai ou nml_layout_contar_id(raiz, no.id, 0) > 1): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
-            "NML-LAY-002", "Identidade ou relacao pai-filho invalida na arvore visual."
+            "NML-LAY-002", "Identidade duplicada ou relacao pai-filho invalida na arvore visual."
         )];
     };
     se (nao nml_layout_elemento_visual(no.tag)): {
@@ -3279,17 +3367,15 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
         nao nml_layout_medida_valida(no.padding) ou
         nao nml_layout_medida_valida(no.spacing) ou
         nao nml_layout_medida_valida(no.offset_x) ou
-        nao nml_layout_medida_valida(no.offset_y) ou
-        (no.aspect_ratio != "" e
-            (nao nml_layout_medida_valida(no.aspect_ratio) ou
-             nml_layout_numero_milli(no.aspect_ratio) == 0))): {
+        nao nml_layout_medida_valida(no.offset_y) or
+        (no.aspect_ratio != "" e nao nml_layout_proporcao_valida(no.aspect_ratio))): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
-            "NML-LAY-007", "Medida ou proporcao invalida; use dp, px, %, ou automatico/minimo/maximo."
+            "NML-LAY-007", "Medida ou proporcao invalida; proporcao deve ser numerica e sem unidade."
         )];
     };
     para (filho_layout em no.children): {
         diagnosticos = diagnosticos + nml_layout_validar_no(
-            filho_layout, no.id, profundidade + 1
+            filho_layout, raiz, no.id, profundidade + 1
         );
     };
     retornar diagnosticos;
@@ -3331,6 +3417,69 @@ funcao nml_layout_medida_intrinseca(
         retornar NmlLayoutMeasure(ok = falso, width = 0, height = 0,
             diagnostics = [nml_layout_diagnostico("NML-LAY-001", "Profundidade de medicao excedida.")]);
     };
+    var diagnosticos: lista_NmlDiagnostic = [];
+    var padding: u64 = nml_layout_medida(no.padding, largura_referencia, density_milli, 0);
+    var margem: u64 = nml_layout_medida(no.margin, largura_referencia, density_milli, 0);
+    var margem_dupla: u64 = nml_layout_multiplicar_seguro(margem, 2);
+    var padding_duplo: u64 = nml_layout_multiplicar_seguro(padding, 2);
+    se (padding >= 1000000000000 ou margem >= 1000000000000 ou
+        margem_dupla >= 1000000000000 ou padding_duplo >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Limite numerico excedido ao resolver margem ou preenchimento."
+        )];
+    };
+
+    var largura_base_referencia: u64 = largura_referencia;
+    var altura_base_referencia: u64 = altura_referencia;
+    se (no.width != "" e no.width != "automatico"): {
+        largura_base_referencia = nml_layout_medida(
+            no.width, largura_referencia, density_milli, largura_referencia
+        );
+    };
+    se (no.height != "" e no.height != "automatico"): {
+        altura_base_referencia = nml_layout_medida(
+            no.height, altura_referencia, density_milli, altura_referencia
+        );
+    };
+    var min_largura_referencia: u64 = nml_layout_medida(
+        no.min_width, largura_referencia, density_milli, 0
+    );
+    var max_largura_referencia: u64 = nml_layout_medida(
+        no.max_width, largura_referencia, density_milli, largura_referencia
+    );
+    var min_altura_referencia: u64 = nml_layout_medida(
+        no.min_height, altura_referencia, density_milli, 0
+    );
+    var max_altura_referencia: u64 = nml_layout_medida(
+        no.max_height, altura_referencia, density_milli, altura_referencia
+    );
+    se (max_largura_referencia < min_largura_referencia): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-011", "min_largura nao pode ser maior que max_largura."
+        )];
+        max_largura_referencia = min_largura_referencia;
+    };
+    se (max_altura_referencia < min_altura_referencia): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-011", "min_altura nao pode ser maior que max_altura."
+        )];
+        max_altura_referencia = min_altura_referencia;
+    };
+    largura_base_referencia = nml_layout_limitar(
+        largura_base_referencia, min_largura_referencia, max_largura_referencia
+    );
+    altura_base_referencia = nml_layout_limitar(
+        altura_base_referencia, min_altura_referencia, max_altura_referencia
+    );
+    var largura_referencia_filho: u64 = 0;
+    var altura_referencia_filho: u64 = 0;
+    se (largura_base_referencia > padding_duplo): {
+        largura_referencia_filho = largura_base_referencia - padding_duplo;
+    };
+    se (altura_base_referencia > padding_duplo): {
+        altura_referencia_filho = altura_base_referencia - padding_duplo;
+    };
+
     var largura_conteudo: u64 = 0;
     var altura_conteudo: u64 = 0;
     var maior_largura: u64 = 0;
@@ -3338,17 +3487,21 @@ funcao nml_layout_medida_intrinseca(
     var soma_larguras: u64 = 0;
     var soma_alturas: u64 = 0;
     var total: u64 = 0;
-    var diagnosticos: lista_NmlDiagnostic = [];
     para (filho_medida em no.children): {
         var medicao_filho: NmlLayoutMeasure = nml_layout_medida_intrinseca(
-            filho_medida, largura_referencia, altura_referencia,
+            filho_medida, largura_referencia_filho, altura_referencia_filho,
             density_milli, profundidade + 1
         );
         diagnosticos = diagnosticos + medicao_filho.diagnostics;
         se (medicao_filho.width > maior_largura): { maior_largura = medicao_filho.width; };
         se (medicao_filho.height > maior_altura): { maior_altura = medicao_filho.height; };
-        soma_larguras = soma_larguras + medicao_filho.width;
-        soma_alturas = soma_alturas + medicao_filho.height;
+        soma_larguras = nml_layout_somar_seguro(soma_larguras, medicao_filho.width);
+        soma_alturas = nml_layout_somar_seguro(soma_alturas, medicao_filho.height);
+        se (soma_larguras >= 1000000000000 ou soma_alturas >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Soma de dimensoes dos filhos excedeu o limite numerico."
+            )];
+        };
         total = total + 1;
     };
     se (no.direction == "horizontal"): {
@@ -3365,28 +3518,52 @@ funcao nml_layout_medida_intrinseca(
             altura_conteudo = maior_altura;
         };
     };
-    var padding: u64 = nml_layout_medida(no.padding, largura_referencia, density_milli, 0);
-    var margem: u64 = nml_layout_medida(no.margin, largura_referencia, density_milli, 0);
-    var espacamento: u64 = nml_layout_medida(no.spacing, largura_referencia, density_milli, 0);
+    var espacamento: u64 = nml_layout_medida(
+        no.spacing, largura_referencia_filho, density_milli, 0
+    );
+    se (espacamento >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Espacamento excedeu o limite numerico."
+        )];
+    };
     se (total > 1): {
+        var espacamento_total: u64 = nml_layout_multiplicar_seguro(espacamento, total - 1);
+        se (espacamento_total >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Espacamento acumulado excedeu o limite numerico."
+            )];
+        };
         se (no.direction == "horizontal"): {
-            largura_conteudo = largura_conteudo + espacamento * (total - 1);
+            largura_conteudo = nml_layout_somar_seguro(largura_conteudo, espacamento_total);
         };
         se (no.direction == "vertical"): {
-            altura_conteudo = altura_conteudo + espacamento * (total - 1);
+            altura_conteudo = nml_layout_somar_seguro(altura_conteudo, espacamento_total);
         };
     };
-    largura_conteudo = largura_conteudo + padding * 2;
-    altura_conteudo = altura_conteudo + padding * 2;
-    var largura: u64 = nml_layout_medida(no.width, largura_referencia, density_milli, largura_conteudo);
-    var altura: u64 = nml_layout_medida(no.height, altura_referencia, density_milli, altura_conteudo);
+    largura_conteudo = nml_layout_somar_seguro(largura_conteudo, padding_duplo);
+    altura_conteudo = nml_layout_somar_seguro(altura_conteudo, padding_duplo);
+    se (largura_conteudo >= 1000000000000 ou altura_conteudo >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Dimensao intrinseca excedeu o limite numerico."
+        )];
+    };
+    var largura: u64 = nml_layout_medida(
+        no.width, largura_referencia, density_milli, largura_conteudo
+    );
+    var altura: u64 = nml_layout_medida(
+        no.height, altura_referencia, density_milli, altura_conteudo
+    );
     se (no.aspect_ratio != ""): {
         var proporcao: u64 = nml_layout_numero_milli(no.aspect_ratio);
-        se (proporcao > 0 e no.width == "automatico" e no.height != "automatico"): {
-            largura = (altura * proporcao) / 1000;
+        se (proporcao > 0 e
+            (no.width == "automatico" ou no.width == "") and
+            no.height != "automatico" and no.height != ""): {
+            largura = nml_layout_multiplicar_seguro(altura, proporcao) / 1000;
         };
-        se (proporcao > 0 e no.height == "automatico" e no.width != "automatico"): {
-            altura = (largura * 1000) / proporcao;
+        se (proporcao > 0 e
+            (no.height == "automatico" ou no.height == "") and
+            no.width != "automatico" and no.width != ""): {
+            altura = nml_layout_multiplicar_seguro(largura, 1000) / proporcao;
         };
     };
     var min_largura: u64 = nml_layout_medida(no.min_width, largura_referencia, density_milli, 0);
@@ -3397,11 +3574,49 @@ funcao nml_layout_medida_intrinseca(
     se (max_altura < min_altura): { max_altura = min_altura; };
     largura = nml_layout_limitar(largura, min_largura, max_largura);
     altura = nml_layout_limitar(altura, min_altura, max_altura);
-    largura = largura + margem * 2;
-    altura = altura + margem * 2;
+    largura = nml_layout_somar_seguro(largura, margem_dupla);
+    altura = nml_layout_somar_seguro(altura, margem_dupla);
+    se (largura >= 1000000000000 ou altura >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Dimensao final excedeu o limite numerico."
+        )];
+    };
     retornar NmlLayoutMeasure(
         ok = nml_contar_diagnosticos(diagnosticos) == 0,
         width = largura, height = altura, diagnostics = diagnosticos
+    );
+};
+
+funcao nml_layout_esticar_largura(
+    no: NmlLayoutNode,
+    referencia_largura: u64,
+    density_milli: u64,
+    disponivel: u64
+) -> u64: {
+    var margem: u64 = nml_layout_medida(no.margin, referencia_largura, density_milli, 0);
+    var minimo: u64 = nml_layout_medida(no.min_width, referencia_largura, density_milli, 0);
+    var maximo: u64 = nml_layout_medida(no.max_width, referencia_largura, density_milli, referencia_largura);
+    se (maximo < minimo): { maximo = minimo; };
+    var conteudo: u64 = nml_layout_limitar(disponivel, minimo, maximo);
+    retornar nml_layout_somar_seguro(
+        conteudo, nml_layout_multiplicar_seguro(margem, 2)
+    );
+};
+
+funcao nml_layout_esticar_altura(
+    no: NmlLayoutNode,
+    referencia_largura: u64,
+    referencia_altura: u64,
+    density_milli: u64,
+    disponivel: u64
+) -> u64: {
+    var margem: u64 = nml_layout_medida(no.margin, referencia_largura, density_milli, 0);
+    var minimo: u64 = nml_layout_medida(no.min_height, referencia_altura, density_milli, 0);
+    var maximo: u64 = nml_layout_medida(no.max_height, referencia_altura, density_milli, referencia_altura);
+    se (maximo < minimo): { maximo = minimo; };
+    var conteudo: u64 = nml_layout_limitar(disponivel, minimo, maximo);
+    retornar nml_layout_somar_seguro(
+        conteudo, nml_layout_multiplicar_seguro(margem, 2)
     );
 };
 
@@ -3412,36 +3627,60 @@ funcao nml_layout_dispor_no(
     largura: u64,
     altura: u64,
     density_milli: u64,
+    referencia_largura: u64,
+    referencia_altura: u64,
     profundidade: u64
 ) -> NmlLayoutResult: {
     se (profundidade > 512): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
             diagnostics = [nml_layout_diagnostico("NML-LAY-001", "Profundidade de disposicao excedida.")]);
     };
-    var margem: u64 = nml_layout_medida(no.margin, largura, density_milli, 0);
-    var padding: u64 = nml_layout_medida(no.padding, largura, density_milli, 0);
-    var deslocamento_x: u64 = nml_layout_medida(no.offset_x, largura, density_milli, 0);
-    var deslocamento_y: u64 = nml_layout_medida(no.offset_y, altura, density_milli, 0);
+    var diagnosticos: lista_NmlDiagnostic = [];
+    var margem: u64 = nml_layout_medida(no.margin, referencia_largura, density_milli, 0);
+    var padding: u64 = nml_layout_medida(no.padding, referencia_largura, density_milli, 0);
+    var deslocamento_x: u64 = nml_layout_medida(no.offset_x, referencia_largura, density_milli, 0);
+    var deslocamento_y: u64 = nml_layout_medida(no.offset_y, referencia_altura, density_milli, 0);
+    var margem_dupla: u64 = nml_layout_multiplicar_seguro(margem, 2);
+    var padding_duplo: u64 = nml_layout_multiplicar_seguro(padding, 2);
+    se (margem >= 1000000000000 ou padding >= 1000000000000 ou
+        deslocamento_x >= 1000000000000 ou deslocamento_y >= 1000000000000 ou
+        margem_dupla >= 1000000000000 ou padding_duplo >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Margem, preenchimento ou deslocamento excedeu o limite numerico."
+        )];
+    };
     var largura_sem_margem: u64 = 0;
     var altura_sem_margem: u64 = 0;
-    se (largura > margem * 2): { largura_sem_margem = largura - margem * 2; };
-    se (altura > margem * 2): { altura_sem_margem = altura - margem * 2; };
+    se (largura > margem_dupla): { largura_sem_margem = largura - margem_dupla; };
+    se (altura > margem_dupla): { altura_sem_margem = altura - margem_dupla; };
+    var caixa_x: u64 = nml_layout_somar_seguro(
+        nml_layout_somar_seguro(x, margem), deslocamento_x
+    );
+    var caixa_y: u64 = nml_layout_somar_seguro(
+        nml_layout_somar_seguro(y, margem), deslocamento_y
+    );
+    var caixa_content_x: u64 = nml_layout_somar_seguro(caixa_x, padding);
+    var caixa_content_y: u64 = nml_layout_somar_seguro(caixa_y, padding);
     var caixa: NmlLayoutBox = NmlLayoutBox(
         id = no.id, parent_id = no.parent_id, tag = no.tag,
-        x = x + margem + deslocamento_x,
-        y = y + margem + deslocamento_y,
+        x = caixa_x, y = caixa_y,
         width = largura_sem_margem, height = altura_sem_margem,
-        content_x = x + margem + deslocamento_x + padding,
-        content_y = y + margem + deslocamento_y + padding,
+        content_x = caixa_content_x, content_y = caixa_content_y,
         content_width = 0, content_height = 0, children = []
     );
-    se (largura_sem_margem > padding * 2): {
-        caixa.content_width = largura_sem_margem - padding * 2;
+    se (largura_sem_margem > padding_duplo): {
+        caixa.content_width = largura_sem_margem - padding_duplo;
     };
-    se (altura_sem_margem > padding * 2): {
-        caixa.content_height = altura_sem_margem - padding * 2;
+    se (altura_sem_margem > padding_duplo): {
+        caixa.content_height = altura_sem_margem - padding_duplo;
     };
-    var diagnosticos: lista_NmlDiagnostic = [];
+    se (caixa_x >= 1000000000000 ou caixa_y >= 1000000000000 ou
+        caixa_content_x >= 1000000000000 ou caixa_content_y >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Coordenada excedeu o limite numerico."
+        )];
+    };
+
     var total: u64 = 0;
     var ocupacao: u64 = 0;
     var medidas: lista_NmlLayoutMeasure = [];
@@ -3451,15 +3690,35 @@ funcao nml_layout_dispor_no(
         );
         medidas = medidas + [medida_filho];
         diagnosticos = diagnosticos + medida_filho.diagnostics;
-        se (no.direction == "horizontal"): { ocupacao = ocupacao + medida_filho.width; };
+        se (no.direction == "horizontal"): {
+            ocupacao = nml_layout_somar_seguro(ocupacao, medida_filho.width);
+        };
         senao: {
-            se (no.direction == "vertical"): { ocupacao = ocupacao + medida_filho.height; };
+            se (no.direction == "vertical"): {
+                ocupacao = nml_layout_somar_seguro(ocupacao, medida_filho.height);
+            };
+        };
+        se (ocupacao >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Ocupacao dos filhos excedeu o limite numerico."
+            )];
         };
         total = total + 1;
     };
     var espacamento: u64 = nml_layout_medida(no.spacing, caixa.content_width, density_milli, 0);
+    se (espacamento >= 1000000000000): {
+        diagnosticos = diagnosticos + [nml_layout_diagnostico(
+            "NML-LAY-010", "Espacamento excedeu o limite numerico."
+        )];
+    };
     se (total > 1 e no.direction != "sobreposicao"): {
-        ocupacao = ocupacao + espacamento * (total - 1);
+        var espacamento_total: u64 = nml_layout_multiplicar_seguro(espacamento, total - 1);
+        ocupacao = nml_layout_somar_seguro(ocupacao, espacamento_total);
+        se (espacamento_total >= 1000000000000 ou ocupacao >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Ocupacao com espacamento excedeu o limite numerico."
+            )];
+        };
     };
     var cursor_x: u64 = caixa.content_x;
     var cursor_y: u64 = caixa.content_y;
@@ -3477,8 +3736,12 @@ funcao nml_layout_dispor_no(
     se (no.distribution == "espaco_entre" e total > 1): {
         espacamento_extra = livre / (total - 1);
     };
-    se (no.direction == "horizontal"): { cursor_x = cursor_x + deslocamento; };
-    se (no.direction == "vertical"): { cursor_y = cursor_y + deslocamento; };
+    se (no.direction == "horizontal"): {
+        cursor_x = nml_layout_somar_seguro(cursor_x, deslocamento);
+    };
+    se (no.direction == "vertical"): {
+        cursor_y = nml_layout_somar_seguro(cursor_y, deslocamento);
+    };
     var indice: u64 = 0;
     para (filho_dispor em no.children): {
         var medida_atual: NmlLayoutMeasure = medidas[indice];
@@ -3488,61 +3751,111 @@ funcao nml_layout_dispor_no(
         var filho_h: u64 = medida_atual.height;
         se (no.direction == "horizontal"): {
             se (no.alignment == "centro" e filho_h < caixa.content_height): {
-                filho_y = caixa.content_y + (caixa.content_height - filho_h) / 2;
+                filho_y = nml_layout_somar_seguro(
+                    caixa.content_y, (caixa.content_height - filho_h) / 2
+                );
             };
             se (no.alignment == "fim" e filho_h < caixa.content_height): {
-                filho_y = caixa.content_y + caixa.content_height - filho_h;
+                filho_y = nml_layout_somar_seguro(
+                    caixa.content_y, caixa.content_height - filho_h
+                );
             };
-            se (no.alignment == "esticar"): { filho_h = caixa.content_height; };
+            se (no.alignment == "esticar"): {
+                filho_h = nml_layout_esticar_altura(
+                    filho_dispor, caixa.content_width, caixa.content_height,
+                    density_milli, caixa.content_height
+                );
+            };
         };
         se (no.direction == "vertical"): {
             se (no.alignment == "centro" e filho_w < caixa.content_width): {
-                filho_x = caixa.content_x + (caixa.content_width - filho_w) / 2;
+                filho_x = nml_layout_somar_seguro(
+                    caixa.content_x, (caixa.content_width - filho_w) / 2
+                );
             };
             se (no.alignment == "fim" e filho_w < caixa.content_width): {
-                filho_x = caixa.content_x + caixa.content_width - filho_w;
+                filho_x = nml_layout_somar_seguro(
+                    caixa.content_x, caixa.content_width - filho_w
+                );
             };
-            se (no.alignment == "esticar"): { filho_w = caixa.content_width; };
+            se (no.alignment == "esticar"): {
+                filho_w = nml_layout_esticar_largura(
+                    filho_dispor, caixa.content_width, density_milli, caixa.content_width
+                );
+            };
         };
         se (no.direction == "sobreposicao"): {
             se (no.alignment == "centro"): {
                 filho_x = caixa.content_x;
                 filho_y = caixa.content_y;
                 se (filho_w < caixa.content_width): {
-                    filho_x = caixa.content_x + (caixa.content_width - filho_w) / 2;
+                    filho_x = nml_layout_somar_seguro(
+                        caixa.content_x, (caixa.content_width - filho_w) / 2
+                    );
                 };
                 se (filho_h < caixa.content_height): {
-                    filho_y = caixa.content_y + (caixa.content_height - filho_h) / 2;
+                    filho_y = nml_layout_somar_seguro(
+                        caixa.content_y, (caixa.content_height - filho_h) / 2
+                    );
                 };
             };
             se (no.alignment == "fim"): {
                 filho_x = caixa.content_x;
                 filho_y = caixa.content_y;
                 se (filho_w < caixa.content_width): {
-                    filho_x = caixa.content_x + caixa.content_width - filho_w;
+                    filho_x = nml_layout_somar_seguro(
+                        caixa.content_x, caixa.content_width - filho_w
+                    );
                 };
                 se (filho_h < caixa.content_height): {
-                    filho_y = caixa.content_y + caixa.content_height - filho_h;
+                    filho_y = nml_layout_somar_seguro(
+                        caixa.content_y, caixa.content_height - filho_h
+                    );
                 };
             };
             se (no.alignment == "esticar"): {
                 filho_x = caixa.content_x;
                 filho_y = caixa.content_y;
-                filho_w = caixa.content_width;
-                filho_h = caixa.content_height;
+                filho_w = nml_layout_esticar_largura(
+                    filho_dispor, caixa.content_width, density_milli, caixa.content_width
+                );
+                filho_h = nml_layout_esticar_altura(
+                    filho_dispor, caixa.content_width, caixa.content_height,
+                    density_milli, caixa.content_height
+                );
             };
+        };
+        se (filho_x >= 1000000000000 ou filho_y >= 1000000000000 or
+            filho_w >= 1000000000000 ou filho_h >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Geometria de filho excedeu o limite numerico."
+            )];
         };
         var caixa_filho: NmlLayoutResult = nml_layout_dispor_no(
             filho_dispor, filho_x, filho_y, filho_w, filho_h,
-            density_milli, profundidade + 1
+            density_milli, caixa.content_width, caixa.content_height,
+            profundidade + 1
         );
         caixa.children = caixa.children + [caixa_filho.root];
         diagnosticos = diagnosticos + caixa_filho.diagnostics;
         se (no.direction == "horizontal"): {
-            cursor_x = cursor_x + medida_atual.width + espacamento + espacamento_extra;
+            cursor_x = nml_layout_somar_seguro(
+                cursor_x, nml_layout_somar_seguro(
+                    medida_atual.width, nml_layout_somar_seguro(espacamento, espacamento_extra)
+                )
+            );
         };
         se (no.direction == "vertical"): {
-            cursor_y = cursor_y + medida_atual.height + espacamento + espacamento_extra;
+            cursor_y = nml_layout_somar_seguro(
+                cursor_y, nml_layout_somar_seguro(
+                    medida_atual.height, nml_layout_somar_seguro(espacamento, espacamento_extra)
+                )
+            );
+        };
+        se (cursor_x >= 1000000000000 ou cursor_y >= 1000000000000): {
+            diagnosticos = diagnosticos + [nml_layout_diagnostico(
+                "NML-LAY-010", "Posicionamento dos filhos excedeu o limite numerico."
+            )];
         };
         indice = indice + 1;
     };
@@ -3556,11 +3869,17 @@ publico funcao nml_layout_calcular(
     raiz: NmlLayoutNode,
     viewport: NmlLayoutViewport
 ) -> NmlLayoutResult: {
-    se (viewport.width == 0 ou viewport.height == 0 ou viewport.density_milli == 0): {
+    se (viewport.width == 0 ou viewport.height == 0 or
+        viewport.density_milli == 0 ou
+        viewport.width >= 1000000000000 ou
+        viewport.height >= 1000000000000 ou
+        viewport.density_milli >= 1000000000000): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
-            diagnostics = [nml_layout_diagnostico("NML-LAY-008", "Viewport e densidade devem ser maiores que zero.")]);
+            diagnostics = [nml_layout_diagnostico(
+                "NML-LAY-008", "Viewport e densidade devem ser positivos e permanecer no limite numerico suportado."
+            )]);
     };
-    var diagnosticos: lista_NmlDiagnostic = nml_layout_validar_no(raiz, 0, 0);
+    var diagnosticos: lista_NmlDiagnostic = nml_layout_validar_no(raiz, raiz, 0, 0);
     se (nml_contar_diagnosticos(diagnosticos) > 0): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(), diagnostics = diagnosticos);
     };
@@ -3576,24 +3895,9 @@ publico funcao nml_layout_calcular(
             diagnostics = medida_raiz.diagnostics
         );
     };
-    var largura: u64 = nml_layout_medida(
-        arvore_resolvida.width, viewport.width, viewport.density_milli, medida_raiz.width
-    );
-    var altura: u64 = nml_layout_medida(
-        arvore_resolvida.height, viewport.height, viewport.density_milli, medida_raiz.height
-    );
-    largura = nml_layout_limitar(
-        largura,
-        nml_layout_medida(arvore_resolvida.min_width, viewport.width, viewport.density_milli, 0),
-        nml_layout_medida(arvore_resolvida.max_width, viewport.width, viewport.density_milli, viewport.width)
-    );
-    altura = nml_layout_limitar(
-        altura,
-        nml_layout_medida(arvore_resolvida.min_height, viewport.height, viewport.density_milli, 0),
-        nml_layout_medida(arvore_resolvida.max_height, viewport.height, viewport.density_milli, viewport.height)
-    );
     retornar nml_layout_dispor_no(
-        arvore_resolvida, 0, 0, largura, altura, viewport.density_milli, 0
+        arvore_resolvida, 0, 0, medida_raiz.width, medida_raiz.height,
+        viewport.density_milli, viewport.width, viewport.height, 0
     );
 };
 
@@ -5025,6 +5329,173 @@ funcao principal() -> i32: {
         excedente_fim.root.children[0].y != 0): {
         exibir_linha("FALHA: alinhamento sobreposto excedente.");
         retornar 120;
+    };
+
+
+    // LAY-017: rejeitar precisao decimal alem dos milipontos suportados.
+    var layout_decimal_excessivo: NmlLayoutNode = layout_px;
+    layout_decimal_excessivo.width = "1.2345dp";
+    var resultado_decimal_excessivo: NmlLayoutResult = nml_layout_calcular(
+        layout_decimal_excessivo, viewport_layout
+    );
+    se (resultado_decimal_excessivo.ok ou
+        resultado_decimal_excessivo.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: precisao decimal acima de tres casas foi aceita.");
+        retornar 121;
+    };
+
+    // LAY-018: proporcao aceita somente numero positivo sem unidade.
+    var layout_proporcao_unidade: NmlLayoutNode = layout_px;
+    layout_proporcao_unidade.aspect_ratio = "2px";
+    var resultado_proporcao_unidade: NmlLayoutResult = nml_layout_calcular(
+        layout_proporcao_unidade, viewport_layout
+    );
+    se (resultado_proporcao_unidade.ok ou
+        resultado_proporcao_unidade.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: proporcao com unidade foi aceita.");
+        retornar 122;
+    };
+
+    // LAY-019: limites minimo e maximo invertidos produzem diagnostico.
+    var layout_limites_invertidos: NmlLayoutNode = layout_px;
+    layout_limites_invertidos.min_width = "300dp";
+    layout_limites_invertidos.max_width = "200dp";
+    var resultado_limites_invertidos: NmlLayoutResult = nml_layout_calcular(
+        layout_limites_invertidos, viewport_layout
+    );
+    se (resultado_limites_invertidos.ok ou
+        resultado_limites_invertidos.diagnostics[0].code != "NML-LAY-011"): {
+        exibir_linha("FALHA: limites minimo e maximo invertidos nao foram rejeitados.");
+        retornar 123;
+    };
+
+    // LAY-020: offsets percentuais usam a area interna do elemento pai.
+    var filho_offset_percentual: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "offset",
+        width = "20dp", height = "10dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "50%", offset_y = "50%", children = []
+    );
+    var pai_offset_percentual: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "pai",
+        width = "200dp", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_offset_percentual]
+    );
+    var resultado_offset_percentual: NmlLayoutResult = nml_layout_calcular(
+        pai_offset_percentual,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_offset_percentual.ok ou
+        resultado_offset_percentual.root.children[0].x != 100000 ou
+        resultado_offset_percentual.root.children[0].y != 50000): {
+        exibir_linha("FALHA: offsets percentuais nao usam a referencia do pai.");
+        retornar 124;
+    };
+
+    // LAY-021: alinhamento esticado respeita limites minimos e maximos do filho.
+    var filho_esticar: NmlLayoutNode = filho_offset_percentual;
+    filho_esticar.offset_x = "0dp";
+    filho_esticar.offset_y = "0dp";
+    filho_esticar.min_height = "30dp";
+    filho_esticar.max_height = "40dp";
+    var pai_esticar: NmlLayoutNode = pai_offset_percentual;
+    pai_esticar.direction = "horizontal";
+    pai_esticar.alignment = "esticar";
+    pai_esticar.children = [filho_esticar];
+    var resultado_esticar: NmlLayoutResult = nml_layout_calcular(
+        pai_esticar,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_esticar.ok or
+        resultado_esticar.root.children[0].height != 40000): {
+        exibir_linha("FALHA: esticamento ignorou max_height do filho.");
+        retornar 125;
+    };
+
+    // LAY-022: distribuicao centro e fim posicionam os filhos no eixo principal.
+    var filho_distribuicao_a: NmlLayoutNode = filho_esticar;
+    filho_distribuicao_a.id = 2;
+    filho_distribuicao_a.name = "a";
+    filho_distribuicao_a.height = "10dp";
+    filho_distribuicao_a.min_height = "0dp";
+    filho_distribuicao_a.max_height = "maximo";
+    var filho_distribuicao_b: NmlLayoutNode = filho_distribuicao_a;
+    filho_distribuicao_b.id = 3;
+    filho_distribuicao_b.name = "b";
+    var pai_distribuicao: NmlLayoutNode = pai_esticar;
+    pai_distribuicao.width = "200dp";
+    pai_distribuicao.height = "100dp";
+    pai_distribuicao.alignment = "inicio";
+    pai_distribuicao.distribution = "centro";
+    pai_distribuicao.children = [filho_distribuicao_a, filho_distribuicao_b];
+    var resultado_distribuicao_centro: NmlLayoutResult = nml_layout_calcular(
+        pai_distribuicao,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    pai_distribuicao.distribution = "fim";
+    var resultado_distribuicao_fim: NmlLayoutResult = nml_layout_calcular(
+        pai_distribuicao,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_distribuicao_centro.ok ou
+        resultado_distribuicao_centro.root.children[0].x != 80000 ou
+        resultado_distribuicao_centro.root.children[1].x != 100000 ou
+        nao resultado_distribuicao_fim.ok ou
+        resultado_distribuicao_fim.root.children[0].x != 160000 ou
+        resultado_distribuicao_fim.root.children[1].x != 180000): {
+        exibir_linha("FALHA: distribuicao centro/fim no eixo principal.");
+        retornar 126;
+    };
+
+    // LAY-023: IDs duplicados em ramos distintos da arvore sao rejeitados.
+    var filho_id_duplicado_a: NmlLayoutNode = filho_distribuicao_a;
+    filho_id_duplicado_a.id = 2;
+    var filho_id_duplicado_b: NmlLayoutNode = filho_distribuicao_b;
+    filho_id_duplicado_b.id = 2;
+    var pai_ids_duplicados: NmlLayoutNode = pai_distribuicao;
+    pai_ids_duplicados.distribution = "inicio";
+    pai_ids_duplicados.children = [filho_id_duplicado_a, filho_id_duplicado_b];
+    var resultado_ids_duplicados: NmlLayoutResult = nml_layout_calcular(
+        pai_ids_duplicados,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (resultado_ids_duplicados.ok ou
+        resultado_ids_duplicados.diagnostics[0].code != "NML-LAY-002"): {
+        exibir_linha("FALHA: IDs duplicados na arvore visual foram aceitos.");
+        retornar 127;
+    };
+
+    // LAY-024: aritmetica saturada gera diagnostico em vez de overflow silencioso.
+    var layout_overflow: NmlLayoutNode = pai_offset_percentual;
+    layout_overflow.width = "maximo";
+    layout_overflow.spacing = "1000%";
+    var resultado_overflow: NmlLayoutResult = nml_layout_calcular(
+        layout_overflow,
+        NmlLayoutViewport(width = 999999999999, height = 100000, density_milli = 1000)
+    );
+    se (resultado_overflow.ok ou
+        resultado_overflow.diagnostics[0].code != "NML-LAY-010"): {
+        exibir_linha("FALHA: overflow numerico nao foi diagnosticado.");
+        retornar 128;
+    };
+
+    // LAY-025: viewport fora do intervalo numerico suportado e rejeitado.
+    var resultado_viewport_extremo: NmlLayoutResult = nml_layout_calcular(
+        layout_px,
+        NmlLayoutViewport(width = 1000000000000, height = 100000, density_milli = 1000)
+    );
+    se (resultado_viewport_extremo.ok ou
+        resultado_viewport_extremo.diagnostics[0].code != "NML-LAY-008"): {
+        exibir_linha("FALHA: viewport acima do limite numerico foi aceito.");
+        retornar 129;
     };
 
     exibir_linha("NML_TESTES_OK");
