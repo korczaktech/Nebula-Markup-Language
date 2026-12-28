@@ -5564,7 +5564,7 @@ publico funcao nml_graphics_backend_configurar_zenithos(
     se (contexto.lifecycle != "active" ou largura == 0 ou altura == 0 ou
         largura != contexto.surface.width ou altura != contexto.surface.height ou
         largura > 8192 ou altura > 8192 ou stride < largura ou
-        stride > 16384 ou formato_pixel > 1 or
+        stride > 16384 ou formato_pixel > 1 ou
         stride * altura > 16777216): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico(
