@@ -3505,7 +3505,9 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
             };
             para (filho_ir_layout em bloco.children): {
                 se (filho_ir_layout.kind == "element"): {
-                    convertido.children = convertido.children + [nml_layout_converter_ir(filho_ir_layout)];
+                    var filho_visual: NmlLayoutNode = nml_layout_converter_ir(filho_ir_layout);
+                    filho_visual.parent_id = convertido.id;
+                    convertido.children = convertido.children + [filho_visual];
                 };
             };
         };
