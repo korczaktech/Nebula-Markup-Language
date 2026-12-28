@@ -2444,6 +2444,9 @@ funcao principal() -> i32: {
     var documento_sem_identificador: NmlResult = nml_analisar("nml raiz(): {};");
     se (nao nml_teste_tem_diagnostico(documento_sem_identificador, "NML-SYN-003")): {
         exibir_linha("FALHA: identificador obrigatorio.");
+        para (diagnostico_identificador em documento_sem_identificador.diagnostics): {
+            exibir_linha(diagnostico_identificador.code + ": " + diagnostico_identificador.message);
+        };
         retornar 51;
     };
 
