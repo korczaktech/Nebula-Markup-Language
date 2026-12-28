@@ -2153,6 +2153,23 @@ funcao principal() -> i32: {
         retornar 23;
     };
 
+    var documento_recurso_valido: texto = "nml raiz(t): {" +
+        "recurso(logo): { caminho: \"assets/logo.svg\"; };" +
+        "};";
+    se (nao nml_documento_valido(documento_recurso_valido)): {
+        exibir_linha("FALHA: caminho relativo de recurso.");
+        retornar 31;
+    };
+
+    var documento_recurso_inseguro: texto = "nml raiz(t): {" +
+        "recurso(logo): { caminho: \"../../segredo.svg\"; };" +
+        "};";
+    var resultado_recurso_inseguro: NmlResult = nml_analisar(documento_recurso_inseguro);
+    se (nao nml_teste_tem_diagnostico(resultado_recurso_inseguro, "NML-RES-001")): {
+        exibir_linha("FALHA: caminho inseguro de recurso.");
+        retornar 32;
+    };
+
     var documento_biblioteca: texto = "nml raiz(t): {" +
         "importar(web): { biblioteca: \"nml.web\"; };" +
         "};";
