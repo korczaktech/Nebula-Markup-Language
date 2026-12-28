@@ -103,7 +103,7 @@ funcao nml_web_distribuicao(valor: texto) -> texto: {
 };
 
 funcao nml_web_css_propriedade(css: texto, nome_css: texto, valor: texto) -> texto: {
-    se (valor == "") { retornar css; };
+    se (valor == ""): { retornar css; };
     retornar css + nome_css + ":" + valor + ";";
 };
 
@@ -126,25 +126,25 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
     regra = nml_web_css_propriedade(regra, "border-color", nml_web_valor(no, "borda_cor"));
     regra = nml_web_css_propriedade(regra, "border-width", nml_web_medida(nml_web_valor(no, "borda_espessura")));
     var direcao: texto = nml_web_valor(no, "direcao");
-    se (direcao != "") {
-        se (direcao == "horizontal") { regra = regra + "flex-direction:row;"; };
-        se (direcao == "vertical") { regra = regra + "flex-direction:column;"; };
-        se (direcao == "sobreposicao") { regra = regra + "position:relative;"; };
+    se (direcao != ""): {
+        se (direcao == "horizontal"): { regra = regra + "flex-direction:row;"; };
+        se (direcao == "vertical"): { regra = regra + "flex-direction:column;"; };
+        se (direcao == "sobreposicao"): { regra = regra + "position:relative;"; };
     };
     var alinhamento: texto = nml_web_valor(no, "alinhamento");
-    se (alinhamento != "") {
+    se (alinhamento != ""): {
         regra = regra + "align-items:" + nml_web_alinhamento(alinhamento) + ";";
     };
     var distribuicao: texto = nml_web_valor(no, "distribuicao");
-    se (distribuicao != "") {
+    se (distribuicao != ""): {
         regra = regra + "justify-content:" + nml_web_distribuicao(distribuicao) + ";";
     };
     se (no.value == "janela" ou no.value == "painel" ou
         no.value == "coluna" ou no.value == "linha" ou
-        no.value == "formulario" ou no.value == "cartao") {
+        no.value == "formulario" ou no.value == "cartao"): {
         regra = regra + "display:flex;";
-        se (direcao == "") {
-            se (no.value == "linha") { regra = regra + "flex-direction:row;"; };
+        se (direcao == ""): {
+            se (no.value == "linha"): { regra = regra + "flex-direction:row;"; };
             senao { regra = regra + "flex-direction:column;"; };
         };
     };
@@ -201,7 +201,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     se (no.value == "estado" ou no.value == "signal" ou no.value == "componente" ou
         no.value == "instancia" ou no.value == "externo" ou no.value == "plataforma" ou
         no.value == "animacao" ou no.value == "rota" ou no.value == "tela" ou
-        no.value == "adaptacao") {
+        no.value == "adaptacao"): {
         nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
             ["WEB-005: recurso '" + no.value + "' nao possui equivalencia estatica nesta versao."];
         retornar "";
@@ -212,11 +212,11 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     var tag: texto = nml_web_tag(no);
     var html: texto = "<" + tag + " id=\"nml-" + nml_web_escapar(no.name) +
         "\" class=\"" + classe + "\"";
-    se (no.value == "imagem") {
+    se (no.value == "imagem"): {
         var origem: texto = nml_web_valor(no, "origem");
         se (origem == "" ou comeca_com(origem, "/") ou
             comeca_com(origem, "javascript:") ou comeca_com(origem, "data:") or
-            comeca_com(origem, "http:") or comeca_com(origem, "https:")) {
+            comeca_com(origem, "http:") ou comeca_com(origem, "https:")): {
             nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
                 ["WEB-005: imagem exige recurso local relativo e seguro: " + no.name + "."];
             retornar "";
@@ -224,19 +224,19 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
         html = html + " src=\"" + nml_web_escapar(origem) + "\"";
         html = html + " alt=\"" + nml_web_escapar(nml_web_valor(no, "descricao")) + "\"";
     };
-    se (no.value == "campo") {
+    se (no.value == "campo"): {
         html = html + " placeholder=\"" + nml_web_escapar(nml_web_valor(no, "placeholder")) + "\"";
         html = html + " value=\"" + nml_web_escapar(nml_web_valor(no, "valor")) + "\"";
     };
-    se (no.value == "botao") {
+    se (no.value == "botao"): {
         html = html + " type=\"button\"";
-        se (nml_web_valor(no, "habilitado") == "falso") { html = html + " disabled"; };
+        se (nml_web_valor(no, "habilitado") == "falso"): { html = html + " disabled"; };
     };
     html = html + ">";
-    se (no.value == "imagem" ou no.value == "campo" ou no.value == "separador") {
+    se (no.value == "imagem" ou no.value == "campo" ou no.value == "separador"): {
         retornar substituir_texto(html, ">", " />");
     };
-    se (no.value == "texto" e nml_web_valor(no, "texto") != "") {
+    se (no.value == "texto" e nml_web_valor(no, "texto") != ""): {
         html = html + nml_web_escapar(nml_web_valor(no, "texto"));
     };
     senao {
@@ -254,7 +254,7 @@ funcao nml_web_renderizar_lista(nos: lista_NmlNode) -> texto: {
 };
 
 funcao nml_web_numero(valor: u64) -> texto: {
-    se (valor < 10) {
+    se (valor < 10): {
         combinar valor: {
             caso 0: { retornar "0"; };
             caso 1: { retornar "1"; };
@@ -275,9 +275,9 @@ funcao nml_web_numero(valor: u64) -> texto: {
 funcao nml_web_importacao_explicita(raiz: NmlNode) -> booleano: {
     var encontrou: booleano = falso;
     para (no em raiz.children): {
-        se (no.kind == "element" e no.value == "importar") {
+        se (no.kind == "element" e no.value == "importar"): {
             var biblioteca: texto = nml_web_valor(no, "biblioteca");
-            se (biblioteca == "nml.web") { encontrou = verdadeiro; };
+            se (biblioteca == "nml.web"): { encontrou = verdadeiro; };
         };
     };
     retornar encontrou;
@@ -286,9 +286,9 @@ funcao nml_web_importacao_explicita(raiz: NmlNode) -> booleano: {
 funcao nml_web_chamada_explicita(raiz: NmlNode) -> booleano: {
     var encontrou: booleano = falso;
     para (no em raiz.children): {
-        se (no.kind == "element" e no.value == "conversao") {
+        se (no.kind == "element" e no.value == "conversao"): {
             var destino: texto = nml_web_valor(no, "destino");
-            se (destino == "html") { encontrou = verdadeiro; };
+            se (destino == "html"): { encontrou = verdadeiro; };
         };
     };
     retornar encontrou;
@@ -297,19 +297,19 @@ funcao nml_web_chamada_explicita(raiz: NmlNode) -> booleano: {
 publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
     nml_registrar_biblioteca("nml.web");
     var analise: NmlResult = nml_analisar(fonte);
-    se (nao analise.ok) {
+    se (nao analise.ok): {
         retornar NmlWebResult(
             ok = falso, html = "", css = "",
             diagnostics = ["WEB-001: documento NML invalido ou biblioteca web nao registrada."]
         );
     };
-    se (nao nml_web_importacao_explicita(analise.root)) {
+    se (nao nml_web_importacao_explicita(analise.root)): {
         retornar NmlWebResult(
             ok = falso, html = "", css = "",
             diagnostics = ["WEB-001: importar(nml.web) e obrigatorio antes da conversao."]
         );
     };
-    se (nao nml_web_chamada_explicita(analise.root)) {
+    se (nao nml_web_chamada_explicita(analise.root)): {
         retornar NmlWebResult(
             ok = falso, html = "", css = "",
             diagnostics = ["WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria."]
@@ -319,7 +319,7 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
     nml_web_identificador_atual = 0;
     nml_web_diagnosticos_atuais = [];
     var corpo: texto = nml_web_renderizar_lista(analise.root.children);
-    se (nml_web_contar_textos(nml_web_diagnosticos_atuais) > 0) {
+    se (nml_web_contar_textos(nml_web_diagnosticos_atuais) > 0): {
         retornar NmlWebResult(
             ok = falso, html = "", css = "",
             diagnostics = nml_web_diagnosticos_atuais
@@ -346,7 +346,7 @@ publico funcao nml_web_gerar_artefatos(
     diretorio_saida: texto
 ) -> NmlWebFilesResult: {
     var convertido: NmlWebResult = nml_web_converter_fonte(fonte);
-    se (nao convertido.ok) {
+    se (nao convertido.ok): {
         retornar NmlWebFilesResult(
             ok = falso, html_path = "", css_path = "",
             diagnostics = convertido.diagnostics
@@ -356,7 +356,7 @@ publico funcao nml_web_gerar_artefatos(
     var css_path: texto = juntar_caminho_no_sistema(diretorio_saida, "nml.css");
     var html_escrito = escrever_arquivo(html_path, convertido.html);
     var css_escrito = escrever_arquivo(css_path, convertido.css);
-    se (nao html_escrito.ok ou nao css_escrito.ok) {
+    se (nao html_escrito.ok ou nao css_escrito.ok): {
         retornar NmlWebFilesResult(
             ok = falso, html_path = html_path, css_path = css_path,
             diagnostics = ["WEB-006: nao foi possivel gravar os artefatos estaticos."]
