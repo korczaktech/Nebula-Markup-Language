@@ -61,7 +61,7 @@ O segundo argumento é opcional e representa a categoria esperada do conteúdo.
 ~~~ebnf
 VALOR                  = TEXTO | NUMERO | BOOLEANO | NULO | DIMENSAO
                        | DURACAO | LISTA | OBJETO | EXPRESSAO
-                       | REFERENCIA | PALAVRA_DIMENSAO ;
+                       | REFERENCIA | PALAVRA_DIMENSAO | IDENTIFICADOR ;
 PALAVRA_DIMENSAO       = "automatico" | "minimo" | "maximo" ;
 LISTA                  = "[", ESPACOS, [ VALOR, { ESPACOS, ",", ESPACOS, VALOR } ],
                          ESPACOS, "]" ;
@@ -69,7 +69,7 @@ OBJETO                 = "{", ESPACOS, { PROPRIEDADE }, ESPACOS, "}" ;
 EXPRESSAO              = "{", EXPRESSAO_INTERNA, "}" ;
 ~~~
 
-Chaves vazias em contexto de valor representam objeto vazio. Expressão vazia é inválida. A distinção objeto/expressão usa a sequência inicial: identificador seguido de dois-pontos inicia objeto; outra expressão válida inicia expressão.
+Identificador nu em posição de valor é um símbolo literal, usado por exemplo em aliases como `como: botao;`; não é uma referência resolvida. Para acessar um símbolo do documento, use `@caminho`. Chaves vazias em contexto de valor representam objeto vazio. Expressão vazia é inválida. A distinção objeto/expressão usa a sequência inicial: identificador seguido de dois-pontos inicia objeto; outra expressão válida inicia expressão.
 
 ## 5. Declarações de controle
 
