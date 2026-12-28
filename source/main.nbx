@@ -3367,7 +3367,7 @@ funcao nml_layout_validar_no(
         nao nml_layout_medida_valida(no.padding) ou
         nao nml_layout_medida_valida(no.spacing) ou
         nao nml_layout_medida_valida(no.offset_x) ou
-        nao nml_layout_medida_valida(no.offset_y) or
+        nao nml_layout_medida_valida(no.offset_y) ou
         (no.aspect_ratio != "" e nao nml_layout_proporcao_valida(no.aspect_ratio))): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-007", "Medida ou proporcao invalida; proporcao deve ser numerica e sem unidade."
@@ -3556,13 +3556,13 @@ funcao nml_layout_medida_intrinseca(
     se (no.aspect_ratio != ""): {
         var proporcao: u64 = nml_layout_numero_milli(no.aspect_ratio);
         se (proporcao > 0 e
-            (no.width == "automatico" ou no.width == "") and
-            no.height != "automatico" and no.height != ""): {
+            (no.width == "automatico" ou no.width == "") e
+            no.height != "automatico" e no.height != ""): {
             largura = nml_layout_multiplicar_seguro(altura, proporcao) / 1000;
         };
         se (proporcao > 0 e
-            (no.height == "automatico" ou no.height == "") and
-            no.width != "automatico" and no.width != ""): {
+            (no.height == "automatico" ou no.height == "") e
+            no.width != "automatico" e no.width != ""): {
             altura = nml_layout_multiplicar_seguro(largura, 1000) / proporcao;
         };
     };
@@ -3825,7 +3825,7 @@ funcao nml_layout_dispor_no(
                 );
             };
         };
-        se (filho_x >= 1000000000000 ou filho_y >= 1000000000000 or
+        se (filho_x >= 1000000000000 ou filho_y >= 1000000000000 ou
             filho_w >= 1000000000000 ou filho_h >= 1000000000000): {
             diagnosticos = diagnosticos + [nml_layout_diagnostico(
                 "NML-LAY-010", "Geometria de filho excedeu o limite numerico."
@@ -3869,7 +3869,7 @@ publico funcao nml_layout_calcular(
     raiz: NmlLayoutNode,
     viewport: NmlLayoutViewport
 ) -> NmlLayoutResult: {
-    se (viewport.width == 0 ou viewport.height == 0 or
+    se (viewport.width == 0 ou viewport.height == 0 ou
         viewport.density_milli == 0 ou
         viewport.width >= 1000000000000 ou
         viewport.height >= 1000000000000 ou
@@ -5414,7 +5414,7 @@ funcao principal() -> i32: {
         pai_esticar,
         NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
     );
-    se (nao resultado_esticar.ok or
+    se (nao resultado_esticar.ok ou
         resultado_esticar.root.children[0].height != 40000): {
         exibir_linha("FALHA: esticamento ignorou max_height do filho.");
         retornar 125;
