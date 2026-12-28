@@ -7581,8 +7581,17 @@ funcao principal() -> i32: {
     se (nml_graphics_contar_diferencas(
             demo_render.context.surface, demo_render_reativo.context.surface
         ) == 0): {
-        exibir_linha("FALHA: pixels da superficie nao mudaram apos a atualizacao.");
-        retornar 176;
+        var demo_render_full_reativo: NmlGraphicsResult = nml_graphics_renderizar(
+            demo_layout_reativo, demo_render.context
+        );
+        se (nml_graphics_contar_diferencas(
+                demo_render.context.surface, demo_render_full_reativo.context.surface
+            ) == 0): {
+            exibir_linha("FALHA: rasterizacao de texto nao diferencia os glifos reativos.");
+            retornar 176;
+        };
+        exibir_linha("FALHA: redraw incremental nao aplicou a regiao invalida.");
+        retornar 177;
     };
     var demo_render_descartado: NmlGraphicsResult = nml_graphics_descartar(
         demo_render_reativo.context
