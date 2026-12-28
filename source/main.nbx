@@ -3121,6 +3121,12 @@ funcao nml_reactive_contar_textos(valores: lista_texto) -> u64: {
     retornar total;
 };
 
+funcao nml_reactive_contar_eventos(valores: lista_NmlReactiveEvent) -> u64: {
+    var total: u64 = 0;
+    para (evento em valores): { total = total + 1; };
+    retornar total;
+};
+
 funcao nml_reactive_contem(valores: lista_texto, valor: texto) -> booleano: {
     para (item em valores): {
         se (item == valor): { retornar verdadeiro; };
@@ -3338,9 +3344,9 @@ publico funcao nml_reactive_dependencia_adicionar(
         };
     };
     para (existente em contexto.dependencies): {
-        se (existente.lifecycle == "active" e existente.source_signal_id == sinal_origem and
-            existente.target_signal_id == sinal_destino and
-            existente.target_element_id == elemento_destino and
+        se (existente.lifecycle == "active" e existente.source_signal_id == sinal_origem e
+            existente.target_signal_id == sinal_destino e
+            existente.target_element_id == elemento_destino e
             existente.property_name == propriedade_destino): {
             retornar NmlReactiveResult(ok = falso, context = contexto,
                 diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Dependencia duplicada.")]);
@@ -3370,7 +3376,7 @@ funcao nml_reactive_propagar(
                 var busca_sinal: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
                     atualizado, dependencia.target_signal_id
                 );
-                se (busca_sinal.found e busca_sinal.signal.value != valor and
+                se (busca_sinal.found e busca_sinal.signal.value != valor e
                     busca_sinal.signal.lifecycle == "active"): {
                     var sinal_alterado: NmlReactiveSignal = busca_sinal.signal;
                     sinal_alterado.value = valor;
@@ -3463,17 +3469,17 @@ publico funcao nml_reactive_handler_registrar(
     sinal_id: u64,
     valor: texto
 ) -> NmlReactiveResult: {
-    se (contexto.lifecycle != "active" ou contexto.read_only or
-        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id) or evento == ""): {
+    se (contexto.lifecycle != "active" ou contexto.read_only ou
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id) ou evento == ""): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-EVT-002", "Handler exige contexto gravavel, elemento ativo e evento nomeado.")]);
     };
-    se ((acao != "definir_sinal" e acao != "usar_payload") or
+    se ((acao != "definir_sinal" e acao != "usar_payload") ou
         nao nml_reactive_buscar_sinal(contexto, sinal_id).found): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-EVT-003", "Acao de handler ou Signal de destino invalido.")]);
     };
-    atualizado: NmlReactiveContext = contexto;
+    var atualizado: NmlReactiveContext = contexto;
     atualizado.handlers = atualizado.handlers + [NmlReactiveHandler(
         element_id = elemento_id, event_name = evento, action = acao,
         signal_id = sinal_id, value = valor, lifecycle = "active"
@@ -3488,16 +3494,12 @@ publico funcao nml_reactive_evento_emitir(
     nome: texto,
     payload: texto
 ) -> NmlReactiveResult: {
-    se (contexto.lifecycle != "active" or contexto.read_only or nome == "" or
+    se (contexto.lifecycle != "active" ou contexto.read_only ou nome == "" ou
         nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-EVT-001", "Evento exige elemento ativo e contexto gravavel.")]);
     };
-    se (nml_runtime_contar_elementos(NmlRuntimeInstance(
-        context_id = contexto.context_id, generation = 0, lifecycle = "prepared",
-        source_file = "", node_count = 0, root = nml_ir_no_vazio(),
-        elements = contexto.runtime_elements
-    )) >= 250000 ou nml_contar_diagnosticos([]) != 0): {
+    se (nml_reactive_contar_eventos(contexto.events) >= 4096): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-EVT-001", "Limite de eventos excedido.")]);
     };
@@ -3530,7 +3532,7 @@ funcao nml_reactive_evento_borbulhar(
     se (profundidade > 512 ou elemento_atual == 0): { retornar contexto; };
     var atualizado: NmlReactiveContext = contexto;
     para (handler em contexto.handlers): {
-        se (handler.lifecycle == "active" and handler.element_id == elemento_atual and
+        se (handler.lifecycle == "active" e handler.element_id == elemento_atual e
             handler.event_name == evento.event_name): {
             var valor_aplicado: texto = handler.value;
             se (handler.action == "usar_payload"): { valor_aplicado = evento.payload; };
@@ -6302,7 +6304,7 @@ funcao principal() -> i32: {
 
     // SIG-001..SIG-012: estados, dependencias, invalidacao e atualizacao incremental.
     var documento_reativo: NmlResult = nml_analisar(
-        "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \\\"0\\\"; }; };"
+        "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \"0\"; }; };";
     );
     var ir_reativa: NmlIRDocument = nml_ir_compilar_resultado(documento_reativo);
     var runtime_reativo_criado: NmlRuntimeResult = nml_runtime_criar(ir_reativa, "teste-reativo");
@@ -6406,7 +6408,7 @@ funcao principal() -> i32: {
         evento_atualizado.context, 6, "conteudo"
     );
     se (nao contexto_gravavel.ok ou nao handler_registrado.ok ou
-        nao evento_emitido.ok ou nao evento_atualizado.ok or
+        nao evento_emitido.ok ou nao evento_atualizado.ok ou
         estado_do_evento.signal.value != "clicado" ou
         propriedade_do_evento.property.value != "clicado" ou
         evento_atualizado.context.processed_events != 1): {
@@ -6419,7 +6421,7 @@ funcao principal() -> i32: {
     );
     se (nao reatividade_descartada.ok ou
         reatividade_descartada.context.lifecycle != "disposed" ou
-        escrita_apos_descarte.ok or
+        escrita_apos_descarte.ok ou
         escrita_apos_descarte.diagnostics[0].code != "NML-SIG-006"): {
         exibir_linha("FALHA: ciclo de vida de Signals e handlers.");
         retornar 149;
