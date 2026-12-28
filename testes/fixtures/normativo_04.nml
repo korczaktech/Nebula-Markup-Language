@@ -1,0 +1,12 @@
+nml raiz(aceitacao_4): {
+botao(confirmar): {
+    largura: 160dp;
+    altura: 44dp;
+    habilitado: verdadeiro;
+    rotulo: "Confirmar";
+    configuracao: {
+        alinhamento: "centro";
+        visivel: verdadeiro;
+    };
+};
+};
