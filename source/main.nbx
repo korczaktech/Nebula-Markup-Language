@@ -531,7 +531,6 @@ funcao nml_lex_texto() -> vazio: {
     var inicio: u64 = nml_lex_posicao;
     var valor: texto = "";
     nml_lex_avancar();
-    exibir_linha("NML-DIAG: lexer_before_loop");
     enquanto (nml_lex_tem_atual() e nao nml_lex_falhou): {
         var atual: car = nml_lex_avancar();
         se (atual == '"'): {
@@ -596,7 +595,6 @@ funcao nml_lex_simbolo() -> vazio: {
 };
 
 publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
-    exibir_linha("NML-DIAG: lexer_entry");
     nml_lex_codigo = codigo;
     nml_lex_total = nml_tamanho_bytes(codigo);
     nml_lex_posicao = 0;
@@ -642,7 +640,6 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
         };
     };
 
-    exibir_linha("NML-DIAG: lexer_after_loop");
     se (nml_lex_falhou): {
         retornar falso;
     };
@@ -1122,7 +1119,6 @@ funcao nml_parser_item(raiz: booleano) -> NmlNode: {
 };
 
 funcao nml_parser_raiz() -> NmlNode: {
-    exibir_linha("NML-DIAG: parser_root_entry");
     var inicio: NmlToken = nml_parser_esperar("nml");
     nml_parser_esperar("raiz");
     nml_parser_esperar("(");
@@ -1148,11 +1144,9 @@ funcao nml_parser_raiz() -> NmlNode: {
 };
 
 publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
-    exibir_linha("NML-DIAG: parser_entry");
     nml_parser_falhou = falso;
     nml_parser_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
     var lexico_ok: booleano = nml_lexer_tokenizar(codigo);
-    exibir_linha("NML-DIAG: parser_after_lexer");
     se (nao lexico_ok): {
         nml_parser_falhou = verdadeiro;
         nml_parser_diagnostico = nml_lex_diagnostico;
@@ -1169,7 +1163,6 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
         retornar nml_node_empty();
     };
     var raiz: NmlNode = nml_parser_raiz();
-    exibir_linha("NML-DIAG: parser_after_root");
     se (nao nml_parser_falhou e nao nml_parser_fim()): {
         nml_parser_falhar("NML-STR-003", "Conteudo extra apos a raiz.");
     };
@@ -2251,7 +2244,6 @@ publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlNode: {
 };
 
 publico funcao nml_analisar(codigo: texto) -> NmlResult: {
-    exibir_linha("NML-DIAG: analyze_entry");
     var raiz: NmlNode = nml_parser_analisar(codigo);
     se (nml_parser_falhou): {
         retornar NmlResult(ok = falso, root = raiz, diagnostics = [nml_parser_diagnostico]);
