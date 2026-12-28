@@ -870,7 +870,9 @@ funcao nml_parser_valor() -> NmlNode: {
     se (token.value == "["): { retornar nml_parser_lista(); };
     se (token.value == "{"): {
         se (nml_parser_proximo().value == "}"): { retornar nml_parser_objeto(); };
-        se (nml_parser_proximo().kind == "identificador" e nml_parser_segundo_proximo().value == ":"): {
+        se ((nml_parser_proximo().kind == "identificador" ou
+            nml_parser_proximo().kind == "palavra") e
+            nml_parser_segundo_proximo().value == ":"): {
             retornar nml_parser_objeto();
         };
         se (nml_parser_bloco_valor_eh_elementos()): {
@@ -927,6 +929,9 @@ funcao nml_parser_bloco_elementos() -> NmlNode: {
 
 funcao nml_parser_bloco_valor_eh_elementos() -> booleano: {
     se (nml_parser_proximo().value == "}"): { retornar verdadeiro; };
+    se (nml_parser_proximo().value == "se" ou nml_parser_proximo().value == "para"): {
+        retornar verdadeiro;
+    };
     var indice: u64 = nml_parser_indice + 1;
     var total: u64 = nml_contar_tokens(nml_parser_tokens);
     se (indice >= total ou nml_parser_tokens[indice].kind != "identificador"): {
