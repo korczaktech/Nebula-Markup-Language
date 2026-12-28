@@ -41,7 +41,8 @@ DECLARACAO_ELEMENTO    = IDENTIFICADOR, ARGUMENTOS, ":", CONTEUDO, ";" ;
 ARGUMENTOS             = "(", IDENTIFICADOR, [ ESPACOS, ",", ESPACOS, TIPO_CONTEUDO ], ")" ;
 CONTEUDO               = BLOCO_INTERNO | VALOR ;
 BLOCO_INTERNO          = "{", ESPACOS, { ITEM_BLOCO }, ESPACOS, "}" ;
-PROPRIEDADE            = IDENTIFICADOR, ":", VALOR, ";" ;
+PROPRIEDADE            = NOME_PROPRIEDADE, ":", VALOR, ";" ;
+NOME_PROPRIEDADE       = IDENTIFICADOR | PALAVRA_RESERVADA_EXCETO_SENAO ;
 ~~~
 
 O terminador ponto e vírgula pertence à declaração externa e aparece depois do bloco ou do valor. A declaração cardinal é única e somente pode aparecer no início do documento.
@@ -61,12 +62,15 @@ O segundo argumento é opcional e representa a categoria esperada do conteúdo.
 ~~~ebnf
 VALOR                  = TEXTO | NUMERO | BOOLEANO | NULO | DIMENSAO
                        | DURACAO | LISTA | OBJETO | EXPRESSAO
-                       | REFERENCIA | PALAVRA_DIMENSAO | IDENTIFICADOR ;
+                       | REFERENCIA | PALAVRA_DIMENSAO | IDENTIFICADOR
+                       | BLOCO_EXECUCAO ;
 PALAVRA_DIMENSAO       = "automatico" | "minimo" | "maximo" ;
 LISTA                  = "[", ESPACOS, [ VALOR, { ESPACOS, ",", ESPACOS, VALOR } ],
                          ESPACOS, "]" ;
 OBJETO                 = "{", ESPACOS, { PROPRIEDADE }, ESPACOS, "}" ;
 EXPRESSAO              = "{", EXPRESSAO_INTERNA, "}" ;
+BLOCO_EXECUCAO         = "{", EXPRESSAO_INTERNA, ";",
+                         { EXPRESSAO_INTERNA, ";" }, "}" ;
 ~~~
 
 Identificador nu em posição de valor é um símbolo literal, usado por exemplo em aliases como `como: botao;`; não é uma referência resolvida. Para acessar um símbolo do documento, use `@caminho`. Chaves vazias em contexto de valor representam objeto vazio. Expressão vazia é inválida. A distinção objeto/expressão usa a sequência inicial: identificador seguido de dois-pontos inicia objeto; outra expressão válida inicia expressão.
