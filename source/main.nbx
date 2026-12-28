@@ -8518,27 +8518,45 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "      direcao: \"vertical\";\n" +
         "      espacamento: 8dp;\n" +
         "      cor_fundo: \"#17243A\";\n" +
-        "      cor_texto: \"#FFFFFF\";\n" +
-        "      texto(marca): \"ZENITHOS\";\n" +
-        "      texto(titulo): \"BEM-VINDO\";\n" +
-        "      texto(subtitulo): \"ENTRE PARA CONTINUAR\";\n" +
-        "      texto(rotulo_usuario): \"USUARIO\";\n" +
+        "      texto(marca): {\n" +
+        "        cor_texto: \"#57D6FF\";\n" +
+        "        texto: \"ZENITHOS\";\n" +
+        "      };\n" +
+        "      texto(titulo): {\n" +
+        "        cor_texto: \"#FFFFFF\";\n" +
+        "        texto: \"BEM-VINDO\";\n" +
+        "      };\n" +
+        "      texto(subtitulo): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"ENTRE PARA CONTINUAR\";\n" +
+        "      };\n" +
+        "      texto(rotulo_usuario): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"USUARIO\";\n" +
+        "      };\n" +
         "      painel(campo_usuario): {\n" +
         "        largura: \"100%\";\n" +
         "        altura: 36dp;\n" +
         "        preenchimento: 8dp;\n" +
         "        cor_fundo: \"#0B1020\";\n" +
-        "        texto(placeholder_usuario): \"DIGITE SEU USUARIO\";\n" +
-        "        cor_texto: \"#FFFFFF\";\n" +
+        "        texto(placeholder_usuario): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"DIGITE SEU USUARIO\";\n" +
+        "        };\n" +
         "      };\n" +
-        "      texto(rotulo_senha): \"SENHA\";\n" +
+        "      texto(rotulo_senha): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"SENHA\";\n" +
+        "      };\n" +
         "      painel(campo_senha): {\n" +
         "        largura: \"100%\";\n" +
         "        altura: 36dp;\n" +
         "        preenchimento: 8dp;\n" +
         "        cor_fundo: \"#0B1020\";\n" +
-        "        texto(placeholder_senha): \"********\";\n" +
-        "        cor_texto: \"#FFFFFF\";\n" +
+        "        texto(placeholder_senha): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"********\";\n" +
+        "        };\n" +
         "      };\n" +
         "      botao(entrar): {\n" +
         "        largura: \"100%\";\n" +
