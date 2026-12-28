@@ -2,7 +2,7 @@
 
 NML é uma linguagem de marcação da Korczak Technologies para descrever interfaces e estruturas declarativas, com prioridade para interfaces nativas e ZenithOS.
 
-**NML e Nebula são linguagens diferentes.** Nebula é a linguagem de programação mantida no repositório korczaktech/Nebula. NML é a linguagem de marcação deste repositório. A implementação de NML será escrita em Nebula, mas suas gramáticas e responsabilidades permanecem separadas.
+**NML e Nebula são linguagens diferentes.** Nebula é a linguagem de programação mantida no repositório korczaktech/Nebula. NML é a linguagem de marcação deste repositório. A implementação de NML é escrita em Nebula, mas suas gramáticas e responsabilidades permanecem separadas.
 
 ## Princípios
 
@@ -28,7 +28,7 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 
 ## Implementação
 
-A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e separada da linguagem NML. Ela fornece:
+A implementação da NML está em `source/main.nbx`, escrita em Nebula e separada da linguagem NML. Ela reúne a fundação da linguagem e as três primeiras etapas do motor nativo. Ela fornece:
 
 - lexer com comentários, strings, escapes, números e unidades;
 - parser com AST hierárquica, posições de origem e tipo inferido;
