@@ -15,6 +15,8 @@ importar runtime_texto(eh_espaco);
 importar runtime_texto(eh_digito_ascii);
 importar runtime_texto(eh_alfabetico);
 
+global variavel nml_arquivo_atual: texto = "<memoria>";
+
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
     retornar tamanho_bytes_texto(valor);
 };
@@ -56,16 +58,24 @@ publico funcao nml_identificador_continuacao(valor: car) -> booleano: {
 publico estrutura NmlDiagnostic: {
     code: texto,
     severity: texto,
+    phase: texto,
     message: texto,
+    file: texto,
     line: u64,
-    column: u64;
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    note: texto,
+    suggestion: texto;
 };
 
 publico estrutura NmlNode: {
     kind: texto,
     name: texto,
     declared_type: texto,
+    inferred_type: texto,
     value: texto,
+    file: texto,
     children: lista_NmlNode,
     line: u64,
     column: u64,
@@ -117,9 +127,15 @@ publico funcao nml_diagnostic(
     retornar NmlDiagnostic(
         code = code,
         severity = severity,
+        phase = "analise",
         message = message,
+        file = nml_arquivo_atual,
         line = line,
-        column = column
+        column = column,
+        end_line = line,
+        end_column = column,
+        note = "",
+        suggestion = ""
     );
 };
 
@@ -136,7 +152,9 @@ publico funcao nml_node(
         kind = kind,
         name = name,
         declared_type = declared_type,
+        inferred_type = "",
         value = value,
+        file = nml_arquivo_atual,
         children = children,
         line = line,
         column = column,
@@ -198,7 +216,7 @@ global variavel nml_lex_linha: u64 = 1;
 global variavel nml_lex_coluna: u64 = 1;
 global variavel nml_lex_tokens: lista_NmlToken = [];
 global variavel nml_lex_falhou: booleano = falso;
-global variavel nml_lex_diagnostico: NmlDiagnostic = NmlDiagnostic(code = "", severity = "erro", message = "", line = 0, column = 0);
+global variavel nml_lex_diagnostico: NmlDiagnostic = nml_diagnostic("", "erro", "", 0, 0);
 
 funcao nml_lex_tem_atual() -> booleano: {
     retornar nml_lex_posicao < nml_lex_total;
@@ -507,13 +525,7 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
 global variavel nml_parser_tokens: lista_NmlToken = [];
 global variavel nml_parser_indice: u64 = 0;
 global variavel nml_parser_falhou: booleano = falso;
-global variavel nml_parser_diagnostico: NmlDiagnostic = NmlDiagnostic(
-    code = "",
-    severity = "erro",
-    message = "",
-    line = 0,
-    column = 0
-);
+global variavel nml_parser_diagnostico: NmlDiagnostic = nml_diagnostic("", "erro", "", 0, 0);
 
 funcao nml_parser_atual() -> NmlToken: {
     retornar nml_parser_tokens[nml_parser_indice];
@@ -594,9 +606,11 @@ funcao nml_parser_novo(
 ) -> NmlNode: {
     var no: NmlNode = nml_node(tipo, nome, declarado, valor, filhos, token.line, token.column);
     no.start = token.start;
-    no.finish = nml_parser_atual().start;
-    no.end_line = nml_parser_atual().line;
-    no.end_column = nml_parser_atual().column;
+    var final_token: NmlToken = nml_parser_tokens[nml_parser_indice - 1];
+    no.finish = final_token.finish;
+    no.end_line = final_token.line;
+    no.end_column = final_token.column + (final_token.finish - final_token.start);
+    no.file = nml_arquivo_atual;
     retornar no;
 };
 
@@ -775,6 +789,19 @@ funcao nml_parser_bloco_valor_eh_elementos() -> booleano: {
     retornar falso;
 };
 
+funcao nml_parser_categoria(conteudo: NmlNode) -> texto: {
+    se (conteudo.kind == "literal"): {
+        retornar conteudo.name;
+    };
+    se (conteudo.kind == "list"): { retornar "lista"; };
+    se (conteudo.kind == "object"): { retornar "objeto"; };
+    se (conteudo.kind == "expression"): { retornar "expressao"; };
+    se (conteudo.kind == "reference"): { retornar "referencia"; };
+    se (conteudo.kind == "block"): { retornar "bloco"; };
+    se (conteudo.kind == "symbol"): { retornar "simbolo"; };
+    retornar conteudo.kind;
+};
+
 funcao nml_parser_elemento() -> NmlNode: {
     var inicio: NmlToken = nml_parser_atual();
     var tag: texto = nml_parser_avancar().value;
@@ -795,7 +822,9 @@ funcao nml_parser_elemento() -> NmlNode: {
         conteudo = nml_parser_valor();
     };
     nml_parser_esperar(";");
-    retornar nml_parser_novo("element", identificador, tipo, tag, [conteudo], inicio);
+    var elemento_atual: NmlNode = nml_parser_novo("element", identificador, tipo, tag, [conteudo], inicio);
+    elemento_atual.inferred_type = nml_parser_categoria(conteudo);
+    retornar elemento_atual;
 };
 
 funcao nml_parser_propriedade() -> NmlNode: {
