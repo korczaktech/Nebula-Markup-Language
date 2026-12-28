@@ -46,7 +46,7 @@ A aplicação Nebula registra o catálogo com `nml_stdlib_registrar()`. O regist
 
 ### Texto
 
-- `nml_texto_tamanho(valor)`
+- `nml_texto_tamanho(valor)`: quantidade de bytes do texto UTF-8.
 - `nml_texto_comeca_com(valor, prefixo)`
 - `nml_texto_contem(valor, parte)`
 - `nml_texto_substituir(valor, origem, destino)`
@@ -81,6 +81,25 @@ conversao(site): {
 ```
 
 A aplicação também precisa importar o módulo Nebula `web` e chamar `nml_web_converter_fonte(fonte)` ou `nml_web_gerar_artefatos(fonte, diretorio_saida)`.
+
+Exemplo de aplicação Nebula:
+
+```nbx
+importar web(NmlWebFilesResult);
+importar web(nml_web_gerar_artefatos);
+importar sistema(ler_arquivo);
+
+publico funcao principal() -> i64: {
+    var fonte: texto = ler_arquivo("site.nml");
+    var resultado: NmlWebFilesResult = nml_web_gerar_artefatos(
+        fonte, "build/site"
+    );
+    se (nao resultado.ok): {
+        retornar 1;
+    };
+    retornar 0;
+};
+```
 
 - `nml_web_converter_fonte`: retorna HTML, CSS e diagnósticos em memória.
 - `nml_web_gerar_artefatos`: grava `index.html` e `nml.css` no diretório fornecido. O diretório precisa existir.
