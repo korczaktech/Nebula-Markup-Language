@@ -12,6 +12,8 @@ bash "$ROOT/tools/build-app.sh" \
 tar -tzf "$TMP/demo.nmlapp" > "$TMP/contents"
 grep -Fq './app.nml' "$TMP/contents"
 grep -Fq './app.nslir' "$TMP/contents"
+grep -Fq './app.nsl' "$TMP/contents"
+grep -Fq './base.nsl' "$TMP/contents"
 grep -Fq './manifest.json' "$TMP/contents"
 grep -Fq './preview.ppm' "$TMP/contents"
 mkdir -p "$TMP/unpacked"
@@ -24,6 +26,7 @@ import json, sys
 from pathlib import Path
 manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert manifest["style_ir_version"] == 2
+assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
 echo "NML build integration: testes aprovados."
