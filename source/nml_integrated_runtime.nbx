@@ -1,5 +1,6 @@
 // Ponte publica entre o runtime declarativo NML e o ciclo de frames do host Nebula.
 importar main(NmlRuntimeInstance);
+importar main(NmlIRDocument);
 importar main(NmlReactiveContext);
 importar main(NmlReactiveResult);
 importar main(NmlLayoutViewport);
@@ -49,8 +50,12 @@ publico funcao nml_integrated_frame(
             graphics = graphics, diagnostics = ciclo.diagnostics
         );
     };
+    var documento: NmlIRDocument = NmlIRDocument(
+        ok = verdadeiro, root = runtime.root,
+        node_count = runtime.node_count, diagnostics = []
+    );
     var layout: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
-        runtime.root, viewport, style_ir_v2
+        documento, viewport, style_ir_v2
     );
     se (nao layout.ok): {
         retornar NmlIntegratedFrameResult(
