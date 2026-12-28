@@ -6481,7 +6481,7 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     se (total == 5 e argumentos[0] == "render"): {
         retornar nml_cli_renderizar_ppm(argumentos[1], argumentos[2], argumentos[3], argumentos[4]);
     };
-    exibir_linha("NML CLI: check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
+    exibir_linha("NML CLI: build <projeto.nsl> <estilo> <saida.nmlapp> | check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
     retornar 2;
 };
 
