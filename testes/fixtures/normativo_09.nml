@@ -1,0 +1,16 @@
+nml raiz(aceitacao_9): {
+se(usuario.autenticado): {
+    texto(boas_vindas): "Bem-vindo!";
+};
+senao: {
+    texto(aviso): "Entre na sua conta.";
+};
+
+para(produto em produtos): {
+    texto(nome_produto): { produto.nome };
+};
+
+para((produto, indice) em produtos): {
+    texto(item): { indice + " - " + produto.nome };
+};
+};
