@@ -1,4 +1,6 @@
 importar main(NmlResult);
+importar main(NmlDiagnostic);
+importar main(NmlIRLookup);
 importar main(NmlIRDocument);
 importar main(NmlIRNode);
 importar main(NmlExternalStyleParseResult);
@@ -9,6 +11,7 @@ importar main(nml_ir_buscar_no);
 importar sistema(obter_argumentos_cli);
 importar sistema(exibir_linha);
 importar sistema(tamanho_lista);
+importar sistema(texto_de_u64);
 importar sistema(ler_arquivo);
 importar sistema(arquivo_existe_no_sistema);
 
