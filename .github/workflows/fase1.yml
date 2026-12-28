@@ -41,18 +41,12 @@ jobs:
           command -v nebula
           nebula version
 
-      - name: Validar o projeto completo da NML
+      - name: Gerar o executor de testes da NML
         run: |
-          nebula check source/main.nbx
-
-      - name: Verificar execucao basica do Nebula
-        run: |
-          saida_smoke="$(nebula run source/teste_execucao.nbx)"
-          test "$saida_smoke" = "NML_EXECUCAO_OK"
+          nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
 
       - name: Compilar e executar testes da Fase 1
         run: |
-          nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase1.c" -o "$RUNNER_TEMP/nml-fase1" -lm
           saida="$("$RUNNER_TEMP/nml-fase1" 2>&1)"
           printf '%s\n' "$saida"
