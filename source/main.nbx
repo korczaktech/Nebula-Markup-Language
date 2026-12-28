@@ -1,5 +1,6 @@
 // Implementacao do analisador e validador da Nebula Markup Language.
 importar sistema(exibir_linha);
+importar sistema(obter_argumentos_cli);
 importar zenith_graphics(graphics_present);
 importar zenith_graphics(graphics_info);
 importar zenith_graphics(graphics_input_poll);
@@ -6278,7 +6279,76 @@ funcao nml_texto_de_u64(valor: u64) -> texto: {
     retornar resultado;
 };
 
+
+funcao nml_cli_contar_argumentos(valores: lista_texto) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -> vazio: {
+    para (diagnostico em diagnosticos): {
+        exibir_linha(diagnostico.file + ":" + texto_de_u64(diagnostico.line) + ":" +
+            texto_de_u64(diagnostico.column) + ": " + diagnostico.code + ": " + diagnostico.message);
+    };
+};
+
+funcao nml_cli_elementos_recursivo(no: NmlIRNode) -> vazio: {
+    se (no.kind == "element"): {
+        exibir_linha("NML-ELEMENT|" + texto_de_u64(no.id) + "|" + no.value + "|" + no.name);
+    };
+    para (filho em no.children): { nml_cli_elementos_recursivo(filho); };
+};
+
+funcao nml_cli_documento(caminho: texto) -> NmlIRDocument: {
+    var resultado: NmlResult = nml_analisar_arquivo(caminho, ".");
+    se (nao resultado.ok): {
+        nml_cli_mostrar_diagnosticos(resultado.diagnostics);
+        retornar nml_ir_compilar_resultado(resultado);
+    };
+    retornar nml_ir_compilar_resultado(resultado);
+};
+
+funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
+    var total: u64 = nml_cli_contar_argumentos(argumentos);
+    se (total == 2 e argumentos[0] == "check"): {
+        var documento: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        se (nao documento.ok): { retornar 1; };
+        exibir_linha("NML: documento validado; nós IR: " + texto_de_u64(documento.node_count));
+        retornar 0;
+    };
+    se (total == 2 e argumentos[0] == "elements"): {
+        var documento_elementos: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        se (nao documento_elementos.ok): { retornar 1; };
+        nml_cli_elementos_recursivo(documento_elementos.root);
+        retornar 0;
+    };
+    se (total == 3 e argumentos[0] == "style-check"): {
+        var documento_nml: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        se (nao documento_nml.ok): { retornar 1; };
+        var estilos: NmlExternalStyleParseResult = nml_external_style_desserializar(ler_arquivo(argumentos[2]));
+        se (nao estilos.ok): {
+            nml_cli_mostrar_diagnosticos(estilos.diagnostics);
+            retornar 1;
+        };
+        para (no_estilo em estilos.document.nodes): {
+            var elemento: NmlIRLookup = nml_ir_buscar_no(documento_nml.root, no_estilo.element_id);
+            se (nao elemento.found ou elemento.node.kind != "element"): {
+                exibir_linha("NINT-ID-001: element_id " + texto_de_u64(no_estilo.element_id) +
+                    " não identifica um elemento NML em " + argumentos[1]);
+                retornar 1;
+            };
+        };
+        exibir_linha("NML: Style-IR validada; referências resolvidas.");
+        retornar 0;
+    };
+    exibir_linha("NML CLI: check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir>");
+    retornar 2;
+};
+
 funcao principal() -> i32: {
+    var argumentos_cli: lista_texto = obter_argumentos_cli();
+    se (nml_cli_contar_argumentos(argumentos_cli) > 0): { retornar nml_cli_executar(argumentos_cli); };
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
         "versao(unico): \"1.0.0\";" +
