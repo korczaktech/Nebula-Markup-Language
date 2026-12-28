@@ -1345,6 +1345,7 @@ funcao nml_validacao_caminho_seguro(caminho: texto) -> booleano: {
     var indice: u64 = 0;
     enquanto (indice < total): {
         var atual: car = nml_caractere_em_byte(caminho, indice);
+        se (atual == ':' ou atual == '?' ou atual == '#'): { retornar falso; };
         se (atual == '/' ou atual == '\\'): {
             se (segmento == "" ou segmento == "." ou segmento == ".."): {
                 retornar falso;
@@ -1576,6 +1577,28 @@ funcao nml_validacao_no(
     };
     se (no.kind == "expression" e nml_contar_nos(no.children) > 0): {
         nml_validacao_tipo_expressao(no.children[0]);
+    };
+
+    se (no.kind == "element" e no.value == "recurso" e nml_contar_nos(no.children) > 0): {
+        var bloco_recurso: NmlNode = no.children[0];
+        se (bloco_recurso.kind == "block"): {
+            para (propriedade_recurso em bloco_recurso.children): {
+                se (propriedade_recurso.kind == "property" and
+                    (propriedade_recurso.name == "caminho" ou propriedade_recurso.name == "origem" ou propriedade_recurso.name == "arquivo") and
+                    nml_contar_nos(propriedade_recurso.children) > 0): {
+                    var valor_caminho_recurso: NmlNode = propriedade_recurso.children[0];
+                    se (valor_caminho_recurso.kind != "literal" ou
+                        valor_caminho_recurso.name != "texto" ou
+                        nao nml_validacao_caminho_seguro(valor_caminho_recurso.value)): {
+                        nml_validacao_adicionar(
+                            "NML-RES-001",
+                            "Recurso exige caminho de arquivo relativo e seguro.",
+                            propriedade_recurso
+                        );
+                    };
+                };
+            };
+        };
     };
 
     se (no.kind == "element" e no.value == "importar"): {
