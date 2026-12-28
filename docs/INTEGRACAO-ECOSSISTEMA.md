@@ -17,7 +17,7 @@ O CLI nativo exporta bindings estáveis em percurso pré-ordem:
 - nml style-check arquivo.nml arquivo.nslir: valida a Style-IR e os IDs associados;
 - nml render arquivo.nml arquivo.nslir 1280 800: calcula layout, rasteriza em CPU e emite imagem PPM P3 em stdout.
 
-O comando composto nml build recebe o manifesto programa-base do NSL. O comando project-info expõe o arquivo NML, todos os arquivos visuais e os módulos carregados; o builder preserva esses caminhos no bundle. Ele usa os bindings exportados pela NML e solicita ao compilador NSL uma Style-IR v2 para cada elemento. O mesclador tools/merge-style-ir.py reindexa nós e faixas de propriedades, preserva tabelas especializadas e remove duplicatas de registros globais. O resultado é validado novamente pela NML antes do empacotamento.
+O comando composto nml build recebe o manifesto programa-base do NSL. Use - como nome de estilo para resolver apenas estilos globais, por tipo e regras que correspondam a cada seletor; um nome explícito também aplica a camada de estilo nomeado. O comando project-info expõe o arquivo NML, todos os arquivos visuais e os módulos carregados; o builder preserva esses caminhos no bundle. Ele usa os bindings exportados pela NML e solicita ao compilador NSL uma Style-IR v2 para cada elemento. O mesclador tools/merge-style-ir.py reindexa nós e faixas de propriedades, preserva tabelas especializadas e remove duplicatas de registros globais. O resultado é validado novamente pela NML antes do empacotamento.
 
 Exemplo:
 
