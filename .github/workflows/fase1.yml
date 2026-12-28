@@ -33,7 +33,10 @@ jobs:
 
       - name: Instalar Nebula pelo instalador oficial
         run: |
-          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          curl --retry 5 --retry-all-errors --retry-delay 2 -fsSL \
+            -o "$RUNNER_TEMP/nebula-install.sh" \
+            https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh
+          bash "$RUNNER_TEMP/nebula-install.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verificar instalacao do Nebula
