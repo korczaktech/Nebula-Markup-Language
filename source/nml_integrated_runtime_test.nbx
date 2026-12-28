@@ -48,7 +48,7 @@ publico funcao principal() -> i32: {
         preparado.instance,
         reatividade.context,
         NmlLayoutViewport(width = 96000, height = 64000, density_milli = 1000),
-        "",
+        "NSL-STYLE-IR|2|0|0\nX|0\n",
         superficie.context,
         verdadeiro
     );
