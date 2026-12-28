@@ -180,3 +180,19 @@ A validação de componentes também cobre parâmetros obrigatórios, parâmetro
 - SEM-017: o alias declarado por `como` permite resolver membros do módulo importado por caminho qualificado.
 
 O executor da Fase 1 roda os casos acima junto com as fixtures normativas e negativas. UTF-8 é recebido pelo leitor como texto Nebula; a suíte não injeta sequências de bytes UTF-8 inválidas por meio de literais de texto.
+
+
+## 9. Etapa 2 da Fase 2 — Layout
+
+LAY-001 conversão da IR em árvore visual preserva a hierarquia.
+LAY-002 catálogo visual rejeita tags não registradas.
+LAY-003 viewport com largura, altura ou densidade zero é rejeitado.
+LAY-004 mesma árvore e viewport produzem geometria idêntica.
+LAY-005 fluxos horizontal, vertical e sobreposição preservam a ordem dos filhos.
+LAY-006 px é convertido em dp pela densidade do viewport.
+LAY-007 percentuais respeitam a dimensão de referência e limites mínimo/máximo.
+LAY-008 dimensões automáticas e proporção são resolvidas de forma determinística.
+LAY-009 margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
+LAY-010 alinhamento e distribuição são herdados quando não há valor explícito; deslocamentos locais são preservados.
+
+O motor de layout produz caixas geométricas, não pixels. Métricas reais de glifos, rasterização, superfícies e integração com o backend gráfico permanecem na Etapa 4.
