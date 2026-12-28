@@ -131,7 +131,7 @@ else
   project_root="$styles_root"
   mkdir -p "$tmp/package"
   cp "$app" "$tmp/package/$app_entry"
-  printf '%s\\n' "$app_entry" >> "$tmp/application-files.txt"
+  printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
   printf '%s\\n' "$app_entry" >> "$tmp/copied-files.txt"
   while IFS= read -r -d '' source; do
     [[ "$(realpath "$source")" == "$app" ]] && continue
