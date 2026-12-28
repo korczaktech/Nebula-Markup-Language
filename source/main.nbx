@@ -3713,6 +3713,14 @@ publico estrutura NmlLayoutNode: {
     parent_id: u64,
     tag: texto,
     name: texto,
+    text_content: texto,
+    background_color: texto,
+    foreground_color: texto,
+    border_color: texto,
+    border_width: texto,
+    corner_radius: texto,
+    opacity: texto,
+    resource_id: texto,
     width: texto,
     height: texto,
     min_width: texto,
@@ -3742,6 +3750,14 @@ publico estrutura NmlLayoutBox: {
     id: u64,
     parent_id: u64,
     tag: texto,
+    text_content: texto,
+    background_color: texto,
+    foreground_color: texto,
+    border_color: texto,
+    border_width: texto,
+    corner_radius: texto,
+    opacity: texto,
+    resource_id: texto,
     x: u64,
     y: u64,
     width: u64,
@@ -3781,6 +3797,9 @@ funcao nml_layout_diagnostico(codigo: texto, mensagem: texto) -> NmlDiagnostic: 
 publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
     retornar NmlLayoutNode(
         id = 0, parent_id = 0, tag = "invalid", name = "",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1000", resource_id = "",
         width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
@@ -3805,6 +3824,9 @@ funcao nml_layout_contar_caixas(valores: lista_NmlLayoutBox) -> u64: {
 publico funcao nml_layout_box_vazio() -> NmlLayoutBox: {
     retornar NmlLayoutBox(
         id = 0, parent_id = 0, tag = "invalid",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1000", resource_id = "",
         x = 0, y = 0, width = 0, height = 0,
         content_x = 0, content_y = 0, content_width = 0,
         content_height = 0, children = []
@@ -4408,6 +4430,14 @@ funcao nml_layout_dispor_no(
     var caixa_content_y: u64 = nml_layout_somar_seguro(caixa_y, padding);
     var caixa: NmlLayoutBox = NmlLayoutBox(
         id = no.id, parent_id = no.parent_id, tag = no.tag,
+        text_content = no.text_content,
+        background_color = no.background_color,
+        foreground_color = no.foreground_color,
+        border_color = no.border_color,
+        border_width = no.border_width,
+        corner_radius = no.corner_radius,
+        opacity = no.opacity,
+        resource_id = no.resource_id,
         x = caixa_x, y = caixa_y,
         width = largura_sem_margem, height = altura_sem_margem,
         content_x = caixa_content_x, content_y = caixa_content_y,
@@ -4664,6 +4694,13 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
             para (propriedade_ir em bloco.children): {
                 se (propriedade_ir.kind == "property" e nml_ir_contar_filhos(propriedade_ir.children) > 0): {
                     var valor_propriedade: texto = propriedade_ir.children[0].value;
+                    se (propriedade_ir.name == "cor_fundo"): { convertido.background_color = valor_propriedade; };
+                    se (propriedade_ir.name == "cor_texto"): { convertido.foreground_color = valor_propriedade; };
+                    se (propriedade_ir.name == "cor_borda"): { convertido.border_color = valor_propriedade; };
+                    se (propriedade_ir.name == "largura_borda"): { convertido.border_width = valor_propriedade; };
+                    se (propriedade_ir.name == "raio"): { convertido.corner_radius = valor_propriedade; };
+                    se (propriedade_ir.name == "opacidade"): { convertido.opacity = valor_propriedade; };
+                    se (propriedade_ir.name == "recurso"): { convertido.resource_id = valor_propriedade; };
                     se (propriedade_ir.name == "largura"): { convertido.width = valor_propriedade; };
                     se (propriedade_ir.name == "altura"): { convertido.height = valor_propriedade; };
                     se (propriedade_ir.name == "min_largura"): { convertido.min_width = valor_propriedade; };
@@ -4679,6 +4716,19 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
                     se (propriedade_ir.name == "proporcao"): { convertido.aspect_ratio = valor_propriedade; };
                     se (propriedade_ir.name == "posicao_x"): { convertido.offset_x = valor_propriedade; };
                     se (propriedade_ir.name == "posicao_y"): { convertido.offset_y = valor_propriedade; };
+                };
+            };
+            se (convertido.tag == "texto" ou convertido.tag == "botao" ou convertido.tag == "campo"): {
+                para (conteudo_textual em bloco.children): {
+                    se (conteudo_textual.kind != "property" e
+                        conteudo_textual.kind != "element" e conteudo_textual.value != ""): {
+                        convertido.text_content = conteudo_textual.value;
+                    };
+                    se (conteudo_textual.kind == "property" e
+                        (conteudo_textual.name == "texto" ou conteudo_textual.name == "rotulo" ou
+                         conteudo_textual.name == "valor") e nml_ir_contar_filhos(conteudo_textual.children) > 0): {
+                        convertido.text_content = conteudo_textual.children[0].value;
+                    };
                 };
             };
             para (filho_ir_layout em bloco.children): {
