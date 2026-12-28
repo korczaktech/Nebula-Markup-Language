@@ -148,7 +148,7 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
     regra = nml_web_css_propriedade(regra, "opacity", nml_web_valor(no, "opacidade"));
     regra = nml_web_css_propriedade(regra, "font-size", nml_web_medida(nml_web_valor(no, "fonte_tamanho")));
     regra = nml_web_css_propriedade(regra, "border-color", nml_web_valor(no, "borda_cor"));
-    regra = nml_web_css_propriedade(regra, "border-width", nml_web_medida(nml_web_valor(no, "borda_espessura")));
+    regra = nml_web_css_propriedade(regra, "border-width", nml_web_medida(nml_web_valor(no, "borda_espessura")));\n    se (nml_web_valor(no, "borda_espessura") != "" e nml_web_valor(no, "borda_espessura") != "0dp"): { regra = regra + "border-style:solid;"; };
     var direcao: texto = nml_web_valor(no, "direcao");
     se (direcao != ""): {
         se (direcao == "horizontal"): { regra = regra + "flex-direction:row;"; };
@@ -234,8 +234,8 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     var classe: texto = "nml-node-" + nml_web_numero(nml_web_identificador_atual);
     nml_web_css_elemento(no, classe);
     var tag: texto = nml_web_tag(no);
-    var html: texto = "<" + tag + " id=\"nml-" + nml_web_escapar(no.name) +
-        "\" class=\"" + classe + "\"";
+    var html: texto = "<" + tag + " id=\"nml-" + classe +
+        "\" data-nml-name=\"" + nml_web_escapar(no.name) + "\" class=\"" + classe + "\"";
     se (no.value == "imagem"): {
         var origem: texto = nml_web_valor(no, "origem");
         se (origem == "" ou comeca_com(origem, "/") ou
@@ -316,6 +316,18 @@ funcao nml_web_chamada_explicita(raiz: NmlNode) -> booleano: {
         };
     };
     retornar encontrou;
+};
+
+funcao nml_web_titulo(no: NmlNode) -> texto: {
+    se (no.kind == "element" e no.value == "janela"): {
+        var titulo: texto = nml_web_valor(no, "titulo");
+        se (titulo != ""): { retornar titulo; };
+    };
+    para (filho em no.children): {
+        var titulo_filho: texto = nml_web_titulo(filho);
+        se (titulo_filho != ""): { retornar titulo_filho; };
+    };
+    retornar "";
 };
 
 publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
