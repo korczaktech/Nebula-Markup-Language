@@ -6394,6 +6394,31 @@ funcao nml_cli_renderizar_ppm(
 };
 
 
+funcao nml_cli_emitir_recursos(no: NmlNode) -> vazio: {
+    se (no.kind == "element" e
+        (no.value == "recurso" ou no.value == "imagem" ou no.value == "fonte" ou no.value == "audio") e
+        nml_contar_nos(no.children) > 0): {
+        var bloco_recurso: NmlNode = no.children[0];
+        se (bloco_recurso.kind == "block"): {
+            para (propriedade_recurso em bloco_recurso.children): {
+                se (propriedade_recurso.kind == "property" e
+                    (propriedade_recurso.name == "caminho" ou
+                     propriedade_recurso.name == "origem" ou
+                     propriedade_recurso.name == "arquivo") e
+                    nml_contar_nos(propriedade_recurso.children) > 0): {
+                    var valor_recurso: NmlNode = propriedade_recurso.children[0];
+                    se (valor_recurso.kind == "literal" e valor_recurso.name == "texto"): {
+                        exibir_linha("NML-RESOURCE|" + no.file + "|" + valor_recurso.value);
+                    };
+                };
+            };
+        };
+    };
+    para (filho_recurso em no.children): {
+        nml_cli_emitir_recursos(filho_recurso);
+    };
+};
+
 funcao nml_cli_contar_argumentos(valores: lista_texto) -> u64: {
     var total: u64 = 0;
     para (valor em valores): { total = total + 1; };
@@ -6458,6 +6483,12 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
         nml_cli_emitir_elementos(documento_elementos.root, 1);
         retornar 0;
     };
+    se (total == 2 e argumentos[0] == "resources"): {
+        var documento_recursos: NmlResult = nml_cli_documento(argumentos[1]);
+        se (nao documento_recursos.ok): { retornar 1; };
+        nml_cli_emitir_recursos(documento_recursos.root);
+        retornar 0;
+    };
     se (total == 3 e argumentos[0] == "style-check"): {
         var documento_nml: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_nml.ok): { retornar 1; };
@@ -6481,7 +6512,7 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     se (total == 5 e argumentos[0] == "render"): {
         retornar nml_cli_renderizar_ppm(argumentos[1], argumentos[2], argumentos[3], argumentos[4]);
     };
-    exibir_linha("NML CLI: build <projeto.nsl> <estilo> <saida.nmlapp> | check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
+    exibir_linha("NML CLI: build <projeto.nsl> <estilo> <saida.nmlapp> | check <arquivo.nml> | elements <arquivo.nml> | resources <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
     retornar 2;
 };
 
