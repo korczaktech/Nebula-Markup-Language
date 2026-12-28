@@ -8425,26 +8425,29 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     var documento: texto =
         "nml raiz(demo): {\n" +
         "  janela(principal): {\n" +
-        "    largura: 320dp;\n" +
-        "    altura: 200dp;\n" +
-        "    preenchimento: 16dp;\n" +
+        "    largura: \"100%\";\n" +
+        "    altura: \"100%\";\n" +
+        "    preenchimento: 32dp;\n" +
         "    direcao: \"vertical\";\n" +
+        "    alinhamento: \"centro\";\n" +
+        "    distribuicao: \"centro\";\n" +
         "    cor_fundo: \"#10131C\";\n" +
-        "    painel(cabecalho): {\n" +
-        "      largura: 288dp;\n" +
-        "      altura: 56dp;\n" +
-        "      preenchimento: 8dp;\n" +
-        "      cor_fundo: \"#26364A\";\n" +
-        "      texto(status): \"NML NATIVA NO ZENITHOS\";\n" +
-        "    };\n" +
-        "    botao(teste): {\n" +
-        "      largura: 180dp;\n" +
-        "      altura: 48dp;\n" +
-        "      margem: 8dp;\n" +
-        "      preenchimento: 8dp;\n" +
-        "      cor_fundo: \"#2F80ED\";\n" +
-        "      cor_texto: \"#FFFFFF\";\n" +
-        "      texto: \"BOTAO DE TESTE\";\n" +
+        "    painel(cartao): {\n" +
+        "      largura: 480dp;\n" +
+        "      altura: 260dp;\n" +
+        "      preenchimento: 24dp;\n" +
+        "      direcao: \"vertical\";\n" +
+        "      cor_fundo: \"#1B2638\";\n" +
+        "      painel(cabecalho): {\n" +
+        "        largura: 432dp;\n" +
+        "        altura: 64dp;\n" +
+        "        preenchimento: 12dp;\n" +
+        "        cor_fundo: \"#263F61\";\n" +
+        "        texto(titulo): \"NEBULA MARKUP LANGUAGE\";\n" +
+        "      };\n" +
+        "      texto(status): \"RENDERIZACAO NATIVA ATIVA\";\n" +
+        "      texto(descricao): \"Framebuffer do ZenithOS\";\n" +
+        "      texto(detalhe): \"Interface estatica desenhada pela NML.\";\n" +
         "    };\n" +
         "  };\n" +
         "};";
@@ -8454,7 +8457,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     var ir: NmlIRDocument = nml_ir_compilar_resultado(analise);
     se (nao ir.ok): { retornar -3; };
 
-    var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "zenith-nml-button");
+    var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "zenith-nml-static");
     se (nao runtime.ok): { retornar -4; };
     var runtime_pronto: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
     se (nao runtime_pronto.ok): { retornar -5; };
