@@ -3150,6 +3150,16 @@ funcao principal() -> i32: {
         retornar 76;
     };
 
+    nml_registrar_biblioteca("nml.ui");
+    var resultado_alias_importacao_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { importar(modulo): { biblioteca: \"nml.ui\"; como: 123; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_alias_importacao_invalido, "NML-IMP-005")): {
+        exibir_linha("FALHA: alias de importacao nao simbolico.");
+        retornar 82;
+    };
+    nml_limpar_bibliotecas_registradas();
+
     var resultado_importacao_sem_origem: NmlResult = nml_analisar(
         "nml raiz(t): { importar(modulo): { como: alias; }; };"
     );
