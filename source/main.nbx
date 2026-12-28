@@ -4855,6 +4855,10 @@ funcao principal() -> i32: {
         resultado_coluna.root.children[0].y != 0 ou
         resultado_coluna.root.children[1].x != 30000 ou
         resultado_coluna.root.children[1].y != 40000): {
+        exibir_linha("LAY_DEBUG medida=" + texto_de_u64(medida_coluna.width) + "," + texto_de_u64(medida_coluna.height));
+        exibir_linha("LAY_DEBUG caixa=" + texto_de_u64(resultado_coluna.root.width) + "," + texto_de_u64(resultado_coluna.root.height));
+        exibir_linha("LAY_DEBUG filho_a=" + texto_de_u64(resultado_coluna.root.children[0].x) + "," + texto_de_u64(resultado_coluna.root.children[0].y));
+        exibir_linha("LAY_DEBUG filho_b=" + texto_de_u64(resultado_coluna.root.children[1].x) + "," + texto_de_u64(resultado_coluna.root.children[1].y));
         exibir_linha("FALHA: medicao intrinseca e fluxo vertical.");
         retornar 119;
     };
