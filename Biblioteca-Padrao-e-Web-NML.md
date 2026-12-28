@@ -74,9 +74,7 @@ importar(web): {
 };
 
 conversao(site): {
-    origem: "site.nml";
     destino: "html";
-    saida: "build/web";
 };
 ```
 
