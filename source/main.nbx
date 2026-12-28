@@ -3075,11 +3075,11 @@ funcao principal() -> i32: {
         retornar 71;
     };
     var no_ast_origem: NmlNode = resultado_ast_origem.root.children[0];
-    se (resultado_ast_origem.root.start != 0 or
-        resultado_ast_origem.root.finish != nml_tamanho_bytes(documento_ast_origem) or
-        no_ast_origem.line != 2 or no_ast_origem.column != 3 or
-        no_ast_origem.start == 0 or no_ast_origem.finish <= no_ast_origem.start or
-        no_ast_origem.declared_type != "texto" or no_ast_origem.inferred_type != "texto"): {
+    se (resultado_ast_origem.root.start != 0 ou
+        resultado_ast_origem.root.finish != nml_tamanho_bytes(documento_ast_origem) ou
+        no_ast_origem.line != 2 ou no_ast_origem.column != 3 ou
+        no_ast_origem.start == 0 ou no_ast_origem.finish <= no_ast_origem.start ou
+        no_ast_origem.declared_type != "texto" ou no_ast_origem.inferred_type != "texto"): {
         exibir_linha("FALHA: intervalos, localizacao ou tipos da AST.");
         retornar 72;
     };
@@ -3087,9 +3087,9 @@ funcao principal() -> i32: {
     var documento_diagnostico_localizacao: NmlParseResult = nml_parser_resultado(
         "nml raiz(t): {\n texto(x): \"ok\"\n};"
     );
-    se (documento_diagnostico_localizacao.ok or
-        documento_diagnostico_localizacao.diagnostic.code != "NML-SYN-007" or
-        documento_diagnostico_localizacao.diagnostic.line != 3 or
+    se (documento_diagnostico_localizacao.ok ou
+        documento_diagnostico_localizacao.diagnostic.code != "NML-SYN-007" ou
+        documento_diagnostico_localizacao.diagnostic.line != 3 ou
         documento_diagnostico_localizacao.diagnostic.column != 1): {
         exibir_linha("FALHA: localizacao estavel do diagnostico sintatico.");
         retornar 73;
