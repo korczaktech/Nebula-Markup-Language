@@ -3084,7 +3084,7 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
         width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
-        margin = "0dp", padding = "0dp", spacing = "0dp",
+        margin = "0dp", padding = "0dp", spacing = "",
         direction = "vertical", alignment = "",
         distribution = "", aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
     );
@@ -4868,6 +4868,102 @@ funcao principal() -> i32: {
         resultado_sobreposicao.root.children[0].y != 35000): {
         exibir_linha("FALHA: posicionamento em sobreposicao.");
         retornar 120;
+    };
+
+    // LAY-011: heranca de alinhamento, distribuicao e espacamento.
+    var filho_herdado: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "acao",
+        width = "20dp", height = "10dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "",
+        direction = "sobreposicao", alignment = "",
+        distribution = "", aspect_ratio = "", offset_x = "0dp",
+        offset_y = "0dp", children = []
+    );
+    var pai_heranca: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "principal",
+        width = "100%", height = "100%",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "12dp",
+        direction = "vertical", alignment = "centro",
+        distribution = "espaco_entre", aspect_ratio = "",
+        offset_x = "0dp", offset_y = "0dp", children = [filho_herdado]
+    );
+    var arvore_herdada: NmlLayoutNode = nml_layout_aplicar_heranca(
+        pai_heranca, "inicio", "inicio", "0dp"
+    );
+    se (arvore_herdada.children[0].alignment != "centro" ou
+        arvore_herdada.children[0].distribution != "espaco_entre" ou
+        arvore_herdada.children[0].spacing != "12dp"): {
+        exibir_linha("FALHA: heranca de propriedades visuais.");
+        retornar 114;
+    };
+
+    // LAY-012: medidas proporcionais e limites minimo/maximo.
+    var layout_proporcional: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "proporcional",
+        width = "50%", height = "25%",
+        min_width = "300dp", max_width = "500dp",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio",
+        distribution = "inicio", aspect_ratio = "",
+        offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_proporcional_resultado: NmlLayoutResult = nml_layout_calcular(
+        layout_proporcional, viewport_layout
+    );
+    se (nao layout_proporcional_resultado.ok ou
+        layout_proporcional_resultado.root.width != 400000 ou
+        layout_proporcional_resultado.root.height != 150000): {
+        exibir_linha("FALHA: medidas proporcionais e restricoes.");
+        retornar 115;
+    };
+
+    // LAY-013: rejeitar unidades desconhecidas em medidas.
+    var layout_medida_invalida: NmlLayoutNode = layout_proporcional;
+    layout_medida_invalida.width = "10em";
+    var layout_medida_rejeitada: NmlLayoutResult = nml_layout_calcular(
+        layout_medida_invalida, viewport_layout
+    );
+    se (layout_medida_rejeitada.ok ou
+        layout_medida_rejeitada.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: unidade de layout desconhecida.");
+        retornar 116;
+    };
+
+    // LAY-014: preservar todos os elementos visuais no nivel da raiz.
+    var documento_multiplas_raizes: NmlResult = nml_analisar(
+        "nml raiz(app): { texto(primeiro): \"A\"; botao(segundo): {}; };"
+    );
+    var ir_multiplas_raizes: NmlIRDocument = nml_ir_compilar_resultado(
+        documento_multiplas_raizes
+    );
+    var layout_multiplas_raizes: NmlLayoutResult = nml_layout_calcular_ir(
+        ir_multiplas_raizes, viewport_layout
+    );
+    se (nao documento_multiplas_raizes.ok ou nao ir_multiplas_raizes.ok ou
+        nao layout_multiplas_raizes.ok ou
+        nml_layout_contar_caixas(layout_multiplas_raizes.root.children) != 2): {
+        exibir_linha("FALHA: elementos visuais no nivel raiz foram perdidos.");
+        retornar 117;
+    };
+
+    // LAY-015: padding maior que a caixa nao pode causar underflow.
+    var layout_padding_grande: NmlLayoutNode = layout_proporcional;
+    layout_padding_grande.width = "10dp";
+    layout_padding_grande.height = "10dp";
+    layout_padding_grande.padding = "20dp";
+    var layout_padding_resultado: NmlLayoutResult = nml_layout_calcular(
+        layout_padding_grande, viewport_layout
+    );
+    se (nao layout_padding_resultado.ok ou
+        layout_padding_resultado.root.content_width != 0 ou
+        layout_padding_resultado.root.content_height != 0): {
+        exibir_linha("FALHA: caixa pequena com padding maior que o espaco.");
+        retornar 118;
     };
 
     exibir_linha("NML_TESTES_OK");
