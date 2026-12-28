@@ -1890,6 +1890,7 @@ funcao principal() -> i32: {
         para (diagnostico_tipo em resultado_tipos.diagnostics): {
             exibir_linha(diagnostico_tipo.code + ": " + diagnostico_tipo.message);
         };
+        exibir_linha("TOKEN_ATUAL: " + nml_parser_atual().value + " / " + nml_parser_atual().kind);
         retornar 5;
     };
 
