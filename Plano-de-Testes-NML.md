@@ -128,13 +128,30 @@ LAY-GEN-007 adaptações responsivas por condições de viewport.
 
 Esses dois casos gerais permanecem fora do critério de aceite da Etapa 2: rolagem efetiva e regras responsivas por breakpoint dependem de capacidades posteriores do runtime e da integração nativa. A Etapa 2 cobre percentuais, limites e geometria determinística no viewport recebido.
 
-### Backend nativo
-NAT-001 elementos criam controles esperados.
-NAT-002 hierarquia visual corresponde à IR.
-NAT-003 eventos chegam ao handler.
-NAT-004 acessibilidade é mapeada.
-NAT-005 recurso ausente gera diagnóstico.
-NAT-006 backend funciona sem HTML.
+### Renderer e backend nativo
+GFX-001 fixture NML real é analisada, convertida para IR e disposta em árvore visual.
+GFX-002 texto e propriedades de cor/borda são preservados no modelo de renderização.
+GFX-003 superfície ARGB32 respeita dimensões, limites e mapeamento lógico/físico.
+GFX-004 cores hexadecimais inválidas usam fallback; composição alfa mistura canais sem ponto flutuante.
+GFX-005 janela, painel, botão, campo e separador são rasterizados na ordem declarada.
+GFX-006 atlas bitmap 5×7 produz glifos distintos para letras, números e pontuação básica.
+GFX-007 recursos de imagem registrados são desenhados com escala por vizinho mais próximo.
+GFX-008 hit testing seleciona o controle interativo superior na ordem inversa de composição.
+GFX-009 eventos de ponteiro e teclado são convertidos em eventos reativos do elemento.
+GFX-010 propriedade reativa altera texto/estilo e redesenha somente a região invalidada.
+GFX-011 conversão para formatos GOP RGB/BGR gera frame versionado e dimensões/stride corretos.
+GFX-012 recursos individuais e contexto gráfico podem ser descartados sem manter buffers ativos.
+
+### ZenithOS framebuffer ABI
+ZEN-001 inicializa o serviço a partir de BootInfo.framebuffer válido.
+ZEN-002 ausência de GOP mantém o boot disponível e não publica o serviço.
+ZEN-003 GraphicsPresent exige processo de user space proprietário.
+ZEN-004 rejeita tamanho/versão, dimensões, stride, formato e contagem inconsistentes.
+ZEN-005 valida cada bloco do buffer do processo e rejeita ponteiros não pertencentes ao processo.
+ZEN-006 copia pixels u64 em blocos limitados e reduz os 32 bits inferiores para pixels GOP de 32 bits.
+ZEN-007 estatísticas de frames e pixels refletem apresentações concluídas.
+ZEN-008 API de user space usa o número de syscall 15 e ABI 1.3.
+
 
 Critério: uma aplicação deve ser construída, exibida e atualizada no ambiente nativo com layout determinístico e Signals funcionais, sem gerar ou depender de HTML.
 
