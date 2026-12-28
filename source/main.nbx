@@ -1100,10 +1100,10 @@ funcao nml_validacao_referencia(
 
     enquanto (indice <= total): {
         var fim_segmento: booleano = indice == total;
-        var caractere: car = ' ';
+        var caractere_atual: car = ' ';
         se (nao fim_segmento): {
-            caractere = nml_caractere_em_byte(no.name, indice);
-            fim_segmento = caractere == '.';
+            caractere_atual = nml_caractere_em_byte(no.name, indice);
+            fim_segmento = caractere_atual == '.';
         };
 
         se (fim_segmento): {
@@ -1140,8 +1140,8 @@ funcao nml_validacao_referencia(
             segmento = "";
         };
         senao: {
-            segmento = segmento + nml_car_para_texto(caractere);
-            indice = indice + nml_tamanho_bytes_car(caractere);
+            segmento = segmento + nml_car_para_texto(caractere_atual);
+            indice = indice + nml_tamanho_bytes_car(caractere_atual);
         };
         se (fim_segmento): {
             se (indice < total): {
