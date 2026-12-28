@@ -6,13 +6,14 @@ A integração de projeto com Nebula e NSL segue o contrato central em [INTEGRAC
 
 A NML é a autoridade sobre a estrutura declarativa, identidade dos elementos, árvore visual, layout determinístico, Signals, eventos e ciclo de vida. A NML não interpreta arquivos NSL: recebe Style-IR serializada e validada.
 
-## Contrato de identidade
+## Identidade e exportação de elementos
 
-- Cada elemento da NML IR expõe um ID inteiro não nulo e único dentro do documento.
-- O ID permanece estável durante a compilação do documento e é a chave de associação de estilo.
-- A tag e a referência são metadados diagnósticos; não substituem o ID.
-- A integração rejeita IDs duplicados e estilos cujo element_id não existe.
-- Elementos sem estilo continuam válidos.
+A IR NML atribui IDs determinísticos em percurso pré-ordem da AST. O CLI nativo mantém a mesma ordem ao exportar bindings:
+- `nml elements arquivo.nml`: imprime `NML-ELEMENT|id|tag|name`;
+- `nml check arquivo.nml`: valida sintaxe, semântica e imports do documento;
+- `nml style-check arquivo.nml arquivo.nslir`: valida a Style-IR e exige que cada `element_id` aponte para um elemento existente no documento.
+
+O CLI é gerado com `bash tools/build-cli.sh`, usando o compilador Nebula e o backend C11. O build integrado deve usar o executável nativo, não executar a análise recursiva pelo interpretador.
 
 ## Style-IR
 
