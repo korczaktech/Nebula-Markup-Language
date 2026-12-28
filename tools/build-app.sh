@@ -109,8 +109,8 @@ if [[ "$mode" == "manifest" ]]; then
 else
   app_entry="app.nml"
   app_root="$(dirname "$app")"
+  if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; fi
   project_root="$styles_root"
-  if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; project_root="$styles_root"; fi
   mkdir -p "$tmp/package"
   cp "$app" "$tmp/package/$app_entry"
   printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
