@@ -1,0 +1,5 @@
+nml raiz(ciclo_a): {
+    importar(b): {
+        arquivo: "ciclo_b.nml";
+    };
+};
