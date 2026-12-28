@@ -308,7 +308,7 @@ WEB-005 expressões e recursos sem equivalência estática são rejeitados.
 WEB-006 artefatos index.html e nml.css são gravados.
 WEB-007 a mesma entrada produz saída determinística.
 WEB-008 conteúdo textual e atributos são escapados antes da emissão HTML.
-WEB-009 caminhos de imagens absolutos ou externos são rejeitados.
+WEB-009 caminhos de imagens absolutos, externos ou com traversal são rejeitados.
 
 ### Integração e publicação
 INT-001 exemplo completo passa por análise NML e conversão web.
