@@ -58,6 +58,7 @@ jobs:
         run: |
           nebula emit-c source/zenith_demo.nbx -o "$RUNNER_TEMP/nml-zenith-demo.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-zenith-demo.c" -o "$RUNNER_TEMP/nml-zenith-demo" -lm
+          cc -std=c11 -O2 -D__ZENITHOS__ -c "$RUNNER_TEMP/nml-zenith-demo.c" -o "$RUNNER_TEMP/nml-zenith-demo-zenith.o"
 
       - name: Compilar e executar testes da NML
         run: |
