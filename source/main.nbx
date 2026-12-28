@@ -2843,6 +2843,19 @@ publico funcao nml_runtime_preparar(instancia: NmlRuntimeInstance) -> NmlRuntime
             )]
         );
     };
+    var validacao: NmlIRValidationResult = nml_ir_validar(instancia.root);
+    se (nao validacao.ok ou validacao.node_count != instancia.node_count): {
+        se (nao validacao.ok): {
+            retornar NmlRuntimeResult(ok = falso, instance = instancia, diagnostics = validacao.diagnostics);
+        };
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = instancia,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-005", "Contagem declarada de nos diverge da arvore IR.", 1, 1
+            )]
+        );
+    };
     var preparada: NmlRuntimeInstance = instancia;
     preparada.lifecycle = "prepared";
     preparada.generation = preparada.generation + 1;
