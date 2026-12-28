@@ -2,6 +2,7 @@
 importar runtime_texto(tamanho_bytes_texto);
 importar runtime_texto(caractere_em_byte);
 importar runtime_texto(car_para_texto);
+importar runtime_texto(contem_texto);
 
 publico estrutura NmlColorResult: {
     ok: booleano,
@@ -10,9 +11,7 @@ publico estrutura NmlColorResult: {
 };
 
 funcao nml_cores_hex(valor: car) -> booleano: {
-    retornar (valor >= '0' e valor <= '9') ou
-        (valor >= 'a' e valor <= 'f') ou
-        (valor >= 'A' e valor <= 'F');
+    retornar contem_texto("0123456789abcdefABCDEF", car_para_texto(valor));
 };
 
 publico funcao nml_cores_validar(valor: texto) -> booleano: {
