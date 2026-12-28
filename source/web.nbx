@@ -7,6 +7,7 @@ importar main(nml_analisar);
 importar main(nml_registrar_biblioteca);
 importar main(nml_tamanho_bytes);
 importar main(nml_caractere_em_byte);
+importar main(nml_car_para_texto);
 importar sistema(escrever_arquivo);
 importar sistema(ResultadoExecucao);
 importar sistema(juntar_caminho_no_sistema);
@@ -108,13 +109,10 @@ funcao nml_web_distribuicao(valor: texto) -> texto: {
 
 funcao nml_web_css_valor_seguro(valor: texto) -> booleano: {
     var indice: u64 = 0;
+    var permitidos: texto = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%.- ";
     enquanto (indice < nml_tamanho_bytes(valor)): {
         var atual: car = nml_caractere_em_byte(valor, indice);
-        se (nao ((atual >= 'a' e atual <= 'z') ou
-            (atual >= 'A' e atual <= 'Z') ou
-            (atual >= '0' e atual <= '9') ou
-            atual == '#' ou atual == '%' ou atual == '.' ou
-            atual == '-' ou atual == ' ')): {
+        se (nao contem_texto(permitidos, nml_car_para_texto(atual))): {
             retornar falso;
         };
         indice = indice + 1;
@@ -174,7 +172,8 @@ funcao nml_web_css_elemento(no: NmlNode, classe: texto) -> vazio: {
             senao: { regra = regra + "flex-direction:column;"; };
         };
     };
-    nml_web_css_atual = nml_web_css_atual + regra + "}\n";
+    nml_web_css_atual = nml_web_css_atual + regra + "}
+";
 };
 
 funcao nml_web_tag(no: NmlNode) -> texto: {
@@ -377,7 +376,12 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
             diagnostics = ["WEB-002: declaracao conversao(... destino: \"html\" ...) obrigatoria."]
         );
     };
-    nml_web_css_atual = "*,*::before,*::after{box-sizing:border-box;}\nhtml,body{margin:0;min-height:100%;font-family:Arial,sans-serif;}\nbody{padding:0;}\nimg{max-width:100%;height:auto;}\nbutton,input{font:inherit;}\n";
+    nml_web_css_atual = "*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;}
+body{padding:0;}
+img{max-width:100%;height:auto;}
+button,input{font:inherit;}
+";
     nml_web_identificador_atual = 0;
     nml_web_diagnosticos_atuais = [];
     var corpo: texto = nml_web_renderizar_lista(analise.root.children);
@@ -389,11 +393,23 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
     };
     var titulo_pagina: texto = nml_web_titulo(analise.root);
     se (titulo_pagina == ""): { titulo_pagina = "NML"; };
-    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
-        "<meta charset=\"utf-8\">\n" +
-        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-        "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
-        "</head>\n<body>\n" + corpo + "\n</body>\n</html>\n";
+    var html: texto = "<!doctype html>
+<html lang=\"pt-BR\">
+<head>
+" +
+        "<meta charset=\"utf-8\">
+" +
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+" +
+        "<title>" + nml_web_escapar(titulo_pagina) + "</title>
+<link rel=\"stylesheet\" href=\"nml.css\">
+" +
+        "</head>
+<body>
+" + corpo + "
+</body>
+</html>
+";
     retornar NmlWebResult(
         ok = verdadeiro, html = html, css = nml_web_css_atual, diagnostics = []
     );
