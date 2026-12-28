@@ -7443,6 +7443,18 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: atlas bitmap nao retornou padrao de A.");
         retornar 180;
     };
+    se (nml_caractere_em_byte(glyph_rows_test[0], 1) != '1' ou
+        nml_graphics_glyph(nml_caractere_em_byte("A", 0))[0] != "01110"): {
+        exibir_linha("FALHA: leitura de colunas do atlas bitmap.");
+        retornar 182;
+    };
+    var retangulo_direto_test: NmlGraphicsSurface = nml_graphics_retangulo(
+        glyph_surface.context.surface, 1, 1, 1, 1, 4294967295, 1000, 0, 0, 64, 16
+    );
+    se (retangulo_direto_test.pixels[65] != 4294967295): {
+        exibir_linha("FALHA: rasterizacao de retangulos unitarios.");
+        retornar 183;
+    };
     var pixel_direto_test: NmlGraphicsSurface = nml_graphics_pixel(
         glyph_surface.context.surface, 0, 0, 4294967295, 1000
     );
