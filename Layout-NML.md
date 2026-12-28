@@ -14,6 +14,7 @@ Implementação da Etapa 2 da Fase 2. O módulo calcula a geometria da árvore v
 - `nml_layout_converter_ir(no)`: converte um elemento IR para a árvore de layout.
 - `nml_layout_calcular(arvore, viewport)`: mede e posiciona uma árvore normalizada.
 - `nml_layout_calcular_ir(documento, viewport)`: entrada integrada a partir da IR.
+- `nml_layout_aplicar_heranca(no, alinhamento, distribuicao, espacamento)`: resolve a propagação de propriedades visuais.
 
 ## Catálogo de elementos
 
@@ -44,15 +45,15 @@ A geometria interna usa milipontos lógicos: 1 dp = 1000 unidades internas. O vi
 - `alinhamento`: `inicio`, `centro`, `fim` ou `esticar`.
 - `distribuicao`: `inicio`, `centro`, `fim` ou `espaco_entre`.
 
-Alinhamento e distribuição são propagados para descendentes quando não definidos explicitamente no nó. Valores explícitos no nó substituem os herdados.
+Alinhamento, distribuição e espaçamento são propagados para descendentes quando não definidos explicitamente no nó. Valores explícitos no nó substituem os herdados.
 
 ## Determinismo e limites
 
-A ordem da árvore de entrada é preservada. As operações usam aritmética inteira em milipontos para evitar diferenças de ponto flutuante. A validação rejeita IDs zero, relações pai-filho inconsistentes, tags fora do catálogo, valores de enumeração inválidos e especificações de medida acima de 64 bytes. A profundidade máxima da árvore é 512.
+A ordem da árvore de entrada é preservada. As operações usam aritmética inteira em milipontos para evitar diferenças de ponto flutuante. A validação rejeita IDs zero, relações pai-filho inconsistentes, tags fora do catálogo, valores de enumeração inválidos, unidades desconhecidas, proporções inválidas e especificações de medida acima de 64 bytes. A profundidade máxima da árvore é 512. Caixas com preenchimento maior que a dimensão disponível recebem área interna zero, sem underflow. Todos os elementos visuais do nível raiz são preservados.
 
 ## Testes
 
-A suíte automatizada cobre integração AST/IR → árvore visual → geometria, catálogo, viewport inválido, determinismo, conversão px por densidade, percentuais, limites mínimo/máximo, dimensões automáticas, proporção, margem, preenchimento, espaçamento, alinhamento, distribuição, deslocamentos e herança.
+A suíte automatizada cobre LAY-001 a LAY-015: integração AST/IR → árvore visual → geometria, catálogo, viewport inválido, determinismo, fluxos horizontal/vertical/sobreposição, conversão px por densidade, percentuais, limites mínimo/máximo, dimensões automáticas, proporção, margem, preenchimento, espaçamento, alinhamento, distribuição, deslocamentos, herança, validação de unidades, múltiplas raízes visuais e caixas com preenchimento excedente.
 
 ## Limites deliberados desta etapa
 
