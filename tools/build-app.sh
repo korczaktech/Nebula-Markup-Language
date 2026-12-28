@@ -218,12 +218,61 @@ done
 }
 
 python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
-(
+if ! (
   cd "$app_root"
   "$NML_BIN" style-check "$app" "$tmp/package/app.nslir"
+) > "$tmp/style-check.log" 2>&1; then
+  echo "Falha na validação do Style-IR da aplicação." >&2
+  cat "$tmp/style-check.log" >&2
+  exit 1
+fi
+if ! (
+  cd "$app_root"
   "$NML_BIN" render "$app" "$tmp/package/app.nslir" "$width" "$height"
-) > "$tmp/package/preview.ppm"
-grep -q '^P3$' "$tmp/package/preview.ppm"
+) > "$tmp/package/preview.ppm" 2> "$tmp/render.stderr"; then
+  echo "Falha ao renderizar a prévia NML ($width x $height)." >&2
+  cat "$tmp/render.stderr" >&2
+  cat "$tmp/package/preview.ppm" >&2
+  exit 1
+fi
+if ! grep -q '^P3
+
+python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" "$tmp/resource-files.txt" <<'PY'
+import json, sys
+from pathlib import Path
+target, style, theme, width, height, orientation, density, count, nml_entry, nsl_entry, project_entry, app_file, visual_file, resource_file = sys.argv[1:]
+read_list = lambda path: Path(path).read_text(encoding="utf-8").splitlines()
+Path(target).write_text(json.dumps({
+  "format": "NML-APP",
+  "version": 1,
+  "nml": nml_entry,
+  "nml_files": read_list(app_file),
+  "project_manifest": project_entry or None,
+  "nsl": nsl_entry,
+  "visual_files": read_list(visual_file),
+  "resources": read_list(resource_file),
+  "style_ir": "app.nslir",
+  "style_ir_version": 2,
+  "default_style": style,
+  "theme": None if theme == "-" else theme,
+  "viewport": {
+    "width": int(width),
+    "height": int(height),
+    "orientation": orientation,
+    "density_milli": int(density)
+  },
+  "styled_elements": int(count)
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+
+mkdir -p "$(dirname "$output")"
+tar -czf "$output" -C "$tmp/package" .
+echo "NML: aplicação compilada e validada: $output ($compiled elemento(s) estilizado(s))."
+ "$tmp/package/preview.ppm"; then
+  echo "O renderizador NML não produziu um arquivo PPM válido." >&2
+  head -n 8 "$tmp/package/preview.ppm" >&2
+  exit 1
+fi
 
 python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" "$tmp/resource-files.txt" <<'PY'
 import json, sys
