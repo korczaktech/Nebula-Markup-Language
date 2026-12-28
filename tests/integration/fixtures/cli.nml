@@ -1,4 +1,11 @@
 nml raiz(aplicacao): {
+    importar(componentes): {
+        arquivo: "components.nml";
+        como: componentes;
+    };
+    recurso(logo): {
+        caminho: "assets/logo.svg";
+    };
     janela(principal): {
         titulo: "Teste de integração";
         texto(titulo, texto): "NML + NSL";
