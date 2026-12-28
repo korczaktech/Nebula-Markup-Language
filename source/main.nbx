@@ -2712,6 +2712,150 @@ publico funcao nml_ir_compilar(ast: NmlNode) -> NmlIRDocument: {
     );
 };
 
+
+funcao nml_ir_buscar_no_rec(raiz: NmlIRNode, id: u64) -> NmlIRLookup: {
+    se (raiz.id == id): {
+        retornar NmlIRLookup(found = verdadeiro, node = raiz);
+    };
+    para (filho em raiz.children): {
+        var busca: NmlIRLookup = nml_ir_buscar_no_rec(filho, id);
+        se (busca.found): { retornar busca; };
+    };
+    retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+};
+
+publico funcao nml_ir_buscar_no(raiz: NmlIRNode, id: u64) -> NmlIRLookup: {
+    se (id == 0): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_no_rec(raiz, id);
+};
+
+publico funcao nml_ir_buscar_propriedade(
+    raiz: NmlIRNode,
+    id_elemento: u64,
+    nome: texto
+) -> NmlIRLookup: {
+    var elemento: NmlIRLookup = nml_ir_buscar_no(raiz, id_elemento);
+    se (nao elemento.found ou elemento.node.kind != "element" ou
+        nml_contar_nos(elemento.node.children) != 1): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    var conteudo: NmlIRNode = elemento.node.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    para (propriedade em conteudo.children): {
+        se (propriedade.kind == "property" e propriedade.name == nome): {
+            retornar NmlIRLookup(found = verdadeiro, node = propriedade);
+        };
+    };
+    retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+};
+
+publico funcao nml_runtime_criar(
+    documento: NmlIRDocument,
+    identificador_contexto: texto
+) -> NmlRuntimeResult: {
+    se (identificador_contexto == ""): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = "", generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+            ),
+            diagnostics = [nml_ir_diagnostico(
+                "NML-RT-001", "Contexto de runtime exige identificador nao vazio.", 1, 1
+            )]
+        );
+    };
+    se (nao documento.ok): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+            ),
+            diagnostics = documento.diagnostics
+        );
+    };
+    var validacao: NmlIRValidationResult = nml_ir_validar(documento.root);
+    se (nao validacao.ok): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+            ),
+            diagnostics = validacao.diagnostics
+        );
+    };
+    retornar NmlRuntimeResult(
+        ok = verdadeiro,
+        instance = NmlRuntimeInstance(
+            context_id = identificador_contexto, generation = 1, lifecycle = "created",
+            source_file = documento.root.source_file,
+            node_count = documento.node_count, root = documento.root
+        ),
+        diagnostics = []
+    );
+};
+
+publico funcao nml_runtime_preparar(instancia: NmlRuntimeInstance) -> NmlRuntimeResult: {
+    se (instancia.lifecycle != "created"): {
+        retornar NmlRuntimeResult(
+            ok = falso, instance = instancia,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-RT-002",
+                "Somente instancias no estado created podem ser preparadas.",
+                instancia.root.line, instancia.root.column
+            )]
+        );
+    };
+    var preparada: NmlRuntimeInstance = instancia;
+    preparada.lifecycle = "prepared";
+    preparada.generation = preparada.generation + 1;
+    retornar NmlRuntimeResult(ok = verdadeiro, instance = preparada, diagnostics = []);
+};
+
+publico funcao nml_runtime_descartar(instancia: NmlRuntimeInstance) -> NmlRuntimeResult: {
+    se (instancia.lifecycle == "disposed"): {
+        retornar NmlRuntimeResult(ok = verdadeiro, instance = instancia, diagnostics = []);
+    };
+    var descartada: NmlRuntimeInstance = instancia;
+    descartada.lifecycle = "disposed";
+    descartada.generation = descartada.generation + 1;
+    descartada.node_count = 0;
+    descartada.root = nml_ir_no_vazio();
+    retornar NmlRuntimeResult(ok = verdadeiro, instance = descartada, diagnostics = []);
+};
+
+publico funcao nml_runtime_buscar_no(
+    instancia: NmlRuntimeInstance,
+    id: u64
+) -> NmlIRLookup: {
+    se (instancia.lifecycle != "prepared"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_no(instancia.root, id);
+};
+
+publico funcao nml_runtime_buscar_propriedade(
+    instancia: NmlRuntimeInstance,
+    id_elemento: u64,
+    nome: texto
+) -> NmlIRLookup: {
+    se (instancia.lifecycle != "prepared"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_propriedade(instancia.root, id_elemento, nome);
+};
+
+publico funcao nml_runtime_contar_nos(instancia: NmlRuntimeInstance) -> u64: {
+    se (instancia.lifecycle == "disposed"): { retornar 0; };
+    retornar instancia.node_count;
+};
+
 funcao principal() -> i32: {
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
