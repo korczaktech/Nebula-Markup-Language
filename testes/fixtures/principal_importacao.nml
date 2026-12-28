@@ -1,0 +1,6 @@
+nml raiz(aplicacao): {
+    importar(componentes): {
+        arquivo: "modulo.nml";
+        como: componentes;
+    };
+};
