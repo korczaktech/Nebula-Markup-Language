@@ -1,0 +1,14 @@
+nml raiz(aceitacao_12): {
+imagem(logo): {
+    origem: "recursos/logo.png";
+    descricao: "Logotipo";
+};
+
+fonte(principal): {
+    origem: "recursos/fonte.ttf";
+};
+
+audio(notificacao): {
+    origem: "recursos/notificacao.ogg";
+};
+};
