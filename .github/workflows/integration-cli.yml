@@ -27,15 +27,20 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validar entrypoint NML
         run: nebula check source/main.nbx
+      - name: Gerar CLI nativo NML
+        run: |
+          mkdir -p build
+          nebula emit-c source/main.nbx -o build/nml-cli.c
+          cc -std=c11 -O2 build/nml-cli.c -o build/nml
       - name: Validar documento NML
-        run: nebula run source/main.nbx check tests/integration/fixtures/cli.nml
+        run: build/nml check tests/integration/fixtures/cli.nml
       - name: Exportar IDs estáveis dos elementos
         run: |
-          nebula run source/main.nbx elements tests/integration/fixtures/cli.nml | tee /tmp/nml-elements.txt
+          build/nml elements tests/integration/fixtures/cli.nml | tee /tmp/nml-elements.txt
           grep -q '^NML-ELEMENT|' /tmp/nml-elements.txt
       - name: Validar associação Style-IR v2
         run: |
           element_id="$(awk -F'|' '/^NML-ELEMENT\|/ { print $2; exit }' /tmp/nml-elements.txt)"
           test -n "$element_id"
           printf 'NSL-STYLE-IR|2|1|1\nN|1|%s|janela|principal|0|1\nP|1|cor_fundo|texto|#101820|0|ci|1\nX|END|0\n' "$element_id" > /tmp/fixture.nslir
-          nebula run source/main.nbx style-check tests/integration/fixtures/cli.nml /tmp/fixture.nslir
+          build/nml style-check tests/integration/fixtures/cli.nml /tmp/fixture.nslir
