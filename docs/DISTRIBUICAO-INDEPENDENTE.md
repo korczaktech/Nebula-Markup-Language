@@ -26,7 +26,7 @@ O workflow .github/workflows/release.yml constrói os dois executáveis e public
     nml render interface.nml interface.nslir 1280 800 > preview.ppm
     nml nsl check tema.nsl
     nml nsl compile tema.nsl cartao 42 botao - - 800 600 paisagem 1000
-    nml build projeto.nsl cartao dist/interface.nmlapp claro 1280 800 paisagem 1000
+    nml build projeto.nsl cartao dist/interface.nmlapp - 1280 800 paisagem 1000
     nml update
     nml uninstall
 
