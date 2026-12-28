@@ -1,0 +1,69 @@
+name: NML Native Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag existente (ex.: v1.0.1)"
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  linux-x86_64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Resolve release ref
+        id: release
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            git checkout "${{ inputs.tag }}"
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="$GITHUB_REF_NAME"
+          fi
+          VERSION="${TAG#v}"
+          test "$(cat VERSION)" = "$VERSION"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Build Nebula compiler toolchain
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/korczaktech/Nebula.git external/NebulaCompiler
+          cd external/NebulaCompiler
+          test -x build/nebula-stage2
+          build/nebula-stage2 check source/main.nbx
+          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
+          chmod 0755 "$RUNNER_TEMP/nebula"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Build standalone NML and NSL compilers
+        shell: bash
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/korczaktech/Nebula-Stylish-Language.git external/NSL
+          mkdir -p external/NSL/source/Nebula/source
+          cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
+          (cd external/NSL && NEBULA="$RUNNER_TEMP/nebula" bash tools/build-native-cli.sh "$RUNNER_TEMP/nsl")
+          NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
+          "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
+          "$RUNNER_TEMP/nsl" --version
+      - name: Assemble package
+        shell: bash
+        run: |
+          mkdir -p dist/nml/bin
+          install -m 0755 "$RUNNER_TEMP/nml" dist/nml/bin/nml
+          install -m 0755 "$RUNNER_TEMP/nsl" dist/nml/bin/nsl
+          tar -C dist -czf "nml-linux-x86_64.tar.gz" nml
+          sha256sum "nml-linux-x86_64.tar.gz" > SHA256SUMS
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.release.outputs.tag }}" \
+            nml-linux-x86_64.tar.gz SHA256SUMS \
+            --title "NML ${{ steps.release.outputs.version }}" --generate-notes
