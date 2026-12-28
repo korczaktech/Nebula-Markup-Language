@@ -24,7 +24,7 @@ LEX-004 strings e escapes.
 LEX-005 comentários.
 LEX-006 caractere inválido.
 LEX-007 string ou comentário não terminado.
-LEX-008 UTF-8 inválido.
+LEX-008 documento acima do limite de 4 MiB.
 
 ### Parser
 PAR-001 documento mínimo.
@@ -64,7 +64,7 @@ IMP-001 importação de arquivo válida.
 IMP-002 arquivo importado ausente.
 IMP-003 ciclo de importação.
 IMP-004 confinamento à raiz autorizada.
-AST-001 intervalos de origem e tipo inferido preservados.
+AST-001 intervalos de origem, localização e tipos declarado/inferido preservados.
 
 Critério: todos os exemplos normativos são analisados e validados; testes negativos produzem códigos e posições estáveis; AST preserva ordem, origem e tipo declarado/inferido.
 
@@ -153,3 +153,11 @@ A suíte também valida tipos de propriedades registrados pelo esquema do elemen
 A suíte também verifica o modo de esquema fechado (elemento não registrado como erro) e o modo extensível (elementos customizados aceitos).
 
 A validação de componentes também cobre parâmetros obrigatórios, parâmetros extras, compatibilidade de tipos e parâmetros opcionais.
+
+## Verificações explícitas de AST e diagnósticos
+
+- AST-001: o nó raiz cobre o documento inteiro; elementos preservam início/fim em bytes, linha/coluna e os campos de tipo declarado e inferido.
+- DIA-001: um terminador ausente na terceira linha produz NML-SYN-007 na linha 3, coluna 1.
+- LEX-008: o limite de entrada de 4 MiB produz NML-LEX-008.
+
+O executor da Fase 1 roda os casos acima junto com as fixtures normativas e negativas. UTF-8 é recebido pelo leitor como texto Nebula; a suíte não injeta sequências de bytes UTF-8 inválidas por meio de literais de texto.
