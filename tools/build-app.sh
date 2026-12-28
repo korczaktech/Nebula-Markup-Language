@@ -160,7 +160,11 @@ if [[ "$mode" == "direct" ]]; then app_root="$(dirname "$app")"; fi
   "$NML_BIN" check "$app"
 )
 
-mapfile -t resource_rows < <(cd "$app_root" && "$NML_BIN" resources "$app")
+if ! (cd "$app_root" && "$NML_BIN" resources "$app") > "$tmp/resource-rows.txt"; then
+  echo "Falha ao enumerar recursos do documento NML: $app" >&2
+  exit 1
+fi
+mapfile -t resource_rows < "$tmp/resource-rows.txt"
 for row in "${resource_rows[@]}"; do
   IFS='|' read -r marker owner_file resource_path <<<"$row"
   [[ "$marker" == "NML-RESOURCE" && -n "$owner_file" && -n "$resource_path" ]] || {
@@ -176,7 +180,11 @@ for row in "${resource_rows[@]}"; do
   fi
 done
 
-mapfile -t elements < <(cd "$app_root" && "$NML_BIN" elements "$app" | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p')
+if ! (cd "$app_root" && "$NML_BIN" elements "$app") | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p' > "$tmp/elements.txt"; then
+  echo "Falha ao enumerar elementos visuais do documento NML: $app" >&2
+  exit 1
+fi
+mapfile -t elements < "$tmp/elements.txt"
 [[ ${#elements[@]} -gt 0 ]] || { echo "NML não exportou elementos visuais." >&2; exit 1; }
 
 ir_files=()

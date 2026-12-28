@@ -39,13 +39,18 @@ grep -Fxq "nml/tools/build-app.sh" "$TMP/PACKAGE_CONTENTS" || fail "pacote invá
 grep -Fxq "nml/tools/merge-style-ir.py" "$TMP/PACKAGE_CONTENTS" || fail "pacote inválido: mesclador Style-IR ausente."
 tar -xzf "$TMP/package.tar.gz" -C "$TMP"
 [[ -x "$TMP/nml/bin/nml" && -x "$TMP/nml/bin/nsl" && -x "$TMP/nml/tools/build-app.sh" && -f "$TMP/nml/tools/merge-style-ir.py" ]] || fail "arquivos do pacote estão incompletos."
-env -i "$TMP/nml/bin/nml" help >/dev/null 2>&1 || true
+env -i "$TMP/nml/bin/nml" help >/dev/null 2>&1 || fail "o binário NML não executa isoladamente."
 env -i "$TMP/nml/bin/nsl" --version >/dev/null 2>&1 || fail "o binário NSL do pacote não executa isoladamente."
 mkdir -p "$BIN_DIR" "$SHARE_DIR"
-rm -rf "$DEST.new"
+BACKUP="$DEST.previous"
+rm -rf "$DEST.new" "$BACKUP"
 mv "$TMP/nml" "$DEST.new"
-rm -rf "$DEST"
-mv "$DEST.new" "$DEST"
+if [[ -e "$DEST" ]]; then mv "$DEST" "$BACKUP"; fi
+if ! mv "$DEST.new" "$DEST"; then
+  [[ ! -e "$BACKUP" ]] || mv "$BACKUP" "$DEST"
+  fail "não foi possível ativar a instalação nova."
+fi
+rm -rf "$BACKUP"
 cat > "$BIN_DIR/nml" <<'LAUNCHER'
 #!/usr/bin/env bash
 set -Eeuo pipefail
@@ -94,12 +99,23 @@ case "${1:-}" in
     EXPECTED="$(awk '$2 == "nml-linux-x86_64.tar.gz" { print $1 }' "$TMP_UPDATE/SHA256SUMS")"
     [[ -n "$EXPECTED" ]]
     printf '%s  %s\n' "$EXPECTED" "$TMP_UPDATE/package.tar.gz" | sha256sum -c - >/dev/null
+    tar -tzf "$TMP_UPDATE/package.tar.gz" > "$TMP_UPDATE/PACKAGE_CONTENTS"
+    grep -Fxq "nml/bin/nml" "$TMP_UPDATE/PACKAGE_CONTENTS"
+    grep -Fxq "nml/bin/nsl" "$TMP_UPDATE/PACKAGE_CONTENTS"
+    grep -Fxq "nml/tools/build-app.sh" "$TMP_UPDATE/PACKAGE_CONTENTS"
+    grep -Fxq "nml/tools/merge-style-ir.py" "$TMP_UPDATE/PACKAGE_CONTENTS"
     tar -xzf "$TMP_UPDATE/package.tar.gz" -C "$TMP_UPDATE"
     test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl" && test -x "$TMP_UPDATE/nml/tools/build-app.sh" && test -f "$TMP_UPDATE/nml/tools/merge-style-ir.py"
-    rm -rf "$NML_HOME.new"
+    BACKUP="$NML_HOME.previous"
+    rm -rf "$NML_HOME.new" "$BACKUP"
     mv "$TMP_UPDATE/nml" "$NML_HOME.new"
-    rm -rf "$NML_HOME"
-    mv "$NML_HOME.new" "$NML_HOME"
+    if [[ -e "$NML_HOME" ]]; then mv "$NML_HOME" "$BACKUP"; fi
+    if ! mv "$NML_HOME.new" "$NML_HOME"; then
+      [[ ! -e "$BACKUP" ]] || mv "$BACKUP" "$NML_HOME"
+      echo "[NML] não foi possível ativar a atualização." >&2
+      exit 1
+    fi
+    rm -rf "$BACKUP"
     echo "[NML] atualização concluída."
     exit 0
     ;;
