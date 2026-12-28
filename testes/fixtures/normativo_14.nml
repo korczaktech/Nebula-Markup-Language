@@ -1,0 +1,14 @@
+nml raiz(aceitacao_14): {
+importar(componentes): {
+    arquivo: "componentes/botoes.nml";
+};
+
+importar(controles): {
+    biblioteca: "nml.controles";
+};
+
+importar(botao_externo): {
+    arquivo: "componentes/botao.nml";
+    como: botao;
+};
+};
