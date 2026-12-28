@@ -20,6 +20,7 @@ importar main(nml_reactive_dependencia_adicionar);
 importar main(nml_reactive_handler_registrar);
 importar main(nml_reactive_atualizar);
 importar main(nml_layout_calcular_ir);
+importar main(nml_layout_buscar_id_por_texto);
 importar main(nml_graphics_superficie_criar);
 importar main(nml_graphics_renderizar);
 importar main(nml_graphics_backend_iniciar_zenithos);
@@ -79,8 +80,12 @@ publico funcao principal() -> i64: {
     );
     se (nao layout.ok): { retornar -6; };
 
-    var id_texto: u64 = layout.root.children[0].children[0].children[0].id;
-    var id_botao: u64 = layout.root.children[0].children[1].id;
+    var id_texto: u64 = nml_layout_buscar_id_por_texto(
+        layout.root, "texto", "NML NATIVA"
+    );
+    var id_botao: u64 = nml_layout_buscar_id_por_texto(
+        layout.root, "botao", "CLIQUE OU ENTER"
+    );
     se (id_texto == 0 ou id_botao == 0): { retornar -7; };
 
     var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(
