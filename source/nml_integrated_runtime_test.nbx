@@ -37,6 +37,7 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: builtins UTF-8 por byte no interpretador.");
         retornar 7;
     };
+    exibir_linha("CHECKPOINT: antes_analisar");
     var documento: NmlResult = nml_analisar(
         "nml raiz(app): { janela(principal): { texto(titulo): \"Frame integrado\"; }; };"
     );
@@ -44,18 +45,26 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: documento NML do frame integrado.");
         retornar 1;
     };
+    exibir_linha("CHECKPOINT: depois_analisar");
     var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+    exibir_linha("CHECKPOINT: depois_ir");
     se (nao ir.ok): {
         exibir_linha("FALHA: NML-IR do frame integrado.");
         retornar 2;
     };
+    exibir_linha("CHECKPOINT: antes_runtime");
     var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "integrated-frame-test");
+    exibir_linha("CHECKPOINT: antes_preparar");
     var preparado: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
+    exibir_linha("CHECKPOINT: depois_preparar");
     se (nao runtime.ok ou nao preparado.ok): {
         exibir_linha("FALHA: runtime NML do frame integrado.");
         retornar 3;
     };
+    exibir_linha("CHECKPOINT: antes_reatividade");
     var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(preparado.instance);
+    exibir_linha("CHECKPOINT: depois_reatividade");
+    exibir_linha("CHECKPOINT: antes_superficie");
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
         96, 64, 96000, 64000, "#000000"
     );
@@ -63,6 +72,7 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: contextos reativo e grafico.");
         retornar 4;
     };
+    exibir_linha("CHECKPOINT: antes_frame");
     var frame: NmlIntegratedFrameResult = nml_integrated_frame(
         preparado.instance,
         reatividade.context,
@@ -76,6 +86,7 @@ publico funcao principal() -> i32: {
         exibir_linha("FALHA: composição de frame integrado.");
         retornar 5;
     };
+    exibir_linha("CHECKPOINT: depois_frame");
     var grafico_descartado: NmlGraphicsResult = nml_graphics_descartar(frame.graphics);
     var reatividade_descartada: NmlReactiveResult = nml_reactive_descartar(frame.reactive);
     var runtime_descartado: NmlRuntimeResult = nml_runtime_descartar(preparado.instance);
