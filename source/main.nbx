@@ -7438,6 +7438,18 @@ funcao principal() -> i32: {
     var glyph_surface: NmlGraphicsResult = nml_graphics_superficie_criar(
         64, 16, 64000, 16000, "#000000"
     );
+    var glyph_rows_test: lista_texto = nml_graphics_glyph('A');
+    se (glyph_rows_test[0] != "01110"): {
+        exibir_linha("FALHA: atlas bitmap nao retornou padrao de A.");
+        retornar 180;
+    };
+    var pixel_direto_test: NmlGraphicsSurface = nml_graphics_pixel(
+        glyph_surface.context.surface, 0, 0, 4294967295, 1000
+    );
+    se (pixel_direto_test.pixels[0] != 4294967295): {
+        exibir_linha("FALHA: escrita direta no buffer ARGB32.");
+        retornar 181;
+    };
     var glyph_a: NmlGraphicsSurface = nml_graphics_texto(
         glyph_surface.context.surface, "ABRIR", 0, 0, 64000, 16000,
         4294967295, 1000, 0, 0, 64, 16
