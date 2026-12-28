@@ -1174,6 +1174,99 @@ funcao nml_validacao_cor_valida(valor: texto) -> booleano: {
     retornar verdadeiro;
 };
 
+funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
+    se (no.kind == "literal"): {
+        se (no.name == "verdadeiro" ou no.name == "falso"): { retornar "booleano"; };
+        se (no.name == "nulo"): { retornar "nulo"; };
+        retornar no.name;
+    };
+    se (no.kind == "expression" ou no.kind == "group"): {
+        se (nml_contar_nos(no.children) > 0): {
+            retornar nml_validacao_tipo_expressao(no.children[0]);
+        };
+        retornar "";
+    };
+    se (no.kind == "reference"): { retornar "referencia"; };
+    se (no.kind == "identifier" ou no.kind == "member" ou no.kind == "call"): {
+        retornar "";
+    };
+    se (no.kind == "unary" e nml_contar_nos(no.children) > 0): {
+        var tipo_unario: texto = nml_validacao_tipo_expressao(no.children[0]);
+        se (no.name == "!" ou no.name == "nao"): {
+            se (tipo_unario != "" e tipo_unario != "booleano"): {
+                nml_validacao_adicionar("NML-TYP-002", "Operador logico unario exige booleano.", no);
+            };
+            retornar "booleano";
+        };
+        se (no.name == "+" ou no.name == "-"): {
+            se (tipo_unario != "" e tipo_unario != "inteiro" e tipo_unario != "decimal"): {
+                nml_validacao_adicionar("NML-TYP-002", "Sinal unario exige operando numerico.", no);
+            };
+            retornar tipo_unario;
+        };
+    };
+    se (no.kind == "binary" e nml_contar_nos(no.children) == 2): {
+        var tipo_esquerdo: texto = nml_validacao_tipo_expressao(no.children[0]);
+        var tipo_direito: texto = nml_validacao_tipo_expressao(no.children[1]);
+        se (no.name == "e" ou no.name == "ou"): {
+            se ((tipo_esquerdo != "" e tipo_esquerdo != "booleano") ou
+                (tipo_direito != "" e tipo_direito != "booleano")): {
+                nml_validacao_adicionar("NML-TYP-002", "Operadores logicos exigem operandos booleanos.", no);
+            };
+            retornar "booleano";
+        };
+        se (no.name == "==" ou no.name == "!="): {
+            se (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito): {
+                nml_validacao_adicionar("NML-TYP-002", "Igualdade exige operandos do mesmo tipo.", no);
+            };
+            retornar "booleano";
+        };
+        se (no.name == "<" ou no.name == "<=" ou no.name == ">" ou no.name == ">="): {
+            se (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito): {
+                nml_validacao_adicionar("NML-TYP-002", "Comparacao exige operandos numericos compativeis.", no);
+            };
+            se ((tipo_esquerdo != "" e tipo_esquerdo != "inteiro" e tipo_esquerdo != "decimal" e tipo_esquerdo != "dimensao") ou
+                (tipo_direito != "" e tipo_direito != "inteiro" e tipo_direito != "decimal" e tipo_direito != "dimensao")): {
+                nml_validacao_adicionar("NML-TYP-002", "Comparacao relacional exige numeros ou dimensoes.", no);
+            };
+            retornar "booleano";
+        };
+        se (no.name == "="): {
+            se (no.children[0].kind != "identifier" e no.children[0].kind != "member"): {
+                nml_validacao_adicionar("NML-TYP-002", "Atribuicao exige destino mutavel.", no);
+            };
+            se (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito): {
+                nml_validacao_adicionar("NML-TYP-001", "Atribuicao entre tipos incompativeis.", no);
+            };
+            retornar tipo_direito;
+        };
+        se (no.name == "+"): {
+            se (tipo_esquerdo != "" e tipo_esquerdo == tipo_direito e
+                (tipo_esquerdo == "texto" ou tipo_esquerdo == "inteiro" ou tipo_esquerdo == "decimal")): {
+                retornar tipo_esquerdo;
+            };
+            se (tipo_esquerdo != "" e tipo_direito != ""): {
+                nml_validacao_adicionar("NML-TYP-002", "Soma exige dois textos ou operandos numericos do mesmo tipo.", no);
+            };
+            retornar "";
+        };
+        se (no.name == "-" ou no.name == "*" ou no.name == "/" ou no.name == "%"): {
+            se ((tipo_esquerdo != "" e tipo_esquerdo != "inteiro" e tipo_esquerdo != "decimal") ou
+                (tipo_direito != "" e tipo_direito != "inteiro" e tipo_direito != "decimal") or
+                (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito)): {
+                nml_validacao_adicionar("NML-TYP-002", "Operacao aritmetica exige operandos numericos compativeis.", no);
+            };
+            se ((no.name == "/" ou no.name == "%") and
+                no.children[1].kind == "literal" and
+                (no.children[1].value == "0" ou no.children[1].value == "0.0")): {
+                nml_validacao_adicionar("NML-RUN-002", "Divisao ou resto por zero.", no.children[1]);
+            };
+            retornar tipo_esquerdo;
+        };
+    };
+    retornar "";
+};
+
 funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano: {
     combinar tipo: {
         caso "texto": { retornar conteudo.kind == "literal" e conteudo.name == "texto"; };
@@ -1405,6 +1498,9 @@ funcao nml_validacao_no(
 
     se (no.kind == "reference"): {
         nml_validacao_referencia(no, escopo, ancestrais);
+    };
+    se (no.kind == "expression" e nml_contar_nos(no.children) > 0): {
+        nml_validacao_tipo_expressao(no.children[0]);
     };
 
     se (no.kind == "element" e no.value == "importar"): {
