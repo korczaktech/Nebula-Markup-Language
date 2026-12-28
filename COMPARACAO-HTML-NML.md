@@ -101,7 +101,7 @@ Essa seção apresenta valores enumerados relevantes, não todos os tokens poss�
 
 ## 2. NML — inventário do vocabulário atual
 
-A lista abaixo foi confrontada com a gramática formal, a sintaxe oficial e o lexer/parser presentes no repositório NML na branch `main), em 28/12/2026.
+A lista abaixo foi confrontada com a gramática formal, a sintaxe oficial e o lexer/parser presentes no repositório NML na branch `main`, em 28/12/2026.
 
 ### 2.1 Palavras reservadas reconhecidas pelo lexer
 
