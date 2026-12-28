@@ -33,6 +33,7 @@ jobs:
           git clone --depth 1 --recurse-submodules https://github.com/korczaktech/Nebula-Stylish-Language.git external/NSL
           git -C external/NSL fetch --depth 1 origin a386cfa6efce7dd3b3bebf4b4ce4f3ba22f5af02
           git -C external/NSL checkout --detach a386cfa6efce7dd3b3bebf4b4ce4f3ba22f5af02
+          git -C external/NSL submodule update --init --recursive
           git -C external/NSL log -1 --format='NSL source revision: %H'
           mkdir -p external/NSL/source/Nebula/source
           cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
