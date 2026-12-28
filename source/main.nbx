@@ -7443,14 +7443,43 @@ funcao principal() -> i32: {
     );
     se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok ou
         nao demo_signal.ok ou nao demo_propriedade.ok ou nao demo_leitura.ok ou
-        nao demo_handler.ok ou nao demo_entrada.ok ou nao demo_estado_atualizado.ok ou
-        nao demo_layout_reativo.ok ou nao demo_render_reativo.ok ou
-        demo_layout_reativo.root.children[0].children[1].text_content != "FEITO" ou
-        nml_graphics_contar_diferencas(
+        nao demo_handler.ok): {
+        exibir_linha("FALHA: preparacao do contexto de interacao da aplicacao.");
+        retornar 168;
+    };
+    se (nao demo_entrada.ok): {
+        exibir_linha("FALHA: entrada nao atingiu o handler nativo.");
+        para (diag_gfx_entrada em demo_entrada.diagnostics): {
+            exibir_linha(diag_gfx_entrada.code + ": " + diag_gfx_entrada.message);
+        };
+        retornar 171;
+    };
+    se (nao demo_estado_atualizado.ok ou
+        nml_reactive_buscar_sinal(demo_estado_atualizado.context, 1000).signal.value != "FEITO"): {
+        exibir_linha("FALHA: handler nao alterou o Signal com o payload.");
+        retornar 172;
+    };
+    se (nml_reactive_buscar_propriedade(
+            demo_estado_atualizado.context, demo_botao.id, "texto"
+        ).property.value != "FEITO" ou
+        nml_reactive_contar_textos(demo_estado_atualizado.context.updated_elements) != 1): {
+        exibir_linha("FALHA: Signal nao invalidou a propriedade visual.");
+        retornar 173;
+    };
+    se (nao demo_layout_reativo.ok ou
+        demo_layout_reativo.root.children[0].children[1].text_content != "FEITO"): {
+        exibir_linha("FALHA: propriedade reativa nao foi aplicada a arvore visual.");
+        retornar 174;
+    };
+    se (nao demo_render_reativo.ok): {
+        exibir_linha("FALHA: backend nao concluiu o redesenho incremental.");
+        retornar 175;
+    };
+    se (nml_graphics_contar_diferencas(
             demo_render.context.surface, demo_render_reativo.context.surface
         ) == 0): {
-        exibir_linha("FALHA: evento nativo nao atualizou a apresentacao incremental.");
-        retornar 168;
+        exibir_linha("FALHA: pixels da superficie nao mudaram apos a atualizacao.");
+        retornar 176;
     };
     var demo_render_descartado: NmlGraphicsResult = nml_graphics_descartar(
         demo_render_reativo.context
