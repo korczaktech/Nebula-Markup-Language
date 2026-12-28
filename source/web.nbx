@@ -362,7 +362,8 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
         );
     };
     var titulo_pagina: texto = nml_web_titulo(analise.root);
-    se (titulo_pagina == ""): { titulo_pagina = "NML"; };\n    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
+    se (titulo_pagina == ""): { titulo_pagina = "NML"; };
+    var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
         "<meta charset=\"utf-8\">\n" +
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
         "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
