@@ -259,7 +259,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     var classe: texto = "nml-node-" + nml_web_numero(nml_web_identificador_atual);
     nml_web_css_elemento(no, classe);
     var tag: texto = nml_web_tag(no);
-    var html: texto = "<" + tag + " id=\"nml-" + classe +
+    var html: texto = "<" + tag + " id=\"" + classe +
         "\" data-nml-name=\"" + nml_web_escapar(no.name) + "\" class=\"" + classe + "\"";
     se (no.value == "imagem"): {
         var origem: texto = nml_web_valor(no, "origem");
