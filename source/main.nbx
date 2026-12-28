@@ -589,10 +589,10 @@ funcao nml_parser_novo(
 
 funcao nml_parser_precedencia(operador: texto) -> u64: {
     combinar operador: {
-        caso "=": { retornar 11; };
-        caso "ou": { retornar 12; };
-        caso "e": { retornar 13; };
-        caso "==": { retornar 14; };
+        caso "=": { retornar 1; };
+        caso "ou": { retornar 2; };
+        caso "e": { retornar 3; };
+        caso "==": { retornar 4; };
         caso "!=": { retornar 4; };
         caso "<": { retornar 5; };
         caso "<=": { retornar 5; };
@@ -614,7 +614,11 @@ funcao nml_parser_expressao(minimo: u64) -> NmlNode: {
         var prioridade: u64 = nml_parser_precedencia(operador);
         se (prioridade == 0 ou prioridade < minimo): { parar; };
         var token_operador: NmlToken = nml_parser_avancar();
-        var direita: NmlNode = nml_parser_expressao(prioridade + 1);
+        var proxima_precedencia: u64 = prioridade + 1;
+        se (operador == "="): {
+            proxima_precedencia = prioridade;
+        };
+        var direita: NmlNode = nml_parser_expressao(proxima_precedencia);
         esquerda = nml_parser_novo("binary", token_operador.value, "", "", [esquerda, direita], token_operador);
     };
     retornar esquerda;
@@ -876,7 +880,12 @@ funcao nml_parser_raiz() -> NmlNode: {
     nml_parser_esperar("}");
     nml_parser_esperar(";");
     se (nao nml_parser_fim()): {
-        nml_parser_falhar("NML-STR-003", "Conteudo encontrado depois da raiz do documento.");
+        se (nml_parser_eh("nml")): {
+            nml_parser_falhar("NML-STR-002", "O documento possui mais de uma declaracao cardinal.");
+        };
+        senao: {
+            nml_parser_falhar("NML-STR-003", "Conteudo encontrado depois da raiz do documento.");
+        };
     };
     retornar nml_parser_novo("document", nome, "", "", filhos, inicio);
 };
@@ -892,6 +901,14 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
     };
     nml_parser_tokens = nml_lex_tokens;
     nml_parser_indice = 0;
+    se (nml_parser_fim()): {
+        nml_parser_falhar("NML-STR-001", "Documento sem declaracao cardinal e raiz.");
+        retornar nml_node_empty();
+    };
+    se (nao nml_parser_eh("nml")): {
+        nml_parser_falhar("NML-STR-003", "Conteudo encontrado antes da raiz do documento.");
+        retornar nml_node_empty();
+    };
     var raiz: NmlNode = nml_parser_raiz();
     se (nao nml_parser_falhou e nao nml_parser_fim()): {
         nml_parser_falhar("NML-STR-003", "Conteudo extra apos a raiz.");
