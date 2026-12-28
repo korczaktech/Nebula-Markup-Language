@@ -50,7 +50,11 @@ nml raiz(componentes): {
     texto(exportado): "Modulo importado";
 };
 NML
-"$NML_BIN" elements "$TMP/project/app.nml" > "$TMP/project/elements.txt"
+if ! (cd "$TMP/project" && "$NML_BIN" elements app.nml) > "$TMP/project/elements.txt"; then
+  cat "$TMP/project/elements.txt" >&2
+  echo "Falha ao enumerar elementos NML com importação." >&2
+  exit 1
+fi
 if grep -q '|importar|' "$TMP/project/elements.txt"; then
   echo "Diretiva importar foi exposta como elemento visual." >&2
   exit 1
