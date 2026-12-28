@@ -3771,6 +3771,37 @@ funcao principal() -> i32: {
         retornar 98;
     };
 
+    var resultado_semantico_invalido_ir: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(x): {}; painel(x): {}; };"
+    );
+    var ir_documento_rejeitado: NmlIRDocument = nml_ir_compilar_resultado(
+        resultado_semantico_invalido_ir
+    );
+    se (resultado_semantico_invalido_ir.ok ou ir_documento_rejeitado.ok ou
+        ir_documento_rejeitado.diagnostics[0].code != "NML-SEM-001"): {
+        exibir_linha("FALHA: IR aceitou documento semanticamente invalido.");
+        retornar 99;
+    };
+    var resultado_tipo_ir: NmlResult = nml_analisar(
+        "nml raiz(app): { texto(rotulo, texto): \"Inicio\"; };"
+    );
+    var documento_tipo_ir: NmlIRDocument = nml_ir_compilar_resultado(resultado_tipo_ir);
+    se (nao documento_tipo_ir.ok or
+        documento_tipo_ir.root.children[0].declared_type != "texto" or
+        documento_tipo_ir.root.children[0].inferred_type != "texto" or
+        documento_tipo_ir.root.children[0].children[0].value != "Inicio"): {
+        exibir_linha("FALHA: tipos declarados, inferidos e valores nao preservados.");
+        retornar 100;
+    };
+    var ir_id_duplicado: NmlIRNode = ir_documento_teste.root;
+    ir_id_duplicado.children[0].id = ir_id_duplicado.id;
+    var validacao_id_duplicado: NmlIRValidationResult = nml_ir_validar(ir_id_duplicado);
+    se (validacao_id_duplicado.ok or
+        validacao_id_duplicado.diagnostics[0].code != "NML-IR-003"): {
+        exibir_linha("FALHA: identidade duplicada nao foi rejeitada.");
+        retornar 101;
+    };
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
