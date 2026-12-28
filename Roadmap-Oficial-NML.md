@@ -68,7 +68,7 @@ Critério atendido: documentos semanticamente válidos são convertidos em árvo
 - validação de unidades e proporções, com rejeição de especificações inválidas;
 - cálculo de dimensões automáticas pela medição intrínseca da árvore;
 - proteção contra underflow quando margem/preenchimento excedem a caixa disponível;
-- diagnósticos e testes LAY-001 a LAY-015.
+- diagnósticos e testes LAY-001 a LAY-016.
 
 Critério atendido: a IR de uma interface pode ser convertida em uma árvore visual e receber geometria determinística para um viewport, independentemente de renderização gráfica.
 
