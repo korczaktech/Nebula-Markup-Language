@@ -1,0 +1,3 @@
+nml raiz(modulo): {
+    texto(exportado): "modulo carregado";
+};
