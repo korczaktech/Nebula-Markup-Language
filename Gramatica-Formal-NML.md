@@ -106,7 +106,8 @@ POSFIXO                = PRIMARIO, { ACESSO | CHAMADA } ;
 ACESSO                 = ".", IDENTIFICADOR ;
 CHAMADA                = "(", [ EXPRESSAO_INTERNA, { ",", EXPRESSAO_INTERNA } ], ")" ;
 PRIMARIO               = NUMERO | TEXTO | BOOLEANO | NULO | REFERENCIA
-                       | IDENTIFICADOR | "(", EXPRESSAO_INTERNA, ")" ;
+                       | IDENTIFICADOR | LISTA | OBJETO
+                       | "(", EXPRESSAO_INTERNA, ")" ;
 ~~~
 
 Precedência cresce de cima para baixo. Atribuição é associativa à direita; operadores binários restantes são associativos à esquerda. Comparações encadeadas não são permitidas sem agrupamento explícito.
