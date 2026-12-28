@@ -136,3 +136,5 @@ Integração com sistema operacional freestanding: [ZenithOS](docs/ZENITHOS-FREE
 O módulo `source/nml_integrated_runtime.nbx` oferece `nml_integrated_frame`, que coordena processamento reativo, layout com Style-IR v2 e renderização incremental/completa usando o contexto gráfico compartilhado da NML. A demonstração `source/integrated_demo.nbx` exercita lógica Nebula, evento NML, atualização de Signal, resolução de estado NSL e dois frames renderizados. O workflow `integration-runtime.yml` compila e executa essa aplicação como um binário nativo único.
 
 Preview estático no Linux: `nml preview app.nml app.nslir 1280 800 preview.ppm` gera o PPM e abre o visualizador padrão quando `xdg-open` está disponível.
+
+Sem estilos NSL, use `-` no lugar da Style-IR: `nml preview app.nml - 800 600 preview.ppm`.
