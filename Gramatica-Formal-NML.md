@@ -5,7 +5,7 @@
 ## 1. Convenções lexicais
 
 ~~~ebnf
-LETRA              = letra Unicode ;
+LETRA              = "a"…"z" | "A"…"Z" ;
 DIGITO             = "0"…"9" ;
 IDENT_INICIO       = LETRA | "_" ;
 IDENT_CONT         = LETRA | DIGITO | "_" | "-" ;
@@ -23,6 +23,7 @@ TEXTO              = '"', { CARACTERE_TEXTO | ESCAPE }, '"' ;
 ESCAPE             = "\\", ("n" | "t" | "r" | '"' | "\\") ;
 REFERENCIA         = "@", CAMINHO ;
 CAMINHO            = IDENTIFICADOR, { ".", IDENTIFICADOR } ;
+PALAVRA_RESERVADA_EXCETO_SENAO = PALAVRA_RESERVADA ; (* permitida como propriedade somente antes de ":" *)
 ~~~
 
 Comentários de linha começam por duas barras e terminam na quebra de linha. Comentários de bloco começam por barra e asterisco e terminam por asterisco e barra; não são aninháveis. Espaços e comentários são ignorados entre tokens, nunca dentro de strings.
