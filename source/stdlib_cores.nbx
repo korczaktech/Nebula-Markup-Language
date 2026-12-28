@@ -1,6 +1,7 @@
 // Modulo oficial nml.cores.
 importar runtime_texto(tamanho_bytes_texto);
 importar runtime_texto(caractere_em_byte);
+importar runtime_texto(car_para_texto);
 
 publico estrutura NmlColorResult: {
     ok: booleano,
@@ -32,9 +33,9 @@ publico funcao nml_cores_normalizar(valor: texto) -> NmlColorResult: {
     };
     var total: u64 = tamanho_bytes_texto(valor);
     se (total == 4) {
-        var r: texto = "" + caractere_em_byte(valor, 1) + caractere_em_byte(valor, 1);
-        var g: texto = "" + caractere_em_byte(valor, 2) + caractere_em_byte(valor, 2);
-        var b: texto = "" + caractere_em_byte(valor, 3) + caractere_em_byte(valor, 3);
+        var r: texto = car_para_texto(caractere_em_byte(valor, 1)) + car_para_texto(caractere_em_byte(valor, 1));
+        var g: texto = car_para_texto(caractere_em_byte(valor, 2)) + car_para_texto(caractere_em_byte(valor, 2));
+        var b: texto = car_para_texto(caractere_em_byte(valor, 3)) + car_para_texto(caractere_em_byte(valor, 3));
         retornar NmlColorResult(ok = verdadeiro, value = "#" + r + g + b + "FF", diagnostic = "");
     };
     se (total == 7) {
