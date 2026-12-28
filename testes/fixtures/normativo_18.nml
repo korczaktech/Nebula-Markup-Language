@@ -1,0 +1,17 @@
+nml raiz(aceitacao_18): {
+plataforma(alvo): {
+    sistema: "zenithos";
+    componente: "botao";
+    identificador: "botao_padrao";
+};
+
+importar(web): {
+    biblioteca: "nml.web";
+};
+
+conversao(html): {
+    origem: "Aplicativo.nml";
+    destino: "html";
+    saida: "build/web";
+};
+};
