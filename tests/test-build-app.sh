@@ -5,7 +5,7 @@ NML_BIN="${NML_BIN:-nml}"
 NSL_BIN="${NSL_BIN:-nsl}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-bash "$ROOT/tools/build-app.sh" \
+bash -x "$ROOT/tools/build-app.sh" \
   "$ROOT/tests/integration/fixtures/cli.nml" \
   "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" \
   cartao "$TMP/demo.nmlapp" - 800 600 paisagem 1000
