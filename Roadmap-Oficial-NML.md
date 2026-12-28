@@ -141,7 +141,7 @@ Critério: construir e executar interfaces nativas funcionais utilizando NML.
 
 ## Fase 3 — Biblioteca padrão e ecossistema (33,34%)
 
-**Status: Concluída — 100%.** Implementação e validação concluídas em 28/12/2026. A execução de aceitação está verde no GitHub Actions (run [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933)).
+**Status: Concluída — 100%.** Implementação e validação concluídas em 28/12/2026. A execução de aceitação está verde no GitHub Actions (run [#52291524230](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52291524230)).
 
 Entregas:
 - catálogo oficial versionado e registro idempotente dos módulos;
