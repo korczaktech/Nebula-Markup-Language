@@ -30,7 +30,7 @@ O workflow .github/workflows/release.yml constrói os dois executáveis e public
     nml update
     nml uninstall
 
-O builder coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O pacote inclui as fontes, o manifesto, a Style-IR e uma prévia PPM gerada pelo rasterizador CPU.
+O builder coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O bundle inclui o documento NML, o arquivo NSL principal e todos os módulos NSL importados, a IR, o manifesto e uma prévia PPM gerada pelo rasterizador CPU.
 
 ## Limites funcionais
 
