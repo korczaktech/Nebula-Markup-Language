@@ -132,7 +132,7 @@ else
   mkdir -p "$tmp/package"
   cp "$app" "$tmp/package/$app_entry"
   printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
-  printf '%s\\n' "$app_entry" >> "$tmp/copied-files.txt"
+  printf '%s\n' "$app_entry" >> "$tmp/copied-files.txt"
   while IFS= read -r -d '' source; do
     [[ "$(realpath "$source")" == "$app" ]] && continue
     copy_file_from_root "$source" "$app_source_root" application
