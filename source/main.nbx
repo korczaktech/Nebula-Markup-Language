@@ -6347,7 +6347,7 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
 };
 
 funcao principal() -> i32: {
-    var argumentos: lista_texto = obter_argumentos();
+    var argumentos: lista_texto = obter_argumentos_cli();
     se (nml_cli_contar_argumentos(argumentos) > 0): { retornar nml_cli_executar(argumentos); };
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
