@@ -2892,7 +2892,7 @@ publico funcao nml_runtime_criar(
             ok = falso,
             instance = NmlRuntimeInstance(
                 context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
-                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
             ),
             diagnostics = documento.diagnostics
         );
@@ -2903,7 +2903,7 @@ publico funcao nml_runtime_criar(
             ok = falso,
             instance = NmlRuntimeInstance(
                 context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
-                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
             ),
             diagnostics = validacao.diagnostics
         );
@@ -2913,7 +2913,7 @@ publico funcao nml_runtime_criar(
             ok = falso,
             instance = NmlRuntimeInstance(
                 context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
-                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
             ),
             diagnostics = [nml_ir_diagnostico(
                 "NML-IR-005", "Contagem declarada de nos diverge da arvore IR.", 1, 1
