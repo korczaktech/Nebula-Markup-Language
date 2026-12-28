@@ -55,6 +55,19 @@ APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sin
 
 A Fase 2 está concluída: a NML possui IR e runtime declarativo, árvore visual com layout determinístico, Signals, estados, dependências, eventos, handlers, rasterização nativa, recursos gráficos, hit testing, atualização incremental e integração de apresentação com o framebuffer do ZenithOS.
 
+## CLI de integração
+
+O entrypoint `source/main.nbx` também fornece os comandos de validação e exportação de IDs usados pelo build composto:
+
+```sh
+bash tools/build-cli.sh
+build/nml check arquivo.nml
+build/nml elements arquivo.nml
+build/nml style-check arquivo.nml build/estilos.nslir
+```
+
+O script compila o entrypoint Nebula para C11 e gera um executável nativo. Isso evita depender do interpretador para percorrer árvores NML durante o processo de build.
+
 ## Demonstração nativa
 
 - [Aplicação Nebula que executa a NML no ZenithOS](source/zenith_demo.nbx)
