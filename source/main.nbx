@@ -1987,6 +1987,22 @@ funcao principal() -> i32: {
         retornar 15;
     };
 
+    var documento_chamada_nao_registrada: texto = "nml raiz(t): {" +
+        "botao(b): { ao_clicar: { confirmar() }; };" +
+        "};";
+    nml_limpar_funcoes_registradas();
+    var resultado_chamada: NmlResult = nml_analisar(documento_chamada_nao_registrada);
+    se (nao nml_teste_tem_diagnostico(resultado_chamada, "NML-RUN-004")): {
+        exibir_linha("FALHA: chamada nao registrada foi aceita.");
+        retornar 20;
+    };
+    nml_registrar_funcao("confirmar");
+    se (nao nml_documento_valido(documento_chamada_nao_registrada)): {
+        exibir_linha("FALHA: funcao registrada foi rejeitada.");
+        retornar 21;
+    };
+    nml_limpar_funcoes_registradas();
+
     var documento_versao_invalida: texto = "nml raiz(t): { versao(unico): \"2.0.0\"; };";
     var resultado_versao: NmlResult = nml_analisar(documento_versao_invalida);
     se (nao nml_teste_tem_diagnostico(resultado_versao, "NML-RUN-006")): {
