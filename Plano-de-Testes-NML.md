@@ -199,7 +199,7 @@ A suíte executável cobre os seguintes casos:
 - LAY-009: margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
 - LAY-010: alinhamento, distribuição e espaçamento são herdados quando não há valor explícito; deslocamentos locais são preservados.
 - LAY-011: propriedades herdáveis são propagadas para descendentes.
-- LAY-012: percentuais e limites mínimo/máximo são aplicados.
+- LAY-012: percentuais usam a referência interna do pai quando conhecida e respeitam limites mínimo/máximo.
 - LAY-013: unidades desconhecidas são rejeitadas com NML-LAY-007.
 - LAY-014: todos os elementos visuais de primeiro nível são preservados.
 - LAY-015: preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
