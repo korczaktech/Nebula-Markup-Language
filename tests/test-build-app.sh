@@ -34,7 +34,7 @@ cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
-    regra(titulo-principal, @texto.titulo): {
+    regra(titulo-principal, @janela.principal): {
         fundo: "#3157D5";
     };
 };
