@@ -39,9 +39,9 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização, além de limites de entrada e AST.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo` (inclui resolução de arquivos e aliases de importação), `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`, `nml_ir_compilar_resultado`, `nml_ir_validar`, `nml_ir_buscar_no`, `nml_ir_buscar_propriedade`, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar` e consultas do runtime.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo` (inclui resolução de arquivos e aliases de importação), `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`, `nml_ir_compilar_resultado`, `nml_ir_validar`, `nml_ir_buscar_no`, `nml_ir_buscar_propriedade`, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_runtime_buscar_elemento`, `nml_runtime_contar_elementos` e consultas do runtime.
 
-A Etapa 1 da Fase 2 implementa a IR, a conversão AST → IR, a árvore declarativa, identidade e origem dos nós, consulta de propriedades, validação estrutural e instâncias isoladas do runtime. Layout, Signals, eventos e renderização gráfica continuam nas etapas seguintes.
+A Etapa 1 da Fase 2 implementa a IR, a conversão AST → IR, a árvore declarativa, identidade e origem dos nós, consulta de propriedades, validação estrutural, ciclo de vida individual dos elementos e instâncias isoladas do runtime. Layout, Signals, eventos e renderização gráfica continuam nas etapas seguintes.
 
 ## CI
 
