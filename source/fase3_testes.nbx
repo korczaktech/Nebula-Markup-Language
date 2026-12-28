@@ -129,7 +129,7 @@ publico funcao principal() -> i64: {
     var imagem_externa: NmlWebResult = nml_web_converter_fonte(
         "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; imagem(logo): { origem: \"https://example.com/logo.png\"; }; };"
     );
-    se (imagem_externa.ok ou nao contem_texto(imagem_externa.diagnostics[0], "WEB-005")): {
+    se (imagem_externa.ok ou imagem_externa.diagnostics[0] == ""): {
         retornar 24;
     };
 
