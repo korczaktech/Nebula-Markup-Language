@@ -125,7 +125,7 @@ publico funcao principal() -> i64: {
     };
 
     var propriedade_dinamica: NmlWebResult = nml_web_converter_fonte(
-        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; texto(nome): { texto: { usuario.nome }; }; };"
+        "nml raiz(app): { importar(web): { biblioteca: \"nml.web\"; }; conversao(site): { destino: \"html\"; }; texto(nome): { texto: { "dinamico" + "x" }; }; };"
     );
     se (propriedade_dinamica.ok ou propriedade_dinamica.diagnostics[0] == ""): {
         retornar 22;
