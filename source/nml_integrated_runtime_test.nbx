@@ -21,6 +21,7 @@ importar main(nml_graphics_descartar);
 importar nml_integrated_runtime(NmlIntegratedFrameResult);
 importar nml_integrated_runtime(nml_integrated_frame);
 importar sistema(exibir_linha);
+importar sistema(tamanho_texto);
 
 publico funcao principal() -> i32: {
     var bytes_utf8: u64 = nml_tamanho_bytes("AçB");
@@ -36,6 +37,10 @@ publico funcao principal() -> i32: {
     se (bytes_utf8 != 4 ou caractere_utf8_um != 'ç' ou caractere_utf8_tres != 'B'): {
         exibir_linha("FALHA: builtins UTF-8 por byte no interpretador.");
         retornar 7;
+    };
+    se (tamanho_texto("AçB") != 3): {
+        exibir_linha("FALHA: tamanho_texto deve contar caracteres Unicode.");
+        retornar 8;
     };
     exibir_linha("CHECKPOINT: antes_analisar");
     var documento: NmlResult = nml_analisar(
