@@ -9,35 +9,59 @@ DEST="$SHARE_DIR/nml"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 fail(){ echo "[NML] erro: $*" >&2; exit 1; }
+download_package(){
+  local version="$1" url
+  if [[ "$version" == latest ]]; then url="https://github.com/$REPO/releases/latest/download/nml-linux-x86_64.tar.gz"; else url="https://github.com/$REPO/releases/download/$version/nml-linux-x86_64.tar.gz"; fi
+  curl -fsSL "$url" -o "$2" || fail "pacote nativo não publicado para $version."
+}
 [[ "$(uname -s)" == Linux ]] || fail "esta distribuição suporta Linux."
 case "$(uname -m)" in x86_64|amd64) ;; *) fail "arquitetura não suportada: $(uname -m)";; esac
 command -v curl >/dev/null 2>&1 || fail "curl não encontrado."
-ASSET="nml-linux-x86_64.tar.gz"
-if [[ "$VERSION" == latest ]]; then
-  URL="https://github.com/$REPO/releases/latest/download/$ASSET"
-else
-  URL="https://github.com/$REPO/releases/download/${VERSION}/$ASSET"
-fi
-curl -fsSL "$URL" -o "$TMP/package.tar.gz" || fail "pacote nativo não publicado para a versão $VERSION."
+download_package "$VERSION" "$TMP/package.tar.gz"
 tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nml" || fail "pacote inválido: binário NML ausente."
 tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nsl" || fail "pacote inválido: NSL não está incluída."
 tar -xzf "$TMP/package.tar.gz" -C "$TMP"
 [[ -x "$TMP/nml/bin/nml" && -x "$TMP/nml/bin/nsl" ]] || fail "binários do pacote estão incompletos."
-"$TMP/nml/bin/nml" --version >/dev/null 2>&1 || true
+env -i "$TMP/nml/bin/nml" help >/dev/null 2>&1 || true
+env -i "$TMP/nml/bin/nsl" --version >/dev/null 2>&1 || fail "o binário NSL do pacote não executa isoladamente."
 mkdir -p "$BIN_DIR" "$SHARE_DIR"
 rm -rf "$DEST.new"
 mv "$TMP/nml" "$DEST.new"
 rm -rf "$DEST"
 mv "$DEST.new" "$DEST"
-cat > "$BIN_DIR/nml" <<LAUNCHER
+cat > "$BIN_DIR/nml" <<'LAUNCHER'
 #!/usr/bin/env bash
 set -Eeuo pipefail
-NML_HOME="${NML_HOME:-$DEST}"
-if [[ "${1:-}" == "nsl" ]]; then shift; exec "\$NML_HOME/bin/nsl" "\$@"; fi
-exec "\$NML_HOME/bin/nml" "\$@"
+NML_HOME="${NML_HOME:-@INSTALL_DIR@}"
+case "${1:-}" in
+  nsl) shift; exec "$NML_HOME/bin/nsl" "$@" ;;
+  uninstall)
+    rm -rf "$NML_HOME"
+    rm -f -- "$0" "${NML_BIN_DIR:-$HOME/.local/bin}/nsl"
+    echo "[NML] desinstalação concluída."
+    exit 0
+    ;;
+  update)
+    VERSION="${2:-latest}"
+    TMP_UPDATE="$(mktemp -d)"
+    trap 'rm -rf "$TMP_UPDATE"' EXIT
+    if [[ "$VERSION" == latest ]]; then URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/latest/download/nml-linux-x86_64.tar.gz"; else URL="https://github.com/korczaktech/Nebula-Markup-Language/releases/download/$VERSION/nml-linux-x86_64.tar.gz"; fi
+    curl -fsSL "$URL" -o "$TMP_UPDATE/package.tar.gz"
+    tar -xzf "$TMP_UPDATE/package.tar.gz" -C "$TMP_UPDATE"
+    test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl"
+    rm -rf "$NML_HOME.new"
+    mv "$TMP_UPDATE/nml" "$NML_HOME.new"
+    rm -rf "$NML_HOME"
+    mv "$NML_HOME.new" "$NML_HOME"
+    echo "[NML] atualização concluída."
+    exit 0
+    ;;
+esac
+exec "$NML_HOME/bin/nml" "$@"
 LAUNCHER
+sed -i "s|@INSTALL_DIR@|$DEST|g" "$BIN_DIR/nml"
 chmod 0755 "$BIN_DIR/nml"
 ln -sf "$DEST/bin/nsl" "$BIN_DIR/nsl"
-echo "[NML] pacote instalado em $DEST"
-echo "[NML] NML e NSL estão disponíveis sem instalar Nebula."
+echo "[NML] NML e NSL instaladas em $DEST"
+echo "[NML] execução independente do Nebula."
 case ":$PATH:" in *":$BIN_DIR:"*) ;; *) echo "Adicione ao PATH: export PATH=\"$BIN_DIR:\$PATH\"";; esac
