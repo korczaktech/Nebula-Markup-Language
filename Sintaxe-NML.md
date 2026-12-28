@@ -91,7 +91,8 @@ painel(principal, objeto): {
 texto(mensagem, texto): "Olá, mundo!";
 texto(resultado, expressao): { usuario.nome + " - " + usuario.id };
 lista(produtos, lista): ["teclado", "mouse"];
-configuracao(aplicacao, referencia): @configuracoes.principal;
+configuracoes(configs): { principal: "padrao"; };
+configuracao(aplicacao, referencia): @configs.principal;
 ~~~
 
 Quando omitido, o tipo é inferido pela forma sintática do valor. Quando informado, deve corresponder à categoria do conteúdo. Não há conversão implícita.
@@ -143,7 +144,7 @@ texto(mensagem): "Este é um texto.";
 texto(saudar): { "Olá, " + usuario.nome };
 campo(nome): {};
 botao(salvar): {
-    alvo: @campo.nome;
+    alvo: @nome;
 };
 ~~~
 
@@ -256,7 +257,7 @@ estilo(botao_principal): {
 };
 
 botao(confirmar): {
-    estilo: @estilo.botao_principal;
+    estilo: @botao_principal;
     texto: "Continuar";
 };
 ~~~
@@ -354,8 +355,12 @@ tela(inicio): {
     titulo: "Início";
 };
 
+tela(perfil): {
+    titulo: "Perfil";
+};
+
 rota(perfil): {
-    destino: @tela.perfil;
+    destino: @perfil;
     parametro: usuario_id;
 };
 
