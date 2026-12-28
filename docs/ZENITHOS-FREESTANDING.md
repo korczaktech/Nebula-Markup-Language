@@ -35,6 +35,7 @@ Nebula e NSL não são dependências de execução do pacote.
 ## Limites atuais
 
 Esta integração comprova uma renderização estática no framebuffer. Ainda não fornece:
+- expansão de componentes importados em nós visuais;
 - event loop de janela e entrada de teclado/mouse;
 - atualização reativa de estados NSL sem novo cálculo de layout;
 - ABI/IPC entre a lógica Nebula compilada e os eventos da interface;
