@@ -11,7 +11,7 @@ publico funcao principal() -> i64: {
         fonte, "build/site"
     );
     se (nao resultado.ok): {
-        para (diagnostico em resultado.diagnostics) {
+        para (diagnostico em resultado.diagnostics): {
             exibir(diagnostico);
         };
         retornar 2;
