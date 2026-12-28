@@ -1,0 +1,11 @@
+nml raiz(aceitacao_6): {
+// Comentário de linha.
+
+/*
+Comentário de bloco.
+*/
+
+texto(exemplo): "Ele disse: \"Olá!\"";
+texto(linhas): "Linha 1\nLinha 2";
+texto(barra): "C:\\arquivos\\imagem.png";
+};
