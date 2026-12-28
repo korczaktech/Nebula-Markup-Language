@@ -8561,9 +8561,9 @@ publico funcao nml_zenith_demo_executar() -> i64: {
     var runtime_pronto: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
     se (nao runtime_pronto.ok): { retornar -5; };
 
-    // Render at 3x logical scale so the 5x7 NML glyphs are readable on screen.
+    // Render at 2x logical scale so the 5x7 NML glyphs are readable on screen.
     // Layout coordinates use milli-dp; keep the surface logical viewport
-    // in the same unit while rendering at 3 physical pixels per logical dp.
+    // in the same unit while rendering at 2 physical pixels per logical dp.
     var largura_logica: u64 = informacoes[1] * 1000 / 2;
     var altura_logica: u64 = informacoes[2] * 1000 / 2;
     se (largura_logica == 0 ou altura_logica == 0): { retornar -6; };
@@ -8589,7 +8589,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
 
     var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
         informacoes[1], informacoes[2], largura_logica, altura_logica,
-        "#E8EDF5"
+        "#0B1020"
     );
     se (nao superficie.ok): { retornar -7; };
     var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
