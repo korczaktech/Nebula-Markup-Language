@@ -872,6 +872,9 @@ funcao nml_parser_valor() -> NmlNode: {
         se (nml_parser_proximo().kind == "identificador" e nml_parser_segundo_proximo().value == ":"): {
             retornar nml_parser_objeto();
         };
+        se (nml_parser_bloco_valor_eh_elementos()): {
+            retornar nml_parser_bloco_elementos();
+        };
         var abertura: NmlToken = nml_parser_esperar("{");
         var expressao: NmlNode = nml_parser_expressao(1);
         se (nml_parser_eh(";")): {
@@ -923,11 +926,34 @@ funcao nml_parser_bloco_elementos() -> NmlNode: {
 
 funcao nml_parser_bloco_valor_eh_elementos() -> booleano: {
     se (nml_parser_proximo().value == "}"): { retornar verdadeiro; };
-    se (nml_parser_proximo().kind == "identificador" e
-        (nml_parser_segundo_proximo().value == "(" ou nml_parser_segundo_proximo().value == ":")): {
+    var indice: u64 = nml_parser_indice + 1;
+    var total: u64 = nml_contar_tokens(nml_parser_tokens);
+    se (indice >= total ou nml_parser_tokens[indice].kind != "identificador"): {
+        retornar falso;
+    };
+    indice = indice + 1;
+    se (indice >= total): { retornar falso; };
+    se (nml_parser_tokens[indice].value == ":"): {
         retornar verdadeiro;
     };
-    retornar falso;
+    se (nml_parser_tokens[indice].value != "("): {
+        retornar falso;
+    };
+    var profundidade: u64 = 0;
+    enquanto (indice < total): {
+        se (nml_parser_tokens[indice].value == "("): {
+            profundidade = profundidade + 1;
+        };
+        se (nml_parser_tokens[indice].value == ")"): {
+            se (profundidade > 0): {
+                profundidade = profundidade - 1;
+            };
+        };
+        indice = indice + 1;
+        se (profundidade == 0): { parar; };
+    };
+    se (profundidade != 0 ou indice >= total): { retornar falso; };
+    retornar nml_parser_tokens[indice].value == ":";
 };
 
 funcao nml_parser_categoria(conteudo: NmlNode) -> texto: {
