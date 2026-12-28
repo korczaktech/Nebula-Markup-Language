@@ -162,10 +162,13 @@ ZEN-007 estatísticas de frames e pixels refletem apresentações concluídas.
 ZEN-008 API de user space usa o número de syscall 15.
 ZEN-009 DisplayInfo v1 possui 32 bytes e retorna largura, altura, stride e formato GOP.
 ZEN-010 GraphicsGetInfo (syscall 16) valida processo e buffer de saída.
-ZEN-011 ABI de syscalls atualizado para versão 1.4.
+ZEN-011 ABI de syscalls atualizado para versão 1.5.
 ZEN-012 teste de integração exercita GraphicsGetInfo e GraphicsPresent com buffers de user space.
 ZEN-013 InputPoll valida buffer, foco do processo, FIFO, códigos de evento e estado WouldBlock.
 ZEN-014 fila de eventos limita capacidade, sequencia eventos e impede consumo por processo sem foco.
+ZEN-015 driver PS/2 i8042 normaliza scancodes Set 1 e pacotes de mouse em eventos PointerMove/Down/Up.
+ZEN-016 aplicação NML ELF é iniciada no boot QEMU, recebe Enter pela controladora PS/2 virtual, atualiza Signal e apresenta frame reativo.
+ZEN-017 syscall GraphicsPresent rejeita FrameRequest inválido e ponteiros de pixels fora do processo proprietário.
 
 
 Critério: uma aplicação deve ser construída, exibida e atualizada no ambiente nativo com layout determinístico e Signals funcionais, sem gerar ou depender de HTML.
