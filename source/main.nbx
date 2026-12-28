@@ -2215,6 +2215,85 @@ funcao principal() -> i32: {
     };
     nml_limpar_bibliotecas_registradas();
 
+    var documento_comentarios: texto = "// cabecalho\nnml raiz(t): { /* bloco */ texto(x): \"ok\"; };";
+    se (nao nml_documento_valido(documento_comentarios)): {
+        exibir_linha("FALHA: comentarios de linha e bloco.");
+        retornar 34;
+    };
+
+    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \\\"aspas\\\"\"; };";
+    se (nao nml_documento_valido(documento_escape_valido)): {
+        exibir_linha("FALHA: escape de aspas.");
+        retornar 35;
+    };
+
+    var documento_escape_invalido: texto = "nml raiz(t): { texto(x): \"\\q\"; };";
+    var resultado_escape: NmlResult = nml_analisar(documento_escape_invalido);
+    se (nao nml_teste_tem_diagnostico(resultado_escape, "NML-LEX-003")): {
+        exibir_linha("FALHA: escape desconhecido.");
+        retornar 36;
+    };
+
+    var documento_unidade_invalida: texto = "nml raiz(t): { dimensao_valor(x, dimensao): 10em; };";
+    var resultado_unidade: NmlResult = nml_analisar(documento_unidade_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_unidade, "NML-LEX-006")): {
+        exibir_linha("FALHA: unidade numerica desconhecida.");
+        retornar 37;
+    };
+
+    var documento_sem_raiz: NmlResult = nml_analisar("");
+    se (nao nml_teste_tem_diagnostico(documento_sem_raiz, "NML-STR-001")): {
+        exibir_linha("FALHA: documento vazio.");
+        retornar 38;
+    };
+
+    var documento_conteudo_antes: NmlResult = nml_analisar("texto(x): \"fora\"; nml raiz(t): {};");
+    se (nao nml_teste_tem_diagnostico(documento_conteudo_antes, "NML-STR-003")): {
+        exibir_linha("FALHA: conteudo antes da raiz.");
+        retornar 39;
+    };
+
+    var documento_raiz_duplicada: NmlResult = nml_analisar("nml raiz(a): {}; nml raiz(b): {};");
+    se (nao nml_teste_tem_diagnostico(documento_raiz_duplicada, "NML-STR-002")): {
+        exibir_linha("FALHA: raiz duplicada.");
+        retornar 40;
+    };
+
+    var documento_senao_orfao: NmlResult = nml_analisar("nml raiz(t): { senao: {}; };");
+    se (nao nml_teste_tem_diagnostico(documento_senao_orfao, "NML-STR-005")): {
+        exibir_linha("FALHA: senao sem se.");
+        retornar 41;
+    };
+
+    var documento_sem_ponto_virgula: NmlResult = nml_analisar("nml raiz(t): { texto(x): \"sem terminador\" };");
+    se (nao nml_teste_tem_diagnostico(documento_sem_ponto_virgula, "NML-SYN-007")): {
+        exibir_linha("FALHA: terminador obrigatorio.");
+        retornar 42;
+    };
+
+    var documento_sem_fechamento: NmlResult = nml_analisar("nml raiz(t): { texto(x): \"aberto\";");
+    se (nao nml_teste_tem_diagnostico(documento_sem_fechamento, "NML-SYN-008")): {
+        exibir_linha("FALHA: bloco sem fechamento.");
+        retornar 43;
+    };
+
+    var documento_propriedade_duplicada: texto = "nml raiz(t): {" +
+        "objeto(o, objeto): { chave: \"A\"; chave: \"B\"; };" +
+        "};";
+    var resultado_propriedade: NmlResult = nml_analisar(documento_propriedade_duplicada);
+    se (nao nml_teste_tem_diagnostico(resultado_propriedade, "NML-SEM-003")): {
+        exibir_linha("FALHA: propriedade duplicada.");
+        retornar 44;
+    };
+
+    var documento_tipo_desconhecido: NmlResult = nml_analisar(
+        "nml raiz(t): { texto(x, tipo_inexistente): \"valor\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_tipo_desconhecido, "NML-TYP-005")): {
+        exibir_linha("FALHA: tipo desconhecido.");
+        retornar 45;
+    };
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
