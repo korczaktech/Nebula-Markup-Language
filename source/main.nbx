@@ -8514,10 +8514,11 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "    painel(cartao): {\n" +
         "      largura: 340dp;\n" +
         "      altura: 260dp;\n" +
-        "      preenchimento: 24dp;\n" +
+        "      preenchimento: 20dp;\n" +
         "      direcao: \"vertical\";\n" +
-        "      espacamento: 8dp;\n" +
+        "      espacamento: 6dp;\n" +
         "      cor_fundo: \"#17243A\";\n" +
+        "      alinhamento: \"inicio\";\n" +
         "      texto(marca): {\n" +
         "        cor_texto: \"#57D6FF\";\n" +
         "        texto: \"ZENITHOS\";\n" +
@@ -8536,7 +8537,7 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "      };\n" +
         "      painel(campo_usuario): {\n" +
         "        largura: \"100%\";\n" +
-        "        altura: 36dp;\n" +
+        "        altura: 32dp;\n" +
         "        preenchimento: 8dp;\n" +
         "        cor_fundo: \"#0B1020\";\n" +
         "        texto(placeholder_usuario): {\n" +
@@ -8560,10 +8561,13 @@ publico funcao nml_zenith_demo_executar() -> i64: {
         "      };\n" +
         "      botao(entrar): {\n" +
         "        largura: \"100%\";\n" +
-        "        altura: 40dp;\n" +
+        "        altura: 36dp;\n" +
         "        cor_fundo: \"#2F80ED\";\n" +
-        "        cor_texto: \"#FFFFFF\";\n" +
-        "        texto: \"ENTRAR\";\n" +
+        "        alinhamento: \"centro\";\n" +
+        "        texto(rotulo_entrar): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"ENTRAR\";\n" +
+        "        };\n" +
         "      };\n" +
         "    };\n" +
         "  };\n" +
