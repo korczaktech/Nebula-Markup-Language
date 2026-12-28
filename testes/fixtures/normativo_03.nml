@@ -1,0 +1,12 @@
+nml raiz(aceitacao_3): {
+painel(principal, objeto): {
+    titulo: "Painel";
+    visivel: verdadeiro;
+};
+
+texto(mensagem, texto): "Olá, mundo!";
+texto(resultado, expressao): { usuario.nome + " - " + usuario.id };
+lista(produtos, lista): ["teclado", "mouse"];
+configuracoes(configs): { principal: "padrao"; };
+configuracao(aplicacao, referencia): @configs.principal;
+};
