@@ -3181,8 +3181,8 @@ funcao nml_layout_medida(
     se (tamanho > 0 e nml_caractere_em_byte(especificacao, tamanho - 1) == '%'): {
         retornar (referencia * numero) / 100000;
     };
-    se (tamanho >= 2 and
-        nml_caractere_em_byte(especificacao, tamanho - 2) == 'p' and
+    se (tamanho >= 2 e
+        nml_caractere_em_byte(especificacao, tamanho - 2) == 'p' e
         nml_caractere_em_byte(especificacao, tamanho - 1) == 'x'): {
         se (density_milli == 0): { retornar numero; };
         retornar (numero * 1000) / density_milli;
@@ -3205,25 +3205,25 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
             "NML-LAY-003", "Elemento visual nao registrado: " + no.tag + "."
         )];
     };
-    se (no.direction != "vertical" e no.direction != "horizontal" and
+    se (no.direction != "vertical" e no.direction != "horizontal" e
         no.direction != "sobreposicao"): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-004", "Direcao de layout desconhecida."
         )];
     };
-    se (no.alignment != "inicio" e no.alignment != "centro" and
+    se (no.alignment != "inicio" e no.alignment != "centro" e
         no.alignment != "fim" e no.alignment != "esticar"): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-005", "Alinhamento desconhecido."
         )];
     };
-    se (no.distribution != "inicio" e no.distribution != "centro" and
+    se (no.distribution != "inicio" e no.distribution != "centro" e
         no.distribution != "fim" e no.distribution != "espaco_entre"): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-006", "Distribuicao desconhecida."
         )];
     };
-    se (nml_tamanho_bytes(no.width) > 64 ou nml_tamanho_bytes(no.height) > 64 or
+    se (nml_tamanho_bytes(no.width) > 64 ou nml_tamanho_bytes(no.height) > 64 ou
         nml_tamanho_bytes(no.margin) > 64 ou nml_tamanho_bytes(no.padding) > 64): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-007", "Especificacao de medida excede 64 bytes."
