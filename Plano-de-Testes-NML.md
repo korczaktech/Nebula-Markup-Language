@@ -145,3 +145,5 @@ A suíte da Fase 1 também carrega os exemplos normativos da documentação em `
 A suíte negativa cobre, entre outros pontos, raiz ausente ou duplicada, conteúdo fora da raiz, identificadores e propriedades duplicados, tipos incompatíveis ou desconhecidos, referências ausentes/ambíguas/fora de escopo, comparações encadeadas, operadores incompatíveis, divisão por zero, escapes inválidos, unidades desconhecidas, caminhos de recursos inseguros, importações ausentes/fora da raiz/cíclicas, bibliotecas e funções não registradas, ciclos de componentes e blocos de execução em handlers.
 
 O workflow instala Nebula pelo instalador oficial e compila o executor de testes da NML. A compilação C11 é exclusivamente o mecanismo de execução do harness de testes, não um backend de produto da NML.
+
+Os testes também verificam esquemas fechados (propriedade desconhecida como erro) e extensíveis (propriedade desconhecida como aviso sem invalidar o documento).
