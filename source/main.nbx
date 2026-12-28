@@ -15,8 +15,6 @@ importar runtime_texto(eh_espaco);
 importar runtime_texto(eh_digito_ascii);
 importar runtime_texto(eh_alfabetico);
 
-global variavel nml_arquivo_atual: texto = "<memoria>";
-
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
     retornar tamanho_bytes_texto(valor);
 };
@@ -229,7 +227,7 @@ publico funcao nml_diagnostic(
         severity = severity,
         phase = "analise",
         message = message,
-        file = nml_arquivo_atual,
+        file = "",
         line = line,
         column = column,
         end_line = line,
@@ -254,7 +252,7 @@ publico funcao nml_node(
         declared_type = declared_type,
         inferred_type = "",
         value = value,
-        file = nml_arquivo_atual,
+        file = "",
         children = children,
         line = line,
         column = column,
@@ -710,7 +708,6 @@ funcao nml_parser_novo(
     no.finish = final_token.finish;
     no.end_line = final_token.line;
     no.end_column = final_token.column + (final_token.finish - final_token.start);
-    no.file = nml_arquivo_atual;
     retornar no;
 };
 
@@ -1129,9 +1126,28 @@ funcao nml_validacao_tipo_conhecido(tipo: texto) -> booleano: {
 };
 
 funcao nml_validacao_hexadecimal(valor: car) -> booleano: {
-    retornar (valor >= '0' e valor <= '9') ou
-        (valor >= 'a' e valor <= 'f') ou
-        (valor >= 'A' e valor <= 'F');
+    retornar valor == '0' ou
+        valor == '1' ou
+        valor == '2' ou
+        valor == '3' ou
+        valor == '4' ou
+        valor == '5' ou
+        valor == '6' ou
+        valor == '7' ou
+        valor == '8' ou
+        valor == '9' ou
+        valor == 'a' ou
+        valor == 'b' ou
+        valor == 'c' ou
+        valor == 'd' ou
+        valor == 'e' ou
+        valor == 'f' ou
+        valor == 'A' ou
+        valor == 'B' ou
+        valor == 'C' ou
+        valor == 'D' ou
+        valor == 'E' ou
+        valor == 'F';
 };
 
 funcao nml_validacao_cor_valida(valor: texto) -> booleano: {
@@ -1524,19 +1540,23 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
                             var ativos_anteriores: lista_texto = nml_import_ativos;
                             nml_import_ativos = nml_import_ativos + [caminho_resolvido];
                             nml_import_visitados = nml_import_visitados + [caminho_resolvido];
-                            var arquivo_anterior: texto = nml_arquivo_atual;
-                            nml_arquivo_atual = caminho_resolvido;
                             var fonte_importada: texto = ler_arquivo(caminho_resolvido);
                             var documento_importado: NmlNode = nml_parser_analisar(fonte_importada);
                             se (nml_parser_falhou): {
-                                nml_import_diagnosticos = nml_import_diagnosticos + [nml_parser_diagnostico];
+                                var diagnostico_importado: NmlDiagnostic = nml_parser_diagnostico;
+                                diagnostico_importado.file = caminho_resolvido;
+                                nml_import_diagnosticos = nml_import_diagnosticos + [diagnostico_importado];
                             };
                             senao: {
-                                nml_import_diagnosticos = nml_import_diagnosticos + nml_validar(documento_importado);
+                                nml_arquivo_definir(documento_importado, caminho_resolvido);
+                                var diagnosticos_importados: lista_NmlDiagnostic = nml_diagnosticos_com_arquivo(
+                                    nml_validar(documento_importado),
+                                    caminho_resolvido
+                                );
+                                nml_import_diagnosticos = nml_import_diagnosticos + diagnosticos_importados;
                                 nml_import_processar(documento_importado, caminho_resolvido, raiz_permitida);
                             };
                             nml_import_ativos = ativos_anteriores;
-                            nml_arquivo_atual = arquivo_anterior;
                         };
                     };
                 };
@@ -1547,6 +1567,26 @@ funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_permitida: t
     para (filho_importacao em no.children): {
         nml_import_processar(filho_importacao, caminho_atual, raiz_permitida);
     };
+};
+
+funcao nml_arquivo_definir(no: NmlNode, caminho: texto) -> vazio: {
+    no.file = caminho;
+    para (filho_arquivo em no.children): {
+        nml_arquivo_definir(filho_arquivo, caminho);
+    };
+};
+
+funcao nml_diagnosticos_com_arquivo(
+    valores: lista_NmlDiagnostic,
+    caminho: texto
+) -> lista_NmlDiagnostic: {
+    var resultado: lista_NmlDiagnostic = [];
+    para (diagnostico_atual em valores): {
+        var diagnostico_com_fonte: NmlDiagnostic = diagnostico_atual;
+        diagnostico_com_fonte.file = caminho;
+        resultado = resultado + [diagnostico_com_fonte];
+    };
+    retornar resultado;
 };
 
 publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> NmlResult: {
@@ -1565,14 +1605,19 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
         retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_arquivo]);
     };
 
-    nml_arquivo_atual = arquivo_canonico;
     var fonte: texto = ler_arquivo(arquivo_canonico);
     var documento: NmlNode = nml_parser_analisar(fonte);
     se (nml_parser_falhou): {
-        retornar NmlResult(ok = falso, root = documento, diagnostics = [nml_parser_diagnostico]);
+        var diagnostico_fonte: NmlDiagnostic = nml_parser_diagnostico;
+        diagnostico_fonte.file = arquivo_canonico;
+        retornar NmlResult(ok = falso, root = documento, diagnostics = [diagnostico_fonte]);
     };
 
-    var diagnosticos: lista_NmlDiagnostic = nml_validar(documento);
+    nml_arquivo_definir(documento, arquivo_canonico);
+    var diagnosticos: lista_NmlDiagnostic = nml_diagnosticos_com_arquivo(
+        nml_validar(documento),
+        arquivo_canonico
+    );
     nml_import_diagnosticos = [];
     nml_import_ativos = [arquivo_canonico];
     nml_import_visitados = [arquivo_canonico];
