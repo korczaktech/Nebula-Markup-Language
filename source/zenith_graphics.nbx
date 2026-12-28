@@ -1,0 +1,17 @@
+// Adaptador NML para o ABI gráfico nativo do ZenithOS.
+// O backend C da Nebula substitui as chamadas graphics_* pelos helpers
+// que constroem os contratos ABI e executam as syscalls 15 e 16.
+publico funcao graphics_present(
+    largura: u64,
+    altura: u64,
+    stride: u64,
+    formato: u64,
+    pixels: lista_u64,
+    quantidade: u64
+) -> i64: {
+    retornar graphics_present(largura, altura, stride, formato, pixels, quantidade);
+};
+
+publico funcao graphics_info() -> lista_u64: {
+    retornar graphics_info();
+};
