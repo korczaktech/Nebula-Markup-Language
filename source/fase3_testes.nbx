@@ -7,6 +7,9 @@ importar biblioteca_padrao(nml_stdlib_registrar);
 importar runtime_texto(contem_texto);
 importar sistema(arquivo_existe_no_sistema);
 importar sistema(ler_arquivo);
+importar sistema(ResultadoExecucao);
+importar sistema(escrever_arquivo);
+importar sistema(escrever_arquivo_anexar);
 importar web(NmlWebFilesResult);
 importar web(nml_web_gerar_artefatos);
 importar stdlib_cores(NmlColorResult);
@@ -110,6 +113,17 @@ publico funcao principal() -> i64: {
     se (nao contem_texto(html_gerado, "<!doctype html>") ou
         nao contem_texto(css_gerado, "width:240px;")): {
         retornar 19;
+    };
+
+    var arquivo_base: ResultadoExecucao = escrever_arquivo(
+        "build/fase3-site/append-test.txt", "NML"
+    );
+    var arquivo_anexado: ResultadoExecucao = escrever_arquivo_anexar(
+        "build/fase3-site/append-test.txt", "-OK"
+    );
+    se (nao arquivo_base.ok ou nao arquivo_anexado.ok ou
+        ler_arquivo("build/fase3-site/append-test.txt") != "NML-OK"): {
+        retornar 25;
     };
 
     var css_inseguro: NmlWebResult = nml_web_converter_fonte(
