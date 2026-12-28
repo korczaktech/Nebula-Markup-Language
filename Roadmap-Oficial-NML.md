@@ -32,7 +32,7 @@ Critério: interpretar e validar documentos NML de acordo com a especificação.
 
 ## Fase 2 — Motor de interface nativa (33,33%)
 
-**Status: Etapa 1 concluída — 25% da Fase 2.** As etapas 2, 3 e 4 permanecem pendentes.
+**Status: Etapas 1 e 2 concluídas — 50% da Fase 2.** As etapas 3 e 4 permanecem pendentes.
 
 ### Etapa 1 — Fundação do runtime (25% da Fase 2)
 
@@ -49,7 +49,24 @@ Critério atendido: documentos semanticamente válidos são convertidos em árvo
 
 ### Etapa 2 — Elementos visuais e layout (25% da Fase 2)
 
-Pendente.
+**Status: Concluída — 100% da etapa (50% acumulado da Fase 2).**
+
+- catálogo inicial de elementos visuais nativos;
+- árvore visual derivada da IR;
+- conversão IR → modelo de layout;
+- geometria em milipontos lógicos, sem ponto flutuante;
+- dimensões dp, px e percentual;
+- dimensões automáticas e limites mínimo/máximo;
+- proporções para dimensões automáticas;
+- posições relativas por deslocamento x/y;
+- margens e preenchimentos uniformes;
+- fluxos horizontal, vertical e sobreposição;
+- alinhamento, distribuição e espaçamento;
+- propagação herdada de alinhamento e distribuição;
+- cálculo determinístico de caixas e coordenadas;
+- diagnósticos e testes LAY-001 a LAY-010.
+
+Critério atendido: a IR de uma interface pode ser convertida em uma árvore visual e receber geometria determinística para um viewport, independentemente de renderização gráfica.
 
 ### Etapa 3 — Reatividade e eventos (25% da Fase 2)
 
