@@ -1,0 +1,31 @@
+// Modulo oficial nml.texto.
+importar runtime_texto(tamanho_bytes_texto);
+importar runtime_texto(caractere_em_byte);
+importar runtime_texto(substituir_texto);
+importar runtime_texto(comeca_com);
+importar runtime_texto(contem_texto);
+
+publico funcao nml_texto_tamanho(valor: texto) -> u64: {
+    retornar tamanho_bytes_texto(valor);
+};
+
+publico funcao nml_texto_comeca_com(valor: texto, prefixo: texto) -> booleano: {
+    retornar comeca_com(valor, prefixo);
+};
+
+publico funcao nml_texto_contem(valor: texto, parte: texto) -> booleano: {
+    retornar contem_texto(valor, parte);
+};
+
+publico funcao nml_texto_substituir(valor: texto, origem: texto, destino: texto) -> texto: {
+    retornar substituir_texto(valor, origem, destino);
+};
+
+publico funcao nml_texto_escapar_html(valor: texto) -> texto: {
+    var seguro: texto = substituir_texto(valor, "&", "&amp;");
+    seguro = substituir_texto(seguro, "<", "&lt;");
+    seguro = substituir_texto(seguro, ">", "&gt;");
+    seguro = substituir_texto(seguro, "\"", "&quot;");
+    seguro = substituir_texto(seguro, "'", "&#39;");
+    retornar seguro;
+};
