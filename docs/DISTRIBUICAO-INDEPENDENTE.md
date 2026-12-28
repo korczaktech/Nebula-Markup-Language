@@ -41,3 +41,5 @@ O runtime NML já possui Signals, eventos, handlers e rasterização CPU. Ainda 
 ## Portabilidade
 
 A primeira distribuição automatizada é Linux x86_64. O adaptador ZenithOS é uma API de integração freestanding e não está incluído no binário Linux. ARM64 e outros sistemas operacionais exigem workflows e artefatos próprios.
+
+Preview estático no Linux: `nml preview app.nml app.nslir 1280 800 preview.ppm` gera o PPM e abre o visualizador padrão quando `xdg-open` está disponível.
