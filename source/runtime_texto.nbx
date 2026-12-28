@@ -53,7 +53,8 @@ publico funcao caractere_em_byte(valor: texto, indice: u64) -> car: {
 };
 
 publico funcao tamanho_texto(valor: texto) -> u64: {
-    retornar tamanho_texto(valor);
+    var caracteres: lista_car = caracteres_texto(valor);
+    retornar tamanho_lista_car(caracteres);
 };
 
 publico funcao caracteres_texto(valor: texto) -> lista_car: {
