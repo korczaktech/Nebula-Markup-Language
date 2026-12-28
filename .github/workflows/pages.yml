@@ -1,0 +1,57 @@
+name: NML - Build de site estatico (GitHub Pages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar NML
+        uses: actions/checkout@v4
+
+      - name: Instalar Nebula
+        run: |
+          curl -fsSl https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Validar gerador e documento
+        run: |
+          nebula check source/site_web_build.nbx
+          nebula check source/web.nbx
+
+      - name: Gerar site HTML5 e CSS
+        run: |
+          mkdir -p build/site
+          nebula emit-c source/site_web_build.nbx -o "$RUNNER_TEMP/nml-site-build.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nml-site-build.c" -o "$RUNNER_TEMP/nml-site-build" -lm
+          "$RUNNER_TEMP/nml-site-build"
+          test -s build/site/index.html
+          test -s build/site/nml.css
+          grep -q '<!doctype html>' build/site/index.html
+          grep -q 'nml.css' build/site/index.html
+
+      - name: Preparar artefato do GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publicar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
