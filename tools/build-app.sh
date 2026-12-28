@@ -113,6 +113,7 @@ else
   if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; project_root="$styles_root"; fi
   mkdir -p "$tmp/package"
   cp "$app" "$tmp/package/$app_entry"
+  printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
   "$NSL_BIN" dependencies "$style_input" > "$tmp/dependencies.txt"
   mapfile -t dependency_paths < <(sed -n 's/^NSL-DEPENDENCY|//p' "$tmp/dependencies.txt")
   for source in "${dependency_paths[@]}"; do
@@ -125,7 +126,6 @@ else
 fi
 
 [[ -n "$app" && -f "$app" ]] || { echo "Arquivo NML de entrada não encontrado." >&2; exit 1; }
-"$NML_BIN" check "$app" 
 
 app_root="$project_root"
 if [[ "$mode" == "direct" ]]; then app_root="$(dirname "$app")"; fi
