@@ -6280,6 +6280,11 @@ funcao nml_texto_de_u64(valor: u64) -> texto: {
 };
 
 
+publico estrutura NmlCliElementLookup: {
+    found: booleano,
+    next_id: u64;
+};
+
 funcao nml_cli_contar_argumentos(valores: lista_texto) -> u64: {
     var total: u64 = 0;
     para (valor em valores): { total = total + 1; };
@@ -6293,38 +6298,61 @@ funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -> vazio:
     };
 };
 
-funcao nml_cli_elementos_recursivo(no: NmlIRNode) -> vazio: {
+funcao nml_cli_emitir_elementos(no: NmlNode, id: u64) -> u64: {
+    var proximo: u64 = id + 1;
     se (no.kind == "element"): {
-        exibir_linha("NML-ELEMENT|" + texto_de_u64(no.id) + "|" + no.value + "|" + no.name);
+        exibir_linha("NML-ELEMENT|" + texto_de_u64(id) + "|" + no.value + "|" + no.name);
     };
-    para (filho em no.children): { nml_cli_elementos_recursivo(filho); };
+    para (filho em no.children): {
+        proximo = nml_cli_emitir_elementos(filho, proximo);
+    };
+    retornar proximo;
 };
 
-funcao nml_cli_documento(caminho: texto) -> NmlIRDocument: {
-    var resultado: NmlResult = nml_analisar_arquivo(caminho, ".");
-    se (nao resultado.ok): {
-        nml_cli_mostrar_diagnosticos(resultado.diagnostics);
-        retornar nml_ir_compilar_resultado(resultado);
+funcao nml_cli_buscar_elemento(no: NmlNode, procurado: u64, id: u64) -> NmlCliElementLookup: {
+    se (no.kind == "element" e id == procurado): {
+        retornar NmlCliElementLookup(found = verdadeiro, next_id = id + 1);
     };
-    retornar nml_ir_compilar_resultado(resultado);
+    var proximo: u64 = id + 1;
+    para (filho em no.children): {
+        var busca: NmlCliElementLookup = nml_cli_buscar_elemento(filho, procurado, proximo);
+        se (busca.found): { retornar busca; };
+        proximo = busca.next_id;
+    };
+    retornar NmlCliElementLookup(found = falso, next_id = proximo);
+};
+
+funcao nml_cli_documento(caminho: texto) -> NmlResult: {
+    se (nao arquivo_existe_no_sistema(caminho)): {
+        var diagnostico_arquivo: NmlDiagnostic = nml_diagnostic(
+            "NML-CLI-001", "erro", "Arquivo não encontrado: " + caminho, 1, 1
+        );
+        diagnostico_arquivo.file = caminho;
+        retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_arquivo]);
+    };
+    var resultado: NmlResult = nml_analisar(ler_arquivo(caminho));
+    se (nao resultado.ok): { nml_cli_mostrar_diagnosticos(resultado.diagnostics); };
+    retornar resultado;
 };
 
 funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     var total: u64 = nml_cli_contar_argumentos(argumentos);
     se (total == 2 e argumentos[0] == "check"): {
-        var documento: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        var documento: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento.ok): { retornar 1; };
-        exibir_linha("NML: documento validado; nós IR: " + texto_de_u64(documento.node_count));
+        var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+        se (nao ir.ok): { nml_cli_mostrar_diagnosticos(ir.diagnostics); retornar 1; };
+        exibir_linha("NML: documento validado; nós IR: " + texto_de_u64(ir.node_count));
         retornar 0;
     };
     se (total == 2 e argumentos[0] == "elements"): {
-        var documento_elementos: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        var documento_elementos: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_elementos.ok): { retornar 1; };
-        nml_cli_elementos_recursivo(documento_elementos.root);
+        nml_cli_emitir_elementos(documento_elementos.root, 1);
         retornar 0;
     };
     se (total == 3 e argumentos[0] == "style-check"): {
-        var documento_nml: NmlIRDocument = nml_cli_documento(argumentos[1]);
+        var documento_nml: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_nml.ok): { retornar 1; };
         var estilos: NmlExternalStyleParseResult = nml_external_style_desserializar(ler_arquivo(argumentos[2]));
         se (nao estilos.ok): {
@@ -6332,14 +6360,15 @@ funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
             retornar 1;
         };
         para (no_estilo em estilos.document.nodes): {
-            var elemento: NmlIRLookup = nml_ir_buscar_no(documento_nml.root, no_estilo.element_id);
-            se (nao elemento.found ou elemento.node.kind != "element"): {
+            var elemento: NmlCliElementLookup = nml_cli_buscar_elemento(
+                documento_nml.root, no_estilo.element_id, 1
+            );
+            se (nao elemento.found): {
                 exibir_linha("NINT-ID-001: element_id " + texto_de_u64(no_estilo.element_id) +
                     " não identifica um elemento NML em " + argumentos[1]);
                 retornar 1;
             };
         };
-        exibir_linha("NML: Style-IR validada; referências resolvidas.");
         retornar 0;
     };
     exibir_linha("NML CLI: check <arquivo.nml> | elements <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir>");
