@@ -3251,7 +3251,7 @@ publico funcao nml_reactive_sinal_criar(
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-005", "Contexto somente leitura nao permite criar Signals.")]);
     };
-    se (id == 0 ou nome == "" ou nml_reactive_buscar_sinal(contexto, id).found):
+    se (id == 0 ou nome == "" ou nml_reactive_buscar_sinal(contexto, id).found): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal exige ID unico e nome nao vazio.")]);
     };
@@ -3276,7 +3276,7 @@ publico funcao nml_reactive_propriedade_registrar(
     valor_inicial: texto
 ) -> NmlReactiveResult: {
     se (contexto.lifecycle != "active" ou contexto.read_only ou
-        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)):
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)): {
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Propriedade exige elemento ativo no runtime.")]);
     };
