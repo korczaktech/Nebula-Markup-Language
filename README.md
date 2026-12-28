@@ -23,6 +23,7 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Arquitetura técnica](Arquitetura-Tecnica-NML.md) | Camadas e estratégia de implementação |
 | [Diagnósticos e validação](Diagnosticos-e-Validacao-NML.md) | Códigos de erro e recuperação |
 | [Plano de testes](Plano-de-Testes-NML.md) | Casos e critérios por fase |
+| [Reatividade e eventos](Reatividade-e-Eventos-NML.md) | Signals, dependências, ciclo de atualização e handlers |
 | [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
 
 ## Implementação
@@ -39,7 +40,7 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização, além de limites de entrada e AST.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar` e `nml_reactive_descartar`.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_ler`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar` e `nml_reactive_descartar`.
 
 As Etapas 1, 2 e 3 da Fase 2 implementam a IR e o runtime declarativo, a árvore visual com layout determinístico, Signals, estados, dependências reativas, eventos, handlers, atualização incremental e ciclo de vida dos recursos reativos. A Etapa 4 permanece responsável pela renderização gráfica nativa e integração com ZenithOS.
 
