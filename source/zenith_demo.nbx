@@ -1,0 +1,158 @@
+importar main(NmlResult);
+importar main(NmlIRDocument);
+importar main(NmlRuntimeResult);
+importar main(NmlReactiveResult);
+importar main(NmlLayoutResult);
+importar main(NmlLayoutViewport);
+importar main(NmlGraphicsResult);
+importar main(NmlGraphicsContext);
+importar main(NmlGraphicsPresentResult);
+importar main(NmlGraphicsInputResult);
+importar main(NmlReactiveContext);
+importar main(nml_analisar);
+importar main(nml_ir_compilar_resultado);
+importar main(nml_runtime_criar);
+importar main(nml_runtime_preparar);
+importar main(nml_reactive_contexto_criar);
+importar main(nml_reactive_sinal_criar);
+importar main(nml_reactive_propriedade_registrar);
+importar main(nml_reactive_dependencia_adicionar);
+importar main(nml_reactive_handler_registrar);
+importar main(nml_reactive_atualizar);
+importar main(nml_layout_calcular_ir);
+importar main(nml_graphics_superficie_criar);
+importar main(nml_graphics_renderizar);
+importar main(nml_graphics_backend_iniciar_zenithos);
+importar main(nml_graphics_backend_apresentar);
+importar main(nml_graphics_backend_entrada_zenithos);
+importar main(nml_graphics_renderizar_reativo);
+importar zenith_graphics(graphics_info);
+importar zenith_graphics(graphics_yield);
+
+publico funcao principal() -> i64: {
+    var informacoes: lista_u64 = graphics_info();
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0): {
+        retornar -1;
+    };
+
+    var documento: texto =
+        "nml raiz(demo): {\n" +
+        "  janela(principal): {\n" +
+        "    largura: 320dp;\n" +
+        "    altura: 200dp;\n" +
+        "    preenchimento: 16dp;\n" +
+        "    direcao: \"vertical\";\n" +
+        "    cor_fundo: \"#10131C\";\n" +
+        "    painel(cabecalho): {\n" +
+        "      largura: 288dp;\n" +
+        "      altura: 56dp;\n" +
+        "      preenchimento: 8dp;\n" +
+        "      cor_fundo: \"#26364A\";\n" +
+        "      texto(status): \"NML NATIVA\";\n" +
+        "    };\n" +
+        "    botao(acao): {\n" +
+        "      largura: 180dp;\n" +
+        "      altura: 48dp;\n" +
+        "      margem: 8dp;\n" +
+        "      preenchimento: 8dp;\n" +
+        "      cor_fundo: \"#2F80ED\";\n" +
+        "      cor_texto: \"#FFFFFF\";\n" +
+        "      texto: \"CLIQUE OU ENTER\";\n" +
+        "    };\n" +
+        "  };\n" +
+        "};";
+
+    var analise: NmlResult = nml_analisar(documento);
+    se (nao analise.ok): { retornar -2; };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(analise);
+    se (nao ir.ok): { retornar -3; };
+
+    var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "zenith-demo");
+    se (nao runtime.ok): { retornar -4; };
+    var runtime_pronto: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
+    se (nao runtime_pronto.ok): { retornar -5; };
+
+    var layout: NmlLayoutResult = nml_layout_calcular_ir(
+        ir, NmlLayoutViewport(
+            width = informacoes[1], height = informacoes[2], density_milli = 1000
+        )
+    );
+    se (nao layout.ok): { retornar -6; };
+
+    var id_texto: u64 = layout.root.children[0].children[0].children[0].id;
+    var id_botao: u64 = layout.root.children[0].children[1].id;
+    se (id_texto == 0 ou id_botao == 0): { retornar -7; };
+
+    var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(
+        runtime_pronto.instance
+    );
+    se (nao reatividade.ok): { retornar -8; };
+    var sinal: NmlReactiveResult = nml_reactive_sinal_criar(
+        reatividade.context, 1, "status", "NML NATIVA"
+    );
+    se (nao sinal.ok): { retornar -9; };
+    var propriedade: NmlReactiveResult = nml_reactive_propriedade_registrar(
+        sinal.context, id_texto, "texto", "NML NATIVA"
+    );
+    se (nao propriedade.ok): { retornar -10; };
+    var dependencia: NmlReactiveResult = nml_reactive_dependencia_adicionar(
+        propriedade.context, 1, 0, id_texto, "texto"
+    );
+    se (nao dependencia.ok): { retornar -11; };
+    var clique: NmlReactiveResult = nml_reactive_handler_registrar(
+        dependencia.context, id_botao, "clique", "definir_sinal", 1,
+        "CLIQUE RECEBIDO"
+    );
+    se (nao clique.ok): { retornar -12; };
+    var teclado: NmlReactiveResult = nml_reactive_handler_registrar(
+        clique.context, id_botao, "tecla", "definir_sinal", 1,
+        "TECLA RECEBIDA"
+    );
+    se (nao teclado.ok): { retornar -13; };
+
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        informacoes[1], informacoes[2], informacoes[1], informacoes[2],
+        "#10131C"
+    );
+    se (nao superficie.ok): { retornar -14; };
+    var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        superficie.context
+    );
+    se (nao backend.ok): { retornar -15; };
+    var render: NmlGraphicsResult = nml_graphics_renderizar(layout, backend.context);
+    se (nao render.ok): { retornar -16; };
+    var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
+        render.context
+    );
+    se (nao apresentacao.ok): { retornar -17; };
+
+    var contexto_grafico: NmlGraphicsContext = render.context;
+    var contexto_reativo: NmlReactiveContext = teclado.context;
+    enquanto (verdadeiro): {
+        var entrada: NmlGraphicsInputResult = nml_graphics_backend_entrada_zenithos(
+            layout, contexto_grafico, contexto_reativo, id_botao
+        );
+        se (entrada.ok): {
+            se (entrada.target_element_id != 0): {
+                var atualizado: NmlReactiveResult = nml_reactive_atualizar(
+                    entrada.context
+                );
+                se (atualizado.ok): {
+                    var novo_frame: NmlGraphicsResult = nml_graphics_renderizar_reativo(
+                        layout, contexto_grafico, atualizado.context
+                    );
+                    se (novo_frame.ok): {
+                        contexto_grafico = novo_frame.context;
+                        var nova_apresentacao: NmlGraphicsPresentResult =
+                            nml_graphics_backend_apresentar(contexto_grafico);
+                    };
+                    contexto_reativo = atualizado.context;
+                };
+            } senao: {
+                contexto_reativo = entrada.context;
+            };
+        };
+        graphics_yield();
+    };
+    retornar 0;
+};
