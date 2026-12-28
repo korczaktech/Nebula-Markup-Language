@@ -80,6 +80,29 @@ done
 [[ "$compiled" -gt 0 ]] || { echo "Nenhum estilo foi aplicado. Verifique o nome do estilo e os seletores NSL." >&2; exit 1; }
 python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
 "$NML_BIN" style-check "$app" "$tmp/package/app.nslir"
+"$NML_BIN" render "$app" "$tmp/package/app.nslir" "$width" "$height" > "$tmp/package/preview.ppm"
+grep -q '^P3cp "$styles" "$tmp/package/theme.nsl"
+python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" <<'PY'
+import json, sys
+from pathlib import Path
+target, style, theme, width, height, orientation, density, count = sys.argv[1:]
+Path(target).write_text(json.dumps({
+  "format": "NML-APP",
+  "version": 1,
+  "nml": "app.nml",
+  "nsl": "theme.nsl",
+  "style_ir": "app.nslir",
+  "style_ir_version": 2,
+  "default_style": style,
+  "theme": None if theme == "-" else theme,
+  "viewport": {"width": int(width), "height": int(height), "orientation": orientation, "density_milli": int(density)},
+  "styled_elements": int(count)
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+PY
+mkdir -p "$(dirname "$output")"
+tar -czf "$output" -C "$tmp/package" .
+echo "NML: aplicação compilada e validada: $output ($compiled elemento(s) estilizado(s))."
+ "$tmp/package/preview.ppm"
 
 cp "$app" "$tmp/package/app.nml"
 cp "$styles" "$tmp/package/theme.nsl"
