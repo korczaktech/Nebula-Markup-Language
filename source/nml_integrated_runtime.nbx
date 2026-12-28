@@ -12,6 +12,7 @@ importar nml_main(NmlGraphicsResult);
 importar nml_main(NmlDiagnostic);
 importar nml_main(nml_reactive_atualizar);
 importar nml_main(nml_reactive_descartar);
+importar nml_main(nml_layout_calcular_ir);
 importar nml_main(nml_layout_calcular_ir_com_estilos);
 importar nml_main(nml_graphics_layout_reativo);
 importar nml_main(nml_graphics_renderizar);
@@ -35,8 +36,7 @@ publico funcao nml_integrated_frame(
     force_full_redraw: booleano
 ) -> NmlIntegratedFrameResult: {
     se (runtime.lifecycle != "prepared" ou reactive.lifecycle != "active" ou
-        reactive.context_id != runtime.context_id ou graphics.lifecycle != "active" ou
-        style_ir_v2 == ""): {
+        reactive.context_id != runtime.context_id ou graphics.lifecycle != "active"): {
         retornar NmlIntegratedFrameResult(
             ok = falso, reactive = reactive,
             layout = NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(), diagnostics = []),
@@ -55,9 +55,17 @@ publico funcao nml_integrated_frame(
         ok = verdadeiro, root = runtime.root,
         node_count = runtime.node_count, diagnostics = []
     );
-    var layout: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
-        documento, viewport, style_ir_v2
+    var layout: NmlLayoutResult = NmlLayoutResult(
+        ok = falso, root = nml_layout_box_vazio(), diagnostics = []
     );
+    se (style_ir_v2 == ""): {
+        // NML continua renderizável sem NSL: usa o layout padrão da própria NML.
+        layout = nml_layout_calcular_ir(documento, viewport);
+    }; senao: {
+        layout = nml_layout_calcular_ir_com_estilos(
+            documento, viewport, style_ir_v2
+        );
+    };
     se (nao layout.ok): {
         retornar NmlIntegratedFrameResult(
             ok = falso, reactive = ciclo.context, layout = layout,
