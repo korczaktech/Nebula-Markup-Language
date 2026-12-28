@@ -55,5 +55,5 @@ jobs:
           nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nml-fase1.c" -o "$RUNNER_TEMP/nml-fase1" -lm
           saida="$("$RUNNER_TEMP/nml-fase1" 2>&1)"
-          printf '%s\\n' "$saida"
+          printf '%s\n' "$saida"
           test "$saida" = "NML_FASE1_TESTES_OK"
