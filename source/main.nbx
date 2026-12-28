@@ -4395,7 +4395,7 @@ funcao principal() -> i32: {
         retornar 34;
     };
 
-    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \"aspas\"\"; };";
+    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \\\"aspas\\\"\"; };";
     se (nao nml_documento_valido(documento_escape_valido)): {
         exibir_linha("FALHA: escape de aspas.");
         retornar 35;
