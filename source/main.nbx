@@ -2858,6 +2858,9 @@ funcao principal() -> i32: {
     );
     se (nao nml_teste_tem_diagnostico(documento_parametro_ausente, "NML-SEM-009")): {
         exibir_linha("FALHA: parametro obrigatorio ausente.");
+        para (diagnostico_parametro em documento_parametro_ausente.diagnostics): {
+            exibir_linha(diagnostico_parametro.code + ": " + diagnostico_parametro.message);
+        };
         retornar 67;
     };
 
