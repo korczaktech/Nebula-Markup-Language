@@ -1,3 +1,5 @@
+importar main(nml_registrar_biblioteca);
+
 // Biblioteca padrao oficial da NML.
 // Este modulo nao depende de backend grafico nem de recursos web.
 publico estrutura NmlStdlibModule: {
@@ -55,4 +57,12 @@ funcao nml_stdlib_descricao(nome: texto) -> texto: {
         caso "nml.web": { retornar "Conversao explicita de NML para HTML5 e CSS estaticos."; };
         padrao: { retornar ""; };
     };
+};
+
+publico funcao nml_stdlib_registrar() -> vazio: {
+    nml_registrar_biblioteca("nml.core");
+    nml_registrar_biblioteca("nml.texto");
+    nml_registrar_biblioteca("nml.cores");
+    nml_registrar_biblioteca("nml.recursos");
+    nml_registrar_biblioteca("nml.web");
 };
