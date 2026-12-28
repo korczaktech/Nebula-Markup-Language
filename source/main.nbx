@@ -2434,6 +2434,62 @@ funcao principal() -> i32: {
         retornar 48;
     };
 
+    nml_registrar_funcao("confirmar");
+    nml_registrar_funcao("atualizar_nome");
+    nml_registrar_funcao("destacar_campo");
+    nml_registrar_funcao("validar_nome");
+    nml_registrar_funcao("validar_email");
+    nml_registrar_funcao("registrar_usuario");
+    nml_registrar_biblioteca("nml.ui");
+
+    var exemplos_normativos: lista_texto = [
+        "testes/fixtures/normativo_00.nml",
+        "testes/fixtures/normativo_01.nml",
+        "testes/fixtures/normativo_03.nml",
+        "testes/fixtures/normativo_04.nml",
+        "testes/fixtures/normativo_05.nml",
+        "testes/fixtures/normativo_06.nml",
+        "testes/fixtures/normativo_07.nml",
+        "testes/fixtures/normativo_08.nml",
+        "testes/fixtures/normativo_09.nml",
+        "testes/fixtures/normativo_10.nml",
+        "testes/fixtures/normativo_11.nml",
+        "testes/fixtures/normativo_12.nml",
+        "testes/fixtures/normativo_13.nml",
+        "testes/fixtures/normativo_15.nml",
+        "testes/fixtures/normativo_16.nml",
+        "testes/fixtures/normativo_17.nml",
+        "testes/fixtures/normativo_18.nml",
+        "testes/fixtures/normativo_19.nml"
+    ];
+    para (caminho_exemplo em exemplos_normativos): {
+        var resultado_exemplo: NmlResult = nml_analisar_arquivo(
+            caminho_exemplo,
+            "testes/fixtures"
+        );
+        se (nao resultado_exemplo.ok): {
+            exibir_linha("FALHA: exemplo normativo " + caminho_exemplo);
+            para (diagnostico_exemplo em resultado_exemplo.diagnostics): {
+                exibir_linha(diagnostico_exemplo.code + ": " + diagnostico_exemplo.message);
+            };
+            retornar 49;
+        };
+    };
+
+    var resultado_exemplo_importacao: NmlResult = nml_analisar(
+        ler_arquivo("testes/fixtures/normativo_14.nml")
+    );
+    se (nao resultado_exemplo_importacao.ok): {
+        exibir_linha("FALHA: exemplo normativo de importacoes.");
+        para (diagnostico_exemplo_importacao em resultado_exemplo_importacao.diagnostics): {
+            exibir_linha(diagnostico_exemplo_importacao.code + ": " + diagnostico_exemplo_importacao.message);
+        };
+        retornar 50;
+    };
+
+    nml_limpar_funcoes_registradas();
+    nml_limpar_bibliotecas_registradas();
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
