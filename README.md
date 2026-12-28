@@ -27,6 +27,8 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Renderização nativa e ZenithOS](Renderizacao-Nativa-e-ZenithOS-NML.md) | Rasterização, recursos, entrada e ABI de framebuffer |
 | [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
 | [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md) | APIs oficiais e conversão estática opcional |
+| [Changelog](CHANGELOG.md) | Histórico da versão inicial 1.0.0 |
+| [Versão](VERSION) | Versão da biblioteca padrão |
 
 ## Implementação
 
@@ -80,6 +82,7 @@ Entregas em módulos Nebula separados:
 - `source/stdlib_recursos.nbx`: resolução de recursos locais confinada à raiz autorizada;
 - `source/web.nbx`: conversão estática explícita para HTML5/CSS e gravação de `index.html` + `nml.css`;
 - `source/fase3_testes.nbx`: testes automatizados da biblioteca e conversor;
+- `source/site_web_build.nbx` e `.github/workflows/pages.yml`: build e publicação manual do site estático;
 - `examples/site_web.nml`: exemplo de documento preparado para GitHub Pages.
 
 A documentação completa está em [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md). O workflow manual [pages.yml](.github/workflows/pages.yml) gera e publica o exemplo no GitHub Pages após habilitar a fonte **GitHub Actions** em Settings → Pages. O conversor exige `importar(web): { biblioteca: "nml.web"; };` e uma declaração `conversao(... destino: "html" ...)`. Expressões e recursos sem equivalência estática são rejeitados; o renderer nativo não chama o conversor.
