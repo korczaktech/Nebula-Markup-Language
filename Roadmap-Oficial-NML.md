@@ -49,28 +49,31 @@ Critério atendido: documentos semanticamente válidos são convertidos em árvo
 
 ### Etapa 2 — Elementos visuais e layout (25% da Fase 2)
 
-**Status: Concluída — 100% da etapa (50% acumulado da Fase 2).**
+**Status: Concluída — 100% da etapa (50% acumulado da Fase 2).** Implementação reforçada e validada em 28/12/2026; GitHub Actions run #318 executou a análise semântica, gerou o executor e terminou com \`NML_TESTES_OK\`.
 
-- catálogo inicial de elementos visuais nativos;
-- árvore visual derivada da IR;
-- conversão IR → modelo de layout;
-- geometria em milipontos lógicos, sem ponto flutuante;
-- dimensões dp, px e percentual;
-- dimensões automáticas e limites mínimo/máximo;
-- proporções para dimensões automáticas;
-- posições relativas por deslocamento x/y;
-- margens e preenchimentos uniformes;
+- catálogo inicial com 15 elementos visuais nativos;
+- árvore visual derivada da IR, preservando hierarquia, ordem e todos os elementos do primeiro nível;
+- conversão IR → modelo de layout com preservação de todas as propriedades visuais;
+- validação de identidade única, relações pai-filho e profundidade máxima de 512 níveis;
+- geometria inteira em milipontos lógicos, sem ponto flutuante;
+- dimensões dp, px e percentuais, com precisão de até três casas decimais;
+- dimensões automáticas por medição intrínseca da árvore;
+- limites mínimo/máximo, com diagnóstico para intervalos inconsistentes;
+- proporção numérica sem unidade, resolvida nos dois sentidos quando uma dimensão é automática;
+- margens e preenchimentos uniformes, inclusive percentuais;
+- espaçamento entre filhos e referências percentuais relativas ao container;
+- deslocamentos locais x/y, inclusive percentuais relativos à área interna do pai;
 - fluxos horizontal, vertical e sobreposição;
-- alinhamento, distribuição e espaçamento;
-- propagação herdada de alinhamento, distribuição e espaçamento;
-- cálculo determinístico de caixas e coordenadas;
-- suporte a múltiplos elementos visuais no nível da raiz do documento;
-- validação de unidades e proporções, com rejeição de especificações inválidas;
-- cálculo de dimensões automáticas pela medição intrínseca da árvore;
-- proteção contra underflow quando margem/preenchimento excedem a caixa disponível;
-- diagnósticos e testes LAY-001 a LAY-016.
+- alinhamento início, centro, fim e esticar;
+- distribuição início, centro, fim e espaço entre;
+- herança de alinhamento, distribuição e espaçamento, preservando valores explícitos;
+- esticamento que respeita limites mínimo/máximo dos filhos;
+- cálculo determinístico de caixas, áreas de conteúdo e coordenadas;
+- aritmética limitada e protegida contra overflow/underflow, com diagnósticos NML-LAY-010 e NML-LAY-011;
+- diagnósticos NML-LAY-001 a NML-LAY-011;
+- suíte de conformidade ampliada de LAY-001 a LAY-030.
 
-Critério atendido: a IR de uma interface pode ser convertida em uma árvore visual e receber geometria determinística para um viewport, independentemente de renderização gráfica.
+Critério atendido: a IR de uma interface é convertida em uma árvore visual e recebe geometria determinística completa para o viewport informado, independentemente de renderização gráfica. A etapa não rasteriza pixels nem calcula métricas reais de glifos; também não implementa rolagem efetiva ou breakpoints responsivos, que permanecem fora de seu escopo. O C11 é usado exclusivamente como harness de execução dos testes, nunca como backend ou renderer de produto da NML.
 
 ### Etapa 3 — Reatividade e eventos (25% da Fase 2)
 
