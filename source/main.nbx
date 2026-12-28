@@ -3465,6 +3465,16 @@ publico funcao nml_reactive_sinal_ler(
             context = contexto, diagnostics = []
         );
     };
+    para (existente em contexto.dependencies): {
+        se (existente.lifecycle == "active" e existente.source_signal_id == id e
+            existente.target_element_id == elemento_observador e
+            existente.property_name == propriedade_observada): {
+            retornar NmlReactiveReadResult(
+                ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+                context = contexto, diagnostics = []
+            );
+        };
+    };
     var dependencia: NmlReactiveResult = nml_reactive_dependencia_adicionar(
         contexto, id, 0, elemento_observador, propriedade_observada
     );
@@ -6399,8 +6409,12 @@ funcao principal() -> i32: {
     var leitura_signal: NmlReactiveReadResult = nml_reactive_sinal_ler(
         dependencia_signal.context, 1, 6, "conteudo"
     );
-    var dependencia_propriedade: NmlReactiveContext = leitura_signal.context;
-    se (nao dependencia_signal.ok ou nao leitura_signal.ok ou leitura_signal.value != "0"): {
+    var leitura_repetida: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        leitura_signal.context, 1, 6, "conteudo"
+    );
+    var dependencia_propriedade: NmlReactiveContext = leitura_repetida.context;
+    se (nao dependencia_signal.ok ou nao leitura_signal.ok ou
+        nao leitura_repetida.ok ou leitura_signal.value != "0"): {
         exibir_linha("FALHA: leitura nao registrou dependencia reativa.");
         retornar 142;
     };
