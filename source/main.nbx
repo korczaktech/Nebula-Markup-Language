@@ -4518,6 +4518,78 @@ funcao principal() -> i32: {
         retornar 101;
     };
 
+    // Testes LAY-001 a LAY-010: modelo visual e geometria deterministica.
+    var documento_layout: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "janela(principal): {" +
+        "largura: 800dp;" +
+        "altura: 600dp;" +
+        "coluna(conteudo): {" +
+        "espacamento: 10dp;" +
+        "alinhamento: \"centro\";" +
+        "texto(titulo): \"NML\";" +
+        "botao(acao): { largura: 50%; altura: 40dp; };" +
+        "};" +
+        "};" +
+        "};"
+    );
+    var documento_layout_ir: NmlIRDocument = nml_ir_compilar_resultado(documento_layout);
+    var viewport_layout: NmlLayoutViewport = NmlLayoutViewport(
+        width = 800000, height = 600000, density_milli = 1000
+    );
+    var layout_resultado: NmlLayoutResult = nml_layout_calcular_ir(
+        documento_layout_ir, viewport_layout
+    );
+    se (nao documento_layout_ir.ok ou nao layout_resultado.ok or
+        layout_resultado.root.width != 800000 or
+        layout_resultado.root.height != 600000 or
+        nml_ir_contar_filhos(layout_resultado.root.children) != 1): {
+        exibir_linha("FALHA: integracao IR, viewport e geometria de layout.");
+        retornar 109;
+    };
+    var layout_repetido: NmlLayoutResult = nml_layout_calcular_ir(
+        documento_layout_ir, viewport_layout
+    );
+    se (nao layout_repetido.ok ou
+        layout_repetido.root.children[0].x != layout_resultado.root.children[0].x or
+        layout_repetido.root.children[0].y != layout_resultado.root.children[0].y or
+        layout_repetido.root.children[0].width != layout_resultado.root.children[0].width): {
+        exibir_linha("FALHA: layout nao deterministico.");
+        retornar 110;
+    };
+    se (nml_layout_elemento_visual("botao") == falso ou
+        nml_layout_elemento_visual("coluna") == falso or
+        nml_layout_elemento_visual("tag_inexistente")): {
+        exibir_linha("FALHA: catalogo de elementos visuais.");
+        retornar 111;
+    };
+    var viewport_layout_invalido: NmlLayoutResult = nml_layout_calcular(
+        nml_layout_no_vazio(),
+        NmlLayoutViewport(width = 0, height = 600000, density_milli = 1000)
+    );
+    se (viewport_layout_invalido.ok ou
+        viewport_layout_invalido.diagnostics[0].code != "NML-LAY-008"): {
+        exibir_linha("FALHA: viewport invalido.");
+        retornar 112;
+    };
+    var layout_tag_invalida: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "tag_inexistente", name = "x",
+        width = "automatico", height = "automatico",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio",
+        distribution = "inicio", children = []
+    );
+    var layout_tag_rejeitada: NmlLayoutResult = nml_layout_calcular(
+        layout_tag_invalida, viewport_layout
+    );
+    se (layout_tag_rejeitada.ok ou
+        layout_tag_rejeitada.diagnostics[0].code != "NML-LAY-003"): {
+        exibir_linha("FALHA: elemento fora do catalogo visual.");
+        retornar 113;
+    };
+
     exibir_linha("NML_TESTES_OK");
     retornar 0;
 };
