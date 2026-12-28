@@ -1,0 +1,32 @@
+nml raiz(demo): {
+    janela(principal): {
+        largura: 160dp;
+        altura: 96dp;
+        preenchimento: 8dp;
+        direcao: "vertical";
+        cor_fundo: "#18212F";
+        painel(cabecalho): {
+            largura: 144dp;
+            altura: 20dp;
+            preenchimento: 2dp;
+            cor_fundo: "#26364A";
+            texto(titulo): "NML NATIVA";
+        };
+        botao(acao): {
+            largura: 80dp;
+            altura: 24dp;
+            margem: 4dp;
+            preenchimento: 3dp;
+            cor_fundo: "#2F80ED";
+            cor_borda: "#FFFFFF";
+            largura_borda: 1dp;
+            cor_texto: "#FFFFFF";
+            texto: "ABRIR";
+        };
+        imagem(icone): {
+            largura: 8dp;
+            altura: 8dp;
+            recurso: "icone-demo";
+        };
+    };
+};
