@@ -1942,6 +1942,36 @@ funcao principal() -> i32: {
         retornar 10;
     };
 
+    var documento_referencia_ausente: texto = "nml raiz(t): {" +
+        "texto(destino, expressao): { @inexistente };" +
+        "};";
+    var resultado_referencia_ausente: NmlResult = nml_analisar(documento_referencia_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia_ausente, "NML-REF-001")): {
+        exibir_linha("FALHA: referencia ausente.");
+        retornar 26;
+    };
+
+    var documento_membro_ausente: texto = "nml raiz(t): {" +
+        "painel(p): { texto(origem): \"ok\"; };" +
+        "texto(destino, expressao): { @p.nao_existe };" +
+        "};";
+    var resultado_membro_ausente: NmlResult = nml_analisar(documento_membro_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_membro_ausente, "NML-REF-004")): {
+        exibir_linha("FALHA: membro de referencia inexistente.");
+        retornar 27;
+    };
+
+    var documento_referencia_ambigua: texto = "nml raiz(t): {" +
+        "texto(alvo): \"A\";" +
+        "texto(alvo): \"B\";" +
+        "texto(destino, expressao): { @alvo };" +
+        "};";
+    var resultado_referencia_ambigua: NmlResult = nml_analisar(documento_referencia_ambigua);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia_ambigua, "NML-REF-002")): {
+        exibir_linha("FALHA: referencia ambigua.");
+        retornar 28;
+    };
+
     var documento_precedencia: texto = "nml raiz(t): {" +
         "expressao(valor, expressao): { 1 + 2 * 3 };" +
         "};";
