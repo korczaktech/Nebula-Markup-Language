@@ -1,0 +1,32 @@
+nml raiz(contador): {
+    versao(unico): "1.0.0";
+
+    janela(principal): {
+        titulo: "Contador";
+        largura: 360dp;
+        altura: 640dp;
+
+        signal(contador): {
+            inicial: 0;
+        };
+
+        coluna(conteudo): {
+            espacamento: 16dp;
+            alinhamento: "centro";
+
+            texto(titulo): "Contador NML";
+            texto(valor): { contador.valor };
+
+            botao(incrementar): {
+                texto(rotulo): "Adicionar";
+                ao_clicar: {
+                    contador.valor = contador.valor + 1;
+                };
+            };
+
+            se(contador.valor > 5): {
+                texto(aviso): "Você passou de cinco.";
+            };
+        };
+    };
+};
