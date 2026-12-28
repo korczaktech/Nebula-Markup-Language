@@ -2475,13 +2475,27 @@ publico estrutura NmlIRLookup: {
     node: NmlIRNode;
 };
 
+publico estrutura NmlRuntimeElement: {
+    id: u64,
+    parent_id: u64,
+    name: texto,
+    tag: texto,
+    lifecycle: texto;
+};
+
+publico estrutura NmlRuntimeElementLookup: {
+    found: booleano,
+    element: NmlRuntimeElement;
+};
+
 publico estrutura NmlRuntimeInstance: {
     context_id: texto,
     generation: u64,
     lifecycle: texto,
     source_file: texto,
     node_count: u64,
-    root: NmlIRNode;
+    root: NmlIRNode,
+    elements: lista_NmlRuntimeElement;
 };
 
 publico estrutura NmlRuntimeResult: {
@@ -2807,6 +2821,56 @@ publico funcao nml_ir_buscar_propriedade(
     retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
 };
 
+
+funcao nml_runtime_coletar_elementos(raiz: NmlIRNode) -> lista_NmlRuntimeElement: {
+    var resultado: lista_NmlRuntimeElement = [];
+    se (raiz.kind == "element"): {
+        resultado = resultado + [NmlRuntimeElement(
+            id = raiz.id,
+            parent_id = raiz.parent_id,
+            name = raiz.name,
+            tag = raiz.value,
+            lifecycle = "created"
+        )];
+    };
+    para (filho_runtime em raiz.children): {
+        resultado = resultado + nml_runtime_coletar_elementos(filho_runtime);
+    };
+    retornar resultado;
+};
+
+funcao nml_runtime_elementos_com_estado(
+    elementos: lista_NmlRuntimeElement,
+    estado: texto
+) -> lista_NmlRuntimeElement: {
+    var resultado: lista_NmlRuntimeElement = [];
+    para (elemento_runtime em elementos): {
+        resultado = resultado + [NmlRuntimeElement(
+            id = elemento_runtime.id,
+            parent_id = elemento_runtime.parent_id,
+            name = elemento_runtime.name,
+            tag = elemento_runtime.tag,
+            lifecycle = estado
+        )];
+    };
+    retornar resultado;
+};
+
+publico funcao nml_runtime_buscar_elemento(
+    instancia: NmlRuntimeInstance,
+    id: u64
+) -> NmlRuntimeElementLookup: {
+    para (elemento_runtime em instancia.elements): {
+        se (elemento_runtime.id == id): {
+            retornar NmlRuntimeElementLookup(found = verdadeiro, element = elemento_runtime);
+        };
+    };
+    retornar NmlRuntimeElementLookup(
+        found = falso,
+        element = NmlRuntimeElement(id = 0, parent_id = 0, name = "", tag = "", lifecycle = "invalid")
+    );
+};
+
 publico funcao nml_runtime_criar(
     documento: NmlIRDocument,
     identificador_contexto: texto
@@ -2816,7 +2880,7 @@ publico funcao nml_runtime_criar(
             ok = falso,
             instance = NmlRuntimeInstance(
                 context_id = "", generation = 0, lifecycle = "invalid",
-                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
             ),
             diagnostics = [nml_ir_diagnostico(
                 "NML-RT-001", "Contexto de runtime exige identificador nao vazio.", 1, 1
@@ -2861,7 +2925,8 @@ publico funcao nml_runtime_criar(
         instance = NmlRuntimeInstance(
             context_id = identificador_contexto, generation = 1, lifecycle = "created",
             source_file = documento.root.source_file,
-            node_count = documento.node_count, root = documento.root
+            node_count = documento.node_count, root = documento.root,
+            elements = nml_runtime_coletar_elementos(documento.root)
         ),
         diagnostics = []
     );
@@ -2893,6 +2958,7 @@ publico funcao nml_runtime_preparar(instancia: NmlRuntimeInstance) -> NmlRuntime
     };
     var preparada: NmlRuntimeInstance = instancia;
     preparada.lifecycle = "prepared";
+    preparada.elements = nml_runtime_elementos_com_estado(instancia.elements, "prepared");
     preparada.generation = preparada.generation + 1;
     retornar NmlRuntimeResult(ok = verdadeiro, instance = preparada, diagnostics = []);
 };
@@ -2904,6 +2970,7 @@ publico funcao nml_runtime_descartar(instancia: NmlRuntimeInstance) -> NmlRuntim
     var descartada: NmlRuntimeInstance = instancia;
     descartada.lifecycle = "disposed";
     descartada.generation = descartada.generation + 1;
+    descartada.elements = nml_runtime_elementos_com_estado(instancia.elements, "disposed");
     descartada.node_count = 0;
     descartada.root = nml_ir_no_vazio();
     retornar NmlRuntimeResult(ok = verdadeiro, instance = descartada, diagnostics = []);
