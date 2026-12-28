@@ -155,7 +155,7 @@ Versão do documento é texto. O carregador compara com versões suportadas. Ver
 
 ## 20. IR e contexto de execução
 
-A IR é uma árvore recursiva independente da plataforma. Cada nó contém identidade numérica determinística, identidade do pai, categoria sintática, nome, tipo declarado, tipo inferido, valor, arquivo de origem, linha, coluna e intervalos em bytes. A conversão percorre a AST em pré-ordem e atribui IDs sequenciais a partir de 1. A ordem e a hierarquia são preservadas.
+A IR é uma árvore recursiva independente da plataforma. Cada nó contém identidade numérica determinística, identidade do pai, categoria sintática, nome, tipo declarado, tipo inferido, valor, arquivo de origem, linha, coluna e intervalos em bytes. A conversão percorre a AST em pré-ordem e atribui IDs sequenciais a partir de 1. A ordem e a hierarquia são preservadas. Cada categoria sintática é baixada para um opcode próprio da IR, como create_element, set_property, constant, resolve_reference, binary_operation e registered_call. A categoria original permanece registrada em kind, e o validador verifica a consistência entre kind e opcode.
 
 A validação da IR verifica tipos de nó conhecidos, forma estrutural, identidade não nula e única, relação pai-filho, origem e limites de profundidade e quantidade. A API de alto nível recebe um resultado semântico válido; resultados inválidos não geram IR executável.
 
