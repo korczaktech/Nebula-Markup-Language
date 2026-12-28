@@ -21,7 +21,7 @@ O comando composto nml build recebe o manifesto programa-base do NSL. O comando 
 
 Exemplo:
 
-    nml build projeto.nsl cartao build/app.nmlapp claro 1280 800 paisagem 1000
+    nml build projeto.nsl cartao build/app.nmlapp - 1280 800 paisagem 1000
 
 O artefato .nmlapp é um arquivo tar.gz contendo:
 - app.nml: documento de origem;
