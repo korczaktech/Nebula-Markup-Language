@@ -6076,11 +6076,11 @@ publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExtern
                                 };
                             }; senao: {
                                 se ((tipo == "C" e campos == 4) ou (tipo == "D" e campos == 5) or
-                                    (tipo == "T" e campos == 5) or (tipo == "R" e campos == 5) or
-                                    (tipo == "L" e campos == 5) or (tipo == "Y" e campos == 5) or
-                                    (tipo == "A" e campos == 5) or (tipo == "S" e campos == 6) or
-                                    (tipo == "B" e campos == 6) or (tipo == "F" e campos == 4) or
-                                    (tipo == "M" e campos == 5) or (tipo == "Q" e campos == 5)): {
+                                    (tipo == "T" e campos == 5) ou (tipo == "R" e campos == 5) or
+                                    (tipo == "L" e campos == 5) ou (tipo == "Y" e campos == 5) or
+                                    (tipo == "A" e campos == 5) ou (tipo == "S" e campos == 6) or
+                                    (tipo == "B" e campos == 6) ou (tipo == "F" e campos == 4) or
+                                    (tipo == "M" e campos == 5) ou (tipo == "Q" e campos == 5)): {
                                 }; senao: {
                                     se (tipo == "X" e campos == 3 e nml_external_style_campo(linha, 1) == "END"): {
                                         encontrou_footer_v2 = verdadeiro;
