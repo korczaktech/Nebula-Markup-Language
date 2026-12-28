@@ -3127,7 +3127,7 @@ funcao nml_reactive_diagnostico(codigo: texto, mensagem: texto) -> NmlDiagnostic
 };
 
 
-publico funcao nml_reactive_contar_textos(valores: lista_texto) -> u64: {
+publico publico funcao nml_reactive_contar_textos(valores: lista_texto) -> u64: {
     var total: u64 = 0;
     para (valor em valores): { total = total + 1; };
     retornar total;
