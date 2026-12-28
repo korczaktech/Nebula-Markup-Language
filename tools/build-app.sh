@@ -126,11 +126,15 @@ if [[ "$mode" == "manifest" ]]; then
 else
   app_source_root="$(dirname "$app")"
   app_root="$app_source_root"
-  app_entry="$(basename "$app")"
+  app_entry="app.nml"
   if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; fi
   project_root="$styles_root"
-  copy_file_from_root "$app" "$app_source_root" application
+  mkdir -p "$tmp/package"
+  cp "$app" "$tmp/package/$app_entry"
+  printf '%s\\n' "$app_entry" >> "$tmp/application-files.txt"
+  printf '%s\\n' "$app_entry" >> "$tmp/copied-files.txt"
   while IFS= read -r -d '' source; do
+    [[ "$(realpath "$source")" == "$app" ]] && continue
     copy_file_from_root "$source" "$app_source_root" application
   done < <(find "$app_source_root" -type f -name '*.nml' -not -path '*/.git/*' -not -path '*/build/*' -not -path '*/dist/*' -print0)
   copy_project_file "$style_input" visual
@@ -221,7 +225,7 @@ python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
 ) > "$tmp/package/preview.ppm"
 grep -q '^P3$' "$tmp/package/preview.ppm"
 
-python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" <<'PY'
+python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" "$tmp/resource-files.txt" <<'PY'
 import json, sys
 from pathlib import Path
 target, style, theme, width, height, orientation, density, count, nml_entry, nsl_entry, project_entry, app_file, visual_file, resource_file = sys.argv[1:]
