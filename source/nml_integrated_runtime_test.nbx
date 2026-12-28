@@ -7,6 +7,8 @@ importar main(NmlLayoutViewport);
 importar main(nml_analisar);
 importar main(nml_tamanho_bytes);
 importar main(nml_caractere_em_byte);
+importar main(nml_car_para_texto);
+importar main(nml_texto_de_u64);
 importar main(nml_ir_compilar_resultado);
 importar main(nml_runtime_criar);
 importar main(nml_runtime_preparar);
@@ -20,7 +22,13 @@ importar nml_integrated_runtime(nml_integrated_frame);
 importar sistema(exibir_linha);
 
 publico funcao principal() -> i32: {
-    se (nml_tamanho_bytes("AçB") != 4 ou nml_caractere_em_byte("AçB", 1) != 'ç' ou nml_caractere_em_byte("AçB", 3) != 'B'): {
+    var bytes_utf8: u64 = nml_tamanho_bytes("AçB");
+    var caractere_utf8_um: car = nml_caractere_em_byte("AçB", 1);
+    var caractere_utf8_tres: car = nml_caractere_em_byte("AçB", 3);
+    exibir_linha("DIAG_UTF8_BYTES=" + nml_texto_de_u64(bytes_utf8));
+    exibir_linha("DIAG_UTF8_BYTE_1=" + nml_car_para_texto(caractere_utf8_um));
+    exibir_linha("DIAG_UTF8_BYTE_3=" + nml_car_para_texto(caractere_utf8_tres));
+    se (bytes_utf8 != 4 ou caractere_utf8_um != 'ç' ou caractere_utf8_tres != 'B'): {
         exibir_linha("FALHA: builtins UTF-8 por byte no interpretador.");
         retornar 7;
     };
