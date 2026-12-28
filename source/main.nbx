@@ -4867,6 +4867,7 @@ publico estrutura NmlGraphicsInput: {
 publico estrutura NmlGraphicsInputResult: {
     ok: booleano,
     target_element_id: u64,
+    event_kind: texto,
     context: NmlReactiveContext,
     diagnostics: lista_NmlDiagnostic;
 };
@@ -5500,14 +5501,14 @@ publico funcao nml_graphics_backend_entrada_zenithos(
     var evento_os: lista_u64 = graphics_input_poll();
     se (nml_graphics_contar_pixels(evento_os) != 8 ou evento_os[0] == 2): {
         retornar NmlGraphicsInputResult(ok = falso,
-            target_element_id = elemento_focado, context = reatividade,
+            target_element_id = elemento_focado, event_kind = "", context = reatividade,
             diagnostics = [nml_graphics_diagnostico(
                 "NML-GFX-019", "Falha ao consultar a fila de entrada do ZenithOS."
             )]);
     };
     se (evento_os[0] == 1): {
         retornar NmlGraphicsInputResult(ok = verdadeiro,
-            target_element_id = 0, context = reatividade, diagnostics = []);
+            target_element_id = 0, event_kind = "", context = reatividade, diagnostics = []);
     };
     var tipo: u64 = evento_os[1];
     var kind: texto = "";
@@ -5519,7 +5520,7 @@ publico funcao nml_graphics_backend_entrada_zenithos(
     se (tipo == 6): { kind = "tecla"; };
     se (kind == ""): {
         retornar NmlGraphicsInputResult(ok = falso,
-            target_element_id = elemento_focado, context = reatividade,
+            target_element_id = elemento_focado, event_kind = kind, context = reatividade,
             diagnostics = [nml_graphics_diagnostico(
                 "NML-GFX-020", "Tipo de evento recebido do ZenithOS nao e suportado pela NML."
             )]);
@@ -5547,9 +5548,8 @@ publico funcao nml_graphics_entrada_processar(
             layout, contexto, entrada.x, entrada.y
         );
         se (nao hit.found): {
-            retornar NmlGraphicsInputResult(ok = falso, target_element_id = 0,
-                context = reatividade,
-                diagnostics = [nml_graphics_diagnostico("NML-GFX-006", "Entrada de ponteiro nao atingiu um controle interativo.")]);
+            retornar NmlGraphicsInputResult(ok = verdadeiro, target_element_id = 0,
+                event_kind = "", context = reatividade, diagnostics = []);
         };
         alvo = hit.element_id;
         se (entrada.kind == "pointer_down"): { evento = "pressionar"; };
@@ -5557,7 +5557,7 @@ publico funcao nml_graphics_entrada_processar(
     };
     se (evento != "pressionar" e evento != "clique" e
         evento != "tecla" e evento != "foco" e evento != "desfoco"): {
-        retornar NmlGraphicsInputResult(ok = falso, target_element_id = alvo,
+        retornar NmlGraphicsInputResult(ok = falso, target_element_id = alvo, event_kind = evento,
             context = reatividade,
             diagnostics = [nml_graphics_diagnostico("NML-GFX-007", "Tipo de entrada nativa nao suportado.")]);
     };
@@ -5565,7 +5565,7 @@ publico funcao nml_graphics_entrada_processar(
         reatividade, alvo, evento, entrada.payload
     );
     retornar NmlGraphicsInputResult(
-        ok = emitido.ok, target_element_id = alvo,
+        ok = emitido.ok, target_element_id = alvo, event_kind = evento,
         context = emitido.context, diagnostics = emitido.diagnostics
     );
 };
@@ -7834,8 +7834,9 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: preparacao do contexto de interacao da aplicacao.");
         retornar 168;
     };
-    se (nao demo_entrada.ok): {
-        exibir_linha("FALHA: entrada nao atingiu o handler nativo.");
+    se (nao demo_tecla.ok ou demo_tecla.event_kind != "tecla" ou
+        nao demo_entrada.ok ou demo_entrada.event_kind != "clique"): {
+        exibir_linha("FALHA: eventos de teclado e clique nao preservam o tipo normalizado.");
         para (diag_gfx_entrada em demo_entrada.diagnostics): {
             exibir_linha(diag_gfx_entrada.code + ": " + diag_gfx_entrada.message);
         };
