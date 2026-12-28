@@ -1376,7 +1376,7 @@ funcao nml_validacao_buscar(nos: lista_NmlNode, nome: texto) -> NmlLookup: {
 };
 
 funcao nml_validacao_membros(no: NmlNode) -> lista_NmlNode: {
-    se (no.kind == "block" ou no.kind == "object"): {
+    se (no.kind == "block" ou no.kind == "object" ou no.kind == "scope"): {
         retornar no.children;
     };
     se (nml_contar_nos(no.children) > 0): {
@@ -1422,7 +1422,17 @@ funcao nml_validacao_referencia(
                     var indice_ancestral: u64 = nml_contar_nos(ancestrais);
                     enquanto (indice_ancestral > 0 e nao busca.found): {
                         indice_ancestral = indice_ancestral - 1;
-                        busca = nml_validacao_buscar(ancestrais[indice_ancestral].children, segmento);
+                        se (ancestrais[indice_ancestral].kind == "scope" e
+                            ancestrais[indice_ancestral].name == segmento): {
+                            busca = NmlLookup(
+                                found = verdadeiro,
+                                matches = 1,
+                                node = ancestrais[indice_ancestral]
+                            );
+                        };
+                        senao: {
+                            busca = nml_validacao_buscar(ancestrais[indice_ancestral].children, segmento);
+                        };
                     };
                 };
                 primeiro = falso;
@@ -1677,10 +1687,12 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_diagnosticos = [];
     nml_validacao_nomes = [];
     nml_validacao_total = 0;
-    nml_validacao_total = 0;
-    nml_validacao_nomes = [];
+    nml_validacao_nomes = [documento.name];
     nml_validacao_coletar_nomes(documento);
-    nml_validacao_no(documento, documento.children, []);
+    var escopo_raiz: NmlNode = nml_node(
+        "scope", documento.name, "", "", documento.children, documento.line, documento.column
+    );
+    nml_validacao_no(documento, documento.children, [escopo_raiz]);
     retornar nml_validacao_diagnosticos;
 };
 
