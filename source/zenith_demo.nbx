@@ -133,9 +133,8 @@ publico funcao principal() -> i64: {
 
     var contexto_grafico: NmlGraphicsContext = render.context;
     var contexto_reativo: NmlReactiveContext = teclado.context;
-    var tentativas: u64 = 0;
-    var recebeu_evento: booleano = falso;
-    enquanto (tentativas < 1024 e nao recebeu_evento): {
+    var recebeu_acao: booleano = falso;
+    enquanto (nao recebeu_acao): {
         var entrada: NmlGraphicsInputResult = nml_graphics_backend_entrada_zenithos(
             layout, contexto_grafico, contexto_reativo, id_botao
         );
@@ -154,13 +153,13 @@ publico funcao principal() -> i64: {
                 nml_graphics_backend_apresentar(contexto_grafico);
             se (nao nova_apresentacao.ok): { retornar -21; };
             contexto_reativo = atualizado.context;
-            recebeu_evento = verdadeiro;
+            se (entrada.event_kind == "clique" ou entrada.event_kind == "tecla"): {
+                recebeu_acao = verdadeiro;
+            };
         }; senao: {
             contexto_reativo = entrada.context;
         };
-        tentativas = tentativas + 1;
         graphics_yield();
     };
-    se (nao recebeu_evento): { retornar -22; };
     retornar 0;
 };
