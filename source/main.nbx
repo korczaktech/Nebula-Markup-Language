@@ -3096,6 +3096,12 @@ funcao nml_layout_contar_caixas(valores: lista_NmlLayoutBox) -> u64: {
     retornar total;
 };
 
+funcao nml_layout_contar_nos(valores: lista_NmlLayoutNode) -> u64: {
+    var total: u64 = 0;
+    para (valor_no em valores): { total = total + 1; };
+    retornar total;
+};
+
 publico funcao nml_layout_box_vazio() -> NmlLayoutBox: {
     retornar NmlLayoutBox(
         id = 0, parent_id = 0, tag = "invalid",
@@ -3637,7 +3643,7 @@ publico funcao nml_layout_calcular_ir(
             arvore_visual.children = arvore_visual.children + [filho_visual_raiz];
         };
     };
-    se (arvore_visual.children == []): {
+    se (nml_layout_contar_nos(arvore_visual.children) == 0): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
             diagnostics = [nml_layout_diagnostico("NML-LAY-009", "Documento nao possui elemento visual raiz.")]);
     };
@@ -4793,7 +4799,7 @@ funcao principal() -> i32: {
 
     // LAY-010: heranca de alinhamento/distribuicao e offsets locais.
     var arvore_heranca: NmlLayoutNode = nml_layout_aplicar_heranca(
-        filho_linha_a, "centro", "fim"
+        filho_linha_a, "centro", "fim", "0dp"
     );
     se (arvore_heranca.alignment != "centro" ou
         arvore_heranca.distribution != "fim" ou
