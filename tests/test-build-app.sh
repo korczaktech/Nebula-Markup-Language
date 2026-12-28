@@ -30,12 +30,21 @@ assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
 mkdir -p "$TMP/project"
-{
-  cat <<'IMPORT'
-importar("components.nml");
-IMPORT
-  cat "$ROOT/tests/integration/fixtures/cli.nml"
-} > "$TMP/project/app.nml"
+python3 - "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml" <<'PY'
+import sys
+from pathlib import Path
+source = Path(sys.argv[1]).read_text(encoding="utf-8")
+needle = "nml raiz(aplicacao): {"
+import_node = """nml raiz(aplicacao): {
+    importar(componentes): {
+        arquivo: "components.nml";
+        como: componentes;
+    };
+"""
+if needle not in source:
+    raise SystemExit("raiz NML de fixture não encontrada")
+Path(sys.argv[2]).write_text(source.replace(needle, import_node, 1), encoding="utf-8")
+PY
 cat > "$TMP/project/components.nml" <<'NML'
 nml raiz(componentes): {
     texto(exportado): "Modulo importado";
