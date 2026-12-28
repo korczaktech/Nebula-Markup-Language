@@ -3032,6 +3032,9 @@ publico estrutura NmlLayoutNode: {
     direction: texto,
     alignment: texto,
     distribution: texto,
+    aspect_ratio: texto,
+    offset_x: texto,
+    offset_y: texto,
     children: lista_NmlLayoutNode;
 };
 
@@ -3083,7 +3086,7 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
         min_height = "0dp", max_height = "maximo",
         margin = "0dp", padding = "0dp", spacing = "0dp",
         direction = "vertical", alignment = "inicio",
-        distribution = "inicio", children = []
+        distribution = "", aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
     );
 };
 
@@ -3217,13 +3220,13 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
             "NML-LAY-004", "Direcao de layout desconhecida."
         )];
     };
-    se (no.alignment != "inicio" e no.alignment != "centro" e
+    se (no.alignment != "" e no.alignment != "inicio" e no.alignment != "centro" e
         no.alignment != "fim" e no.alignment != "esticar"): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-005", "Alinhamento desconhecido."
         )];
     };
-    se (no.distribution != "inicio" e no.distribution != "centro" e
+    se (no.distribution != "" e no.distribution != "inicio" e no.distribution != "centro" e
         no.distribution != "fim" e no.distribution != "espaco_entre"): {
         diagnosticos = diagnosticos + [nml_layout_diagnostico(
             "NML-LAY-006", "Distribuicao desconhecida."
@@ -3241,6 +3244,27 @@ funcao nml_layout_validar_no(no: NmlLayoutNode, pai: u64, profundidade: u64) -> 
         );
     };
     retornar diagnosticos;
+};
+
+funcao nml_layout_aplicar_heranca(
+    no: NmlLayoutNode,
+    alinhamento_pai: texto,
+    distribuicao_pai: texto
+) -> NmlLayoutNode: {
+    var resolvido: NmlLayoutNode = no;
+    se (resolvido.alignment == ""): { resolvido.alignment = alinhamento_pai; };
+    se (resolvido.alignment == ""): { resolvido.alignment = "inicio"; };
+    se (resolvido.distribution == ""): { resolvido.distribution = distribuicao_pai; };
+    se (resolvido.distribution == ""): { resolvido.distribution = "inicio"; };
+    resolvido.children = [];
+    para (filho_heranca em no.children): {
+        resolvido.children = resolvido.children + [
+            nml_layout_aplicar_heranca(
+                filho_heranca, resolvido.alignment, resolvido.distribution
+            )
+        ];
+    };
+    retornar resolvido;
 };
 
 funcao nml_layout_medida_intrinseca(
@@ -3303,6 +3327,15 @@ funcao nml_layout_medida_intrinseca(
     altura_conteudo = altura_conteudo + padding * 2;
     var largura: u64 = nml_layout_medida(no.width, largura_referencia, density_milli, largura_conteudo);
     var altura: u64 = nml_layout_medida(no.height, altura_referencia, density_milli, altura_conteudo);
+    se (no.aspect_ratio != ""): {
+        var proporcao: u64 = nml_layout_numero_milli(no.aspect_ratio);
+        se (proporcao > 0 e no.width == "automatico" e no.height != "automatico"): {
+            largura = (altura * proporcao) / 1000;
+        };
+        se (proporcao > 0 e no.height == "automatico" e no.width != "automatico"): {
+            altura = (largura * 1000) / proporcao;
+        };
+    };
     var min_largura: u64 = nml_layout_medida(no.min_width, largura_referencia, density_milli, 0);
     var max_largura: u64 = nml_layout_medida(no.max_width, largura_referencia, density_milli, largura_referencia);
     var min_altura: u64 = nml_layout_medida(no.min_height, altura_referencia, density_milli, 0);
@@ -3336,7 +3369,8 @@ funcao nml_layout_dispor_no(
     var padding: u64 = nml_layout_medida(no.padding, largura, density_milli, 0);
     var caixa: NmlLayoutBox = NmlLayoutBox(
         id = no.id, parent_id = no.parent_id, tag = no.tag,
-        x = x + margem, y = y + margem,
+        x = x + margem + nml_layout_medida(no.offset_x, largura, density_milli, 0),
+        y = y + margem + nml_layout_medida(no.offset_y, altura, density_milli, 0),
         width = largura, height = altura,
         content_x = x + margem + padding,
         content_y = y + margem + padding,
@@ -3471,8 +3505,11 @@ publico funcao nml_layout_calcular(
         nml_layout_medida(raiz.min_height, viewport.height, viewport.density_milli, 0),
         nml_layout_medida(raiz.max_height, viewport.height, viewport.density_milli, viewport.height)
     );
+    var arvore_resolvida: NmlLayoutNode = nml_layout_aplicar_heranca(
+        raiz, "inicio", "inicio"
+    );
     retornar nml_layout_dispor_no(
-        raiz, 0, 0, largura, altura, viewport.density_milli, 0
+        arvore_resolvida, 0, 0, largura, altura, viewport.density_milli, 0
     );
 };
 
@@ -3501,6 +3538,9 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
                     se (propriedade_ir.name == "alinhamento"): { convertido.alignment = valor_propriedade; };
                     se (propriedade_ir.name == "distribuicao"): { convertido.distribution = valor_propriedade; };
                     se (propriedade_ir.name == "direcao"): { convertido.direction = valor_propriedade; };
+                    se (propriedade_ir.name == "proporcao"): { convertido.aspect_ratio = valor_propriedade; };
+                    se (propriedade_ir.name == "posicao_x"): { convertido.offset_x = valor_propriedade; };
+                    se (propriedade_ir.name == "posicao_y"): { convertido.offset_y = valor_propriedade; };
                 };
             };
             para (filho_ir_layout em bloco.children): {
