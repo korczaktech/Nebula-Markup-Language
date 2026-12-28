@@ -1437,21 +1437,32 @@ funcao nml_validacao_referencia(
             var busca: NmlLookup = NmlLookup(found = falso, matches = 0, node = nml_node_empty());
             var segmento_inicial: booleano = primeiro;
             se (primeiro): {
-                busca = nml_validacao_buscar(escopo, segmento);
-                se (nao busca.found): {
-                    var indice_ancestral: u64 = nml_contar_nos(ancestrais);
-                    enquanto (indice_ancestral > 0 e nao busca.found): {
-                        indice_ancestral = indice_ancestral - 1;
-                        se (ancestrais[indice_ancestral].kind == "scope" e
-                            ancestrais[indice_ancestral].name == segmento): {
-                            busca = NmlLookup(
-                                found = verdadeiro,
-                                matches = 1,
-                                node = ancestrais[indice_ancestral]
-                            );
-                        };
-                        senao: {
-                            busca = nml_validacao_buscar(ancestrais[indice_ancestral].children, segmento);
+                se (segmento == "componente"): {
+                    busca = NmlLookup(
+                        found = verdadeiro,
+                        matches = 1,
+                        node = nml_node(
+                            "scope", "componente", "", "", nml_componentes_registrados, no.line, no.column
+                        )
+                    );
+                };
+                senao: {
+                    busca = nml_validacao_buscar(escopo, segmento);
+                    se (nao busca.found): {
+                        var indice_ancestral: u64 = nml_contar_nos(ancestrais);
+                        enquanto (indice_ancestral > 0 e nao busca.found): {
+                            indice_ancestral = indice_ancestral - 1;
+                            se (ancestrais[indice_ancestral].kind == "scope" e
+                                ancestrais[indice_ancestral].name == segmento): {
+                                busca = NmlLookup(
+                                    found = verdadeiro,
+                                    matches = 1,
+                                    node = ancestrais[indice_ancestral]
+                                );
+                            };
+                            senao: {
+                                busca = nml_validacao_buscar(ancestrais[indice_ancestral].children, segmento);
+                            };
                         };
                     };
                 };
@@ -1824,6 +1835,8 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_nomes = [];
     nml_validacao_total = 0;
     nml_validacao_nomes = [documento.name];
+    nml_componentes_registrados = [];
+    nml_validacao_componentes_coletar(documento);
     nml_validacao_coletar_nomes(documento);
     var escopo_raiz: NmlNode = nml_node(
         "scope", documento.name, "", "", documento.children, documento.line, documento.column
