@@ -415,7 +415,7 @@ funcao nml_lex_palavra_reservada(valor: texto) -> booleano: {
         caso "ou": { retornar verdadeiro; };
         caso "nao": { retornar verdadeiro; };
         caso "importar": { retornar verdadeiro; };
-        cor_padrao: { retornar falso; };
+        padrao: { retornar falso; };
     };
 };
 
