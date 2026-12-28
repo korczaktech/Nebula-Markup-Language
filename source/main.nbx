@@ -2107,6 +2107,9 @@ funcao principal() -> i32: {
     );
     se (nao nml_teste_tem_diagnostico(resultado_importacao_ausente, "NML-IMP-001")): {
         exibir_linha("FALHA: arquivo importado ausente.");
+        para (diagnostico_ausente em resultado_importacao_ausente.diagnostics): {
+            exibir_linha(diagnostico_ausente.code + ": " + diagnostico_ausente.message);
+        };
         retornar 22;
     };
 
