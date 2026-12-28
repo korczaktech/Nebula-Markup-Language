@@ -10,16 +10,16 @@ nml raiz(demo): {
             altura: 56dp;
             preenchimento: 8dp;
             cor_fundo: "#26364A";
-            texto(status): "NML NATIVA";
+            texto(status): "NML NATIVA NO ZENITHOS";
         };
-        botao(acao): {
+        botao(teste): {
             largura: 180dp;
             altura: 48dp;
             margem: 8dp;
             preenchimento: 8dp;
             cor_fundo: "#2F80ED";
             cor_texto: "#FFFFFF";
-            texto: "CLIQUE OU ENTER";
+            texto: "BOTAO DE TESTE";
         };
     };
 };
