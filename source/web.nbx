@@ -239,7 +239,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     se (no.value == "imagem"): {
         var origem: texto = nml_web_valor(no, "origem");
         se (origem == "" ou comeca_com(origem, "/") ou
-            comeca_com(origem, "javascript:") ou comeca_com(origem, "data:") or
+            comeca_com(origem, "javascript:") ou comeca_com(origem, "data:") ou
             comeca_com(origem, "http:") ou comeca_com(origem, "https:") ou contem_texto(origem, "../") ou contem_texto(origem, "..\\") ou contem_texto(origem, ":")): {
             nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
                 ["WEB-005: imagem exige recurso local relativo e seguro: " + no.name + "."];
