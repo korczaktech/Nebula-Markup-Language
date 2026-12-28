@@ -86,7 +86,8 @@ publico funcao principal() -> i64: {
         nao contem_texto(convertido.html, "<main") ou
         nao contem_texto(convertido.html, "NML &amp; Web") ou
         nao contem_texto(convertido.html, "<button") ou
-        nao contem_texto(convertido.html, "nml.css") ou\n        nao contem_texto(convertido.html, "<title>Site &amp; Web</title>")): {
+        nao contem_texto(convertido.html, "nml.css") ou
+        nao contem_texto(convertido.html, "<title>Site &amp; Web</title>")): {
         retornar 7;
     };
     se (nao contem_texto(convertido.css, "width:240px;") ou
