@@ -2809,6 +2809,18 @@ publico funcao nml_runtime_criar(
             diagnostics = validacao.diagnostics
         );
     };
+    se (validacao.node_count != documento.node_count): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio()
+            ),
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-005", "Contagem declarada de nos diverge da arvore IR.", 1, 1
+            )]
+        );
+    };
     retornar NmlRuntimeResult(
         ok = verdadeiro,
         instance = NmlRuntimeInstance(
