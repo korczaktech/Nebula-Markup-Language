@@ -7647,7 +7647,7 @@ funcao principal() -> i32: {
     var backend_fora_zenith: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
         demo_render.context
     );
-    se (backend_dimensao_invalida.ok or backend_fora_zenith.ok): {
+    se (backend_dimensao_invalida.ok ou backend_fora_zenith.ok): {
         exibir_linha("FALHA: validacao de dimensoes GOP ou deteccao de host incorreta.");
         retornar 187;
     };
