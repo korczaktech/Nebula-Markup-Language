@@ -1,24 +1,47 @@
 # Integração do ecossistema Nebula
 
-A integração de projeto com Nebula e NSL segue o contrato central em [INTEGRACAO-NEBULA-NML-NSL](https://github.com/korczaktech/Nebula/blob/main/docs/INTEGRACAO-NEBULA-NML-NSL.md).
+A integração de projeto com Nebula e NSL segue o contrato central em INTEGRACAO-NEBULA-NML-NSL, mantido no repositório Nebula.
 
-## Papel da NML
+## Responsabilidades
 
-A NML é a autoridade sobre a estrutura declarativa, identidade dos elementos, árvore visual, layout determinístico, Signals, eventos e ciclo de vida. A NML não interpreta arquivos NSL: recebe Style-IR serializada e validada.
+- Nebula é a linguagem de implementação e ferramenta de bootstrap dos compiladores.
+- NML é a autoridade sobre estrutura, identidade dos elementos, árvore visual, layout, Signals, eventos e ciclo de vida.
+- NSL é a autoridade sobre tokens, temas, regras, estados, adaptações e resolução visual.
+- NSL emite Style-IR v2; NML valida a IR e a aplica antes do layout. NML não interpreta arquivos .nsl.
 
-## Identidade e exportação de elementos
+## Build coordenado
 
-A IR NML atribui IDs determinísticos em percurso pré-ordem da AST. O CLI nativo mantém a mesma ordem ao exportar bindings:
-- `nml elements arquivo.nml`: imprime `NML-ELEMENT|id|tag|name`;
-- `nml check arquivo.nml`: valida sintaxe, semântica e imports do documento;
-- `nml style-check arquivo.nml arquivo.nslir`: valida a Style-IR e exige que cada `element_id` aponte para um elemento existente no documento.
+O CLI nativo exporta bindings estáveis em percurso pré-ordem:
+- nml elements arquivo.nml: imprime NML-ELEMENT|id|tag|name;
+- nml check arquivo.nml: valida o documento e os imports;
+- nml style-check arquivo.nml arquivo.nslir: valida a Style-IR e os IDs associados;
+- nml render arquivo.nml arquivo.nslir 1280 800: calcula layout, rasteriza em CPU e emite imagem PPM P3 em stdout.
 
-O CLI é gerado com `bash tools/build-cli.sh`, usando o compilador Nebula e o backend C11. O build integrado deve usar o executável nativo, não executar a análise recursiva pelo interpretador.
+O comando composto nml build usa os bindings exportados pela NML e solicita ao compilador NSL uma Style-IR v2 para cada elemento. O mesclador tools/merge-style-ir.py reindexa nós e faixas de propriedades, preserva tabelas especializadas e remove duplicatas de registros globais. O resultado é validado novamente pela NML antes do empacotamento.
+
+Exemplo:
+
+    nml build app.nml tema.nsl cartao build/app.nmlapp claro 1280 800 paisagem 1000
+
+O artefato .nmlapp é um arquivo tar.gz contendo:
+- app.nml: documento de origem;
+- theme.nsl: fontes NSL;
+- app.nslir: Style-IR v2 combinada;
+- manifest.json: metadados e viewport;
+- preview.ppm: rasterização CPU estática.
+
+A compilação coordenada não exige que o usuário final tenha Nebula instalado. Os binários NML e NSL são nativos; o builder requer Python 3 e tar para mesclar e empacotar.
+
+## Execução e renderização
+
+A API nml_zenithos_renderizar_arquivo(caminho_nml, caminho_style_ir) carrega o documento e a Style-IR, calcula o layout e apresenta o frame no framebuffer do ZenithOS. No host Linux, nml render fornece a saída PPM estática para inspeção e testes automatizados.
+
+O preview PPM não é um executável interativo. O ciclo de vida interativo de Signals e eventos permanece nas APIs de runtime NML e precisa ser ligado ao event loop do host para cada plataforma.
 
 ## Style-IR
 
-O leitor atual aceita Style-IR v1 e v2. O formato textual e as tabelas especializadas são definidos em [Contrato-NSL](../Contrato-NSL.md) e no contrato mantido pelo NSL. Novos builds integrados devem solicitar v2. A NML valida o documento completo antes de aplicar propriedades e mantém o layout e renderer próprios.
+O leitor aceita Style-IR v1 e v2. O formato textual e as tabelas especializadas são definidos em Contrato-NSL. A NML valida o documento completo antes de aplicar qualquer propriedade e mantém o layout e renderer próprios.
 
-## Limite de escopo
+## Limites atuais
 
-Esta etapa estabelece os contratos e a compilação coordenada. Conectar execução Nebula, Signals, eventos e atualizações visuais em um runtime único pertence à Etapa 2.
+A distribuição integrada Linux x86_64 gera um bundle de fontes + IR + preview, não um executável universal de aplicação. A integração com o framebuffer ZenithOS está exposta por API, mas exige que o sistema hospede a chamada no processo gráfico. GPU e janela Linux nativa não são prometidas por este builder.
