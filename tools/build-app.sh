@@ -4,10 +4,11 @@ set -Eeuo pipefail
 usage() {
   cat <<'EOF'
 Uso:
-  nml build <app.nml> <tema.nsl> <estilo> <saida.nmlapp> [tema] [largura] [altura] [orientacao] [densidade]
+  nml build <projeto.nsl> <estilo> <saida.nmlapp> [tema] [largura] [altura] [orientacao] [densidade]
+  nml build <app.nml> <visual.nsl> <estilo> <saida.nmlapp> [tema] [largura] [altura] [orientacao] [densidade]
 
-Compila o NML, solicita ao NSL uma Style-IR v2 para cada elemento, mescla os
-bindings e empacota fontes, manifesto, IR validada e preview PPM.
+A primeira forma usa o manifesto programa-base e descobre arquivos NML,
+arquivos visuais e módulos NSL importados. A segunda é a forma direta.
 EOF
 }
 
@@ -15,22 +16,36 @@ if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
   usage
   exit 0
 fi
-if [[ $# -lt 4 || $# -gt 9 ]]; then
-  usage
-  exit 2
+
+mode="direct"
+if [[ ${1:-} == *.nsl && ${2:-} != *.nsl ]]; then
+  mode="manifest"
+  if [[ $# -lt 3 || $# -gt 8 ]]; then usage; exit 2; fi
+  project_manifest="$(realpath "$1")"
+  style_name="$2"
+  output="$3"
+  theme="${4:--}"
+  width="${5:-1280}"
+  height="${6:-800}"
+  orientation="${7:-paisagem}"
+  density="${8:-1000}"
+  style_input="$project_manifest"
+  project_root="$(dirname "$project_manifest")"
+else
+  if [[ $# -lt 4 || $# -gt 9 ]]; then usage; exit 2; fi
+  app="$(realpath "$1")"
+  styles="$(realpath "$2")"
+  style_name="$3"
+  output="$4"
+  theme="${5:--}"
+  width="${6:-1280}"
+  height="${7:-800}"
+  orientation="${8:-paisagem}"
+  density="${9:-1000}"
+  style_input="$styles"
+  project_root="$(dirname "$styles")"
 fi
 
-app="$(realpath "$1")"
-styles="$(realpath "$2")"
-styles_root="$(dirname "$styles")"
-style_entry="$(basename "$styles")"
-style_name="$3"
-output="$4"
-theme="${5:--}"
-width="${6:-1280}"
-height="${7:-800}"
-orientation="${8:-paisagem}"
-density="${9:-1000}"
 NML_BIN="${NML_BIN:-nml}"
 NSL_BIN="${NSL_BIN:-nsl}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -41,25 +56,88 @@ command -v "$NSL_BIN" >/dev/null 2>&1 || { echo "NSL não encontrado: $NSL_BIN" 
 command -v python3 >/dev/null 2>&1 || { echo "Python 3 é necessário para mesclar Style-IR." >&2; exit 127; }
 command -v tar >/dev/null 2>&1 || { echo "tar não encontrado." >&2; exit 127; }
 
-"$NML_BIN" check "$app"
-"$NSL_BIN" check "$styles"
-
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/ir" "$tmp/package"
-mapfile -t style_dependencies < <("$NSL_BIN" dependencies "$styles" | sed -n 's/^NSL-DEPENDENCY|//p')
-[[ ${#style_dependencies[@]} -gt 0 ]] || { echo "NSL não informou as dependências do projeto." >&2; exit 1; }
-for dependency in "${style_dependencies[@]}"; do
-  dependency="$(realpath "$dependency")"
-  case "$dependency" in
-    "$styles_root"/*) ;;
-    *) echo "Dependência NSL fora da raiz do projeto: $dependency" >&2; exit 1 ;;
+: > "$tmp/application-files.txt"
+: > "$tmp/visual-files.txt"
+: > "$tmp/copied-files.txt"
+
+copy_project_file() {
+  local source="$1"
+  local category="$2"
+  source="$(realpath "$source")"
+  case "$source" in
+    "$project_root"/*) ;;
+    *) echo "Arquivo do projeto fora da raiz autorizada: $source" >&2; return 1 ;;
   esac
-  relative_dependency="${dependency#"$styles_root"/}"
-  mkdir -p "$tmp/package/$(dirname "$relative_dependency")"
-  cp "$dependency" "$tmp/package/$relative_dependency"
-done
-mapfile -t elements < <("$NML_BIN" elements "$app" | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p')
+  local relative="${source#"$project_root"/}"
+  if grep -Fxq "$relative" "$tmp/copied-files.txt"; then return 0; fi
+  mkdir -p "$tmp/package/$(dirname "$relative")"
+  cp "$source" "$tmp/package/$relative"
+  printf '%s\n' "$relative" >> "$tmp/copied-files.txt"
+  if [[ "$category" == "application" ]]; then
+    printf '%s\n' "$relative" >> "$tmp/application-files.txt"
+  elif [[ "$category" == "visual" ]]; then
+    printf '%s\n' "$relative" >> "$tmp/visual-files.txt"
+  fi
+}
+
+if [[ "$mode" == "manifest" ]]; then
+  "$NSL_BIN" project-info "$project_manifest" > "$tmp/project-info.txt"
+  mapfile -t application_paths < <(sed -n 's/^NSL-APPLICATION|//p' "$tmp/project-info.txt")
+  [[ ${#application_paths[@]} -gt 0 ]] || { echo "Manifesto NSL não declarou arquivo de aplicação." >&2; exit 1; }
+  for source in "${application_paths[@]}"; do
+    [[ "$source" == /* ]] || source="$project_root/$source"
+    copy_project_file "$source" application
+  done
+  app_entry="$(head -n 1 "$tmp/application-files.txt")"
+  app="$project_root/$app_entry"
+  mapfile -t visual_paths < <(sed -n 's/^NSL-VISUAL|//p' "$tmp/project-info.txt")
+  for source in "${visual_paths[@]}"; do
+    [[ "$source" == /* ]] || source="$project_root/$source"
+    copy_project_file "$source" visual
+  done
+  mapfile -t dependency_paths < <(sed -n 's/^NSL-DEPENDENCY|//p' "$tmp/project-info.txt")
+  for source in "${dependency_paths[@]}"; do
+    [[ "$source" == /* ]] || source="$project_root/$source"
+    copy_project_file "$source" module
+  done
+  copy_project_file "$project_manifest" project
+  nsl_entry="$(basename "$project_manifest")"
+  project_entry="$nsl_entry"
+else
+  app_entry="app.nml"
+  app_root="$(dirname "$app")"
+  project_root="$styles_root"
+  if [[ -z "${styles_root:-}" ]]; then styles_root="$(dirname "$style_input")"; project_root="$styles_root"; fi
+  mkdir -p "$tmp/package"
+  cp "$app" "$tmp/package/$app_entry"
+  "$NSL_BIN" dependencies "$style_input" > "$tmp/dependencies.txt"
+  mapfile -t dependency_paths < <(sed -n 's/^NSL-DEPENDENCY|//p' "$tmp/dependencies.txt")
+  for source in "${dependency_paths[@]}"; do
+    [[ "$source" == /* ]] || source="$project_root/$source"
+    copy_project_file "$source" module
+  done
+  copy_project_file "$style_input" visual
+  nsl_entry="$(realpath --relative-to="$project_root" "$style_input")"
+  project_entry=""
+fi
+
+[[ -n "$app" && -f "$app" ]] || { echo "Arquivo NML de entrada não encontrado." >&2; exit 1; }
+"$NML_BIN" check "$app" 
+
+app_root="$project_root"
+if [[ "$mode" == "direct" ]]; then app_root="$(dirname "$app")"; fi
+
+"$NSL_BIN" check "$style_input"
+
+(
+  cd "$app_root"
+  "$NML_BIN" check "$app"
+)
+
+mapfile -t elements < <(cd "$app_root" && "$NML_BIN" elements "$app" | sed -n 's/^NML-ELEMENT|/NML-ELEMENT|/p')
 [[ ${#elements[@]} -gt 0 ]] || { echo "NML não exportou elementos visuais." >&2; exit 1; }
 
 ir_files=()
@@ -74,7 +152,7 @@ for row in "${elements[@]}"; do
   [[ -n "$name" ]] && reference="@$tag.$name"
   ir="$tmp/ir/$id.nslir"
   log="$tmp/ir/$id.log"
-  if "$NSL_BIN" compile "$styles" "$style_name" "$id" "$tag" "$reference" "$theme" \
+  if "$NSL_BIN" compile "$style_input" "$style_name" "$id" "$tag" "$reference" "$theme" \
       "$width" "$height" "$orientation" "$density" >"$ir" 2>"$log"; then
     if grep -q '^NSL-STYLE-IR|2|' "$ir"; then
       ir_files+=("$ir")
@@ -101,20 +179,26 @@ done
 }
 
 python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
-"$NML_BIN" style-check "$app" "$tmp/package/app.nslir"
-"$NML_BIN" render "$app" "$tmp/package/app.nslir" "$width" "$height" > "$tmp/package/preview.ppm"
+(
+  cd "$app_root"
+  "$NML_BIN" style-check "$app" "$tmp/package/app.nslir"
+  "$NML_BIN" render "$app" "$tmp/package/app.nslir" "$width" "$height"
+) > "$tmp/package/preview.ppm"
 grep -q '^P3$' "$tmp/package/preview.ppm"
 
-cp "$app" "$tmp/package/app.nml"
-python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$style_entry" <<'PY'
+python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" "$app_entry" "$nsl_entry" "$project_entry" "$tmp/application-files.txt" "$tmp/visual-files.txt" <<'PY'
 import json, sys
 from pathlib import Path
-target, style, theme, width, height, orientation, density, count, nsl_entry = sys.argv[1:]
+target, style, theme, width, height, orientation, density, count, nml_entry, nsl_entry, project_entry, app_file, visual_file = sys.argv[1:]
+read_list = lambda path: Path(path).read_text(encoding="utf-8").splitlines()
 Path(target).write_text(json.dumps({
   "format": "NML-APP",
   "version": 1,
-  "nml": "app.nml",
+  "nml": nml_entry,
+  "nml_files": read_list(app_file),
+  "project_manifest": project_entry or None,
   "nsl": nsl_entry,
+  "visual_files": read_list(visual_file),
   "style_ir": "app.nslir",
   "style_ir_version": 2,
   "default_style": style,
