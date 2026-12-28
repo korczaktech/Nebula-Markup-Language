@@ -1,0 +1,8 @@
+nml raiz(aceitacao_5): {
+texto(mensagem): "Este é um texto.";
+texto(saudar): { "Olá, " + usuario.nome };
+campo(nome): {};
+botao(salvar): {
+    alvo: @nome;
+};
+};
