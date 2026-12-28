@@ -44,6 +44,10 @@ jobs:
           command -v nebula
           nebula version
 
+      - name: Validar semantica da implementacao NML
+        run: |
+          nebula check source/main.nbx
+
       - name: Gerar o executor de testes da NML
         run: |
           nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-fase1.c"
