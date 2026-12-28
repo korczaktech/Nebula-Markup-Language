@@ -61,7 +61,7 @@ O hit testing percorre os filhos em ordem inversa de composição, retornando o 
 - `tecla` → evento de teclado no elemento de destino informado;
 - `foco` e `desfoco` → transições de foco.
 
-A NML não lê hardware diretamente. O sistema hospedeiro fornece os eventos já normalizados. O ZenithOS ainda não possui drivers de teclado/mouse ou compositor; a Etapa 4 estabelece o contrato de apresentação de frames e a API de entrada injetada.
+A NML não lê hardware diretamente. O sistema hospedeiro ou os drivers do kernel fornecem os eventos já normalizados. A fila, o foco por processo, o ABI de polling e o adaptador NML estão implementados; drivers físicos PS/2/USB ainda precisam publicar eventos. A Etapa 4 estabelece o contrato e a integração para esses produtores.
 
 ## Backend ZenithOS
 
@@ -80,7 +80,9 @@ O contrato compartilhado do ZenithOS está em `include/zenith/graphics/abi.hpp`.
 
 A syscall `GraphicsGetInfo` (número 16, ABI 1.4) retorna um `DisplayInfo` versionado de 32 bytes com dimensões e formato GOP. A syscall `GraphicsPresent` (número 15, ABI 1.4) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
 
-API de user space: `zenith::user::graphics::query` e `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`.
+API de user space: `zenith::user::graphics::query` e `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`; `zenith::user::input::poll`, em `include/zenith/user/input.hpp`.
+
+O subsistema de entrada mantém uma fila FIFO limitada a 128 eventos normalizados. `InputPoll` (syscall 17) entrega eventos somente ao processo focado, sem bloquear quando a fila está vazia. Drivers de hardware publicam eventos pela API interna `zenith::input::events::publish`. A NML consome esses eventos por `nml_graphics_backend_entrada_zenithos`, que converte ponteiro, teclado e foco em eventos do runtime reativo. A aplicação fornece o ID do elemento atualmente focado para encaminhamento de teclado.
 
 No backend C da Nebula, `graphics_info()` retorna uma lista com status, largura, altura, stride e formato. `graphics_present(..., pixels, count)` recebe a lista contígua, valida seus metadados e constrói exatamente o `FrameRequest` de 40 bytes antes de executar a syscall. O helper só executa as interrupções quando o aplicativo é compilado para x86-64 com `-D__ZENITHOS__`; em outros hosts retorna Unsupported.
 
