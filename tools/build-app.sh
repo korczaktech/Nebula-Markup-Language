@@ -84,7 +84,11 @@ copy_project_file() {
 }
 
 if [[ "$mode" == "manifest" ]]; then
-  "$NSL_BIN" project-info "$project_manifest" > "$tmp/project-info.txt"
+  if ! "$NSL_BIN" project-info "$project_manifest" > "$tmp/project-info.txt"; then
+    cat "$tmp/project-info.txt" >&2
+    echo "NSL não conseguiu interpretar o manifesto programa-base: $project_manifest" >&2
+    exit 1
+  fi
   mapfile -t application_paths < <(sed -n 's/^NSL-APPLICATION|//p' "$tmp/project-info.txt")
   [[ ${#application_paths[@]} -gt 0 ]] || { echo "Manifesto NSL não declarou arquivo de aplicação." >&2; exit 1; }
   for source in "${application_paths[@]}"; do
