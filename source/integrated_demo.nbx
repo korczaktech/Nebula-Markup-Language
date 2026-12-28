@@ -147,7 +147,7 @@ publico funcao principal() -> i32: {
         primeiro_frame.graphics.surface
     );
     var evento_incremental: NmlReactiveResult = nml_reactive_evento_emitir(
-        primeiro_frame.reactive, elemento_id, "click", "Salvo incremental"
+        primeiro_frame.reactive, elemento_id, "click", "Concluido incremental"
     );
     se (nao evento_incremental.ok): { exibir_linha("FAIL: evento incremental nao emitido."); retornar 16; };
     var frame_incremental: NmlIntegratedFrameResult = nml_integrated_frame(
@@ -159,7 +159,7 @@ publico funcao principal() -> i32: {
         retornar 17;
     };
     var elemento_com_texto_atualizado: u64 = nml_layout_buscar_id_por_texto(
-        frame_incremental.layout.root, "texto", "Salvo incremental"
+        frame_incremental.layout.root, "texto", "Concluido incremental"
     );
     exibir_linha("DIAG: elemento_com_texto_atualizado=" + texto_de_u64(elemento_com_texto_atualizado));
     se (elemento_com_texto_atualizado != rotulo_id): {
@@ -206,7 +206,7 @@ publico funcao principal() -> i32: {
     var resultado_sinal_lido: NmlReactiveReadResult = nml_reactive_sinal_ler(
         frame_estilo.reactive, 1, 0, ""
     );
-    se (nao resultado_sinal_lido.ok ou resultado_sinal_lido.value != "Salvo incremental"): { exibir_linha("FAIL: Signal nao reteve o valor atualizado."); retornar 20; };
+    se (nao resultado_sinal_lido.ok ou resultado_sinal_lido.value != "Concluido incremental"): { exibir_linha("FAIL: Signal nao reteve o valor atualizado."); retornar 20; };
     se (frame_estilo.graphics.surface.generation <= frame_incremental.graphics.surface.generation): {
         retornar 21;
     };
