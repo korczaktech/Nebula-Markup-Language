@@ -30,10 +30,11 @@ download_package(){
 case "$(uname -m)" in x86_64|amd64) ;; *) fail "arquitetura não suportada: $(uname -m)";; esac
 command -v curl >/dev/null 2>&1 || fail "curl não encontrado."
 download_package "$VERSION" "$TMP/package.tar.gz"
-tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nml" || fail "pacote inválido: binário NML ausente."
-tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nsl" || fail "pacote inválido: NSL não está incluída."
-tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/tools/build-app.sh" || fail "pacote inválido: builder NML ausente."
-tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/tools/merge-style-ir.py" || fail "pacote inválido: mesclador Style-IR ausente."
+tar -tzf "$TMP/package.tar.gz" > "$TMP/PACKAGE_CONTENTS" || fail "pacote compactado inválido."
+grep -Fxq "nml/bin/nml" "$TMP/PACKAGE_CONTENTS" || fail "pacote inválido: binário NML ausente."
+grep -Fxq "nml/bin/nsl" "$TMP/PACKAGE_CONTENTS" || fail "pacote inválido: NSL não está incluída."
+grep -Fxq "nml/tools/build-app.sh" "$TMP/PACKAGE_CONTENTS" || fail "pacote inválido: builder NML ausente."
+grep -Fxq "nml/tools/merge-style-ir.py" "$TMP/PACKAGE_CONTENTS" || fail "pacote inválido: mesclador Style-IR ausente."
 tar -xzf "$TMP/package.tar.gz" -C "$TMP"
 [[ -x "$TMP/nml/bin/nml" && -x "$TMP/nml/bin/nsl" && -x "$TMP/nml/tools/build-app.sh" && -f "$TMP/nml/tools/merge-style-ir.py" ]] || fail "arquivos do pacote estão incompletos."
 env -i "$TMP/nml/bin/nml" help >/dev/null 2>&1 || true
