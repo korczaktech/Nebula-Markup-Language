@@ -133,7 +133,7 @@ Objetos são valores compostos por propriedades; não são elementos e não poss
 | Expressão | expressão entre chaves |
 | Referência | caminho iniciado por @ |
 
-Um identificador sem `@` em posição de valor é um símbolo literal, usado para aliases e seletores declarativos. Ele não é uma referência e não constitui uma décima terceira categoria de tipo. Referências a elementos e membros usam `@caminho`. O primeiro segmento é resolvido no escopo local e, depois, nos escopos ancestrais; os segmentos seguintes percorrem membros do elemento ou objeto encontrado. Palavras reservadas também podem nomear propriedades quando aparecem imediatamente antes de `:` (por exemplo, `para: 1;`); `senao` permanece reservado para a estrutura condicional.
+Um identificador sem `@` em posição de valor é um símbolo literal, usado para aliases e seletores declarativos. Ele não é uma referência e não constitui uma décima terceira categoria de tipo. Referências a elementos e membros usam `@caminho`. O primeiro segmento é resolvido no escopo local e, depois, nos escopos ancestrais; os segmentos seguintes percorrem membros do elemento ou objeto encontrado. Palavras reservadas também podem nomear propriedades quando aparecem imediatamente antes de `:` (por exemplo, `para: 1;`); `senao` permanece reservado para a estrutura condicional. O namespace especial `@componente.nome` resolve componentes registrados pelo identificador declarado em `componente(nome)`.
 
 Cores literais aceitas: `#RGB`, `#RRGGBB` e `#RRGGBBAA`.
 
