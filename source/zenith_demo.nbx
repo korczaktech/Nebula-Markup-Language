@@ -148,7 +148,7 @@ publico funcao principal() -> i64: {
                     };
                     contexto_reativo = atualizado.context;
                 };
-            } senao: {
+            }; senao: {
                 contexto_reativo = entrada.context;
             };
         };
