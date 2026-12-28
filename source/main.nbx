@@ -1840,7 +1840,7 @@ funcao principal() -> i32: {
         "inteiro(i, inteiro): 7;" +
         "decimal(d, decimal): 1.5;" +
         "booleano(b, booleano): verdadeiro;" +
-        "nulo(n, nulo): nulo;" +
+        "conteudo_nulo(n, nulo): nulo;" +
         "cor(c, cor): \"#AABBCC\";" +
         "dimensao(w, dimensao): 10dp;" +
         "duracao(dt, duracao): 250ms;" +
