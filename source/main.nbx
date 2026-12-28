@@ -8859,3 +8859,52 @@ publico funcao nml_zenith_demo_executar() -> i64: {
 
     retornar 0;
 };
+
+
+publico funcao nml_zenithos_renderizar_arquivo(
+    caminho_nml: texto,
+    caminho_style_ir: texto
+) -> i64: {
+    se (nao arquivo_existe_no_sistema(caminho_nml)): { retornar -20; };
+    se (caminho_style_ir != "-" e nao arquivo_existe_no_sistema(caminho_style_ir)): {
+        retornar -21;
+    };
+    var informacoes: lista_u64 = graphics_info();
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 or
+        informacoes[1] * informacoes[2] > 1048576): {
+        retornar -22;
+    };
+    var documento: NmlResult = nml_analisar_arquivo(caminho_nml, ".");
+    se (nao documento.ok): { retornar -23; };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+    se (nao ir.ok): { retornar -24; };
+    var style_ir: texto = "";
+    se (caminho_style_ir != "-"): { style_ir = ler_arquivo(caminho_style_ir); };
+    var largura_logica: u64 = informacoes[1] * 1000 / 2;
+    var altura_logica: u64 = informacoes[2] * 1000 / 2;
+    se (largura_logica == 0 ou altura_logica == 0): { retornar -25; };
+    var viewport: NmlLayoutViewport = NmlLayoutViewport(
+        width = largura_logica, height = altura_logica, density_milli = 1000
+    );
+    var layout: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
+        ir, viewport, style_ir
+    );
+    se (nao layout.ok): { retornar -26; };
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        informacoes[1], informacoes[2], largura_logica, altura_logica, "#000000"
+    );
+    se (nao superficie.ok): { retornar -27; };
+    var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        superficie.context
+    );
+    se (nao backend.ok): { retornar -28; };
+    var renderizado: NmlGraphicsResult = nml_graphics_renderizar(
+        layout, backend.context
+    );
+    se (nao renderizado.ok): { retornar -29; };
+    var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
+        renderizado.context
+    );
+    se (nao apresentacao.ok): { retornar -30; };
+    retornar 0;
+};
