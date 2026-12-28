@@ -2831,6 +2831,48 @@ funcao principal() -> i32: {
         retornar 45;
     };
 
+    var documento_parametro_ausente: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: {}; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_ausente, "NML-SEM-009")): {
+        exibir_linha("FALHA: parametro obrigatorio ausente.");
+        retornar 67;
+    };
+
+    var documento_parametro_extra: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: { titulo: \"A\"; extra: 1; }; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_extra, "NML-SEM-010")): {
+        exibir_linha("FALHA: parametro extra.");
+        retornar 68;
+    };
+
+    var documento_parametro_tipo: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: { titulo: 123; }; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_tipo, "NML-SEM-011")): {
+        exibir_linha("FALHA: tipo de parametro incompatível.");
+        retornar 69;
+    };
+
+    var documento_parametro_opcional: texto = "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; obrigatorio: falso; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: {}; };" +
+        "};";
+    se (nao nml_documento_valido(documento_parametro_opcional)): {
+        exibir_linha("FALHA: parametro opcional.");
+        retornar 70;
+    };
+
     var documento_componentes_validos: texto = "nml raiz(app): {" +
         "componentes(grupo): {" +
         "componente(a): { instancia(b): { componente: @grupo.b; }; };" +
