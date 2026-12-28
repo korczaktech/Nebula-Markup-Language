@@ -52,6 +52,10 @@ jobs:
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
           "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
           "$RUNNER_TEMP/nsl" --version
+          NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" \
+            NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/tests/fixtures/app.nsl" \
+            bash tests/test-build-app.sh
+          bash tests/test-installer.sh
       - name: Assemble package
         shell: bash
         run: |
