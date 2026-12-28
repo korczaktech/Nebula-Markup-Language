@@ -2038,6 +2038,40 @@ funcao principal() -> i32: {
         retornar 19;
     };
 
+    var resultado_importacao_ausente: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_ausente.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_ausente, "NML-IMP-001")): {
+        exibir_linha("FALHA: arquivo importado ausente.");
+        retornar 22;
+    };
+
+    var resultado_importacao_fora_raiz: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_fora_raiz.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_fora_raiz, "NML-IMP-003")): {
+        exibir_linha("FALHA: importacao fora da raiz autorizada.");
+        retornar 23;
+    };
+
+    var documento_biblioteca: texto = "nml raiz(t): {" +
+        "importar(web): { biblioteca: \"nml.web\"; };" +
+        "};";
+    nml_limpar_bibliotecas_registradas();
+    var resultado_biblioteca_ausente: NmlResult = nml_analisar(documento_biblioteca);
+    se (nao nml_teste_tem_diagnostico(resultado_biblioteca_ausente, "NML-IMP-004")): {
+        exibir_linha("FALHA: biblioteca nao registrada.");
+        retornar 24;
+    };
+    nml_registrar_biblioteca("nml.web");
+    se (nao nml_documento_valido(documento_biblioteca)): {
+        exibir_linha("FALHA: biblioteca registrada foi rejeitada.");
+        retornar 25;
+    };
+    nml_limpar_bibliotecas_registradas();
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
