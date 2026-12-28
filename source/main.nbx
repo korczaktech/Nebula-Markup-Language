@@ -1,4 +1,4 @@
-// Revalida a execucao do parser NML.
+// Implementacao do analisador e validador da Nebula Markup Language.
 importar sistema(exibir_linha);
 
 importar runtime_texto(tamanho_bytes_texto);
@@ -436,11 +436,8 @@ funcao nml_lex_simbolo() -> vazio: {
 };
 
 publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
-    exibir_linha("LEXER_INICIO");
     nml_lex_codigo = codigo;
-    exibir_linha("LEXER_ANTES_TAMANHO");
     nml_lex_total = nml_tamanho_bytes(codigo);
-    exibir_linha("LEXER_DEPOIS_TAMANHO");
     nml_lex_posicao = 0;
     nml_lex_linha = 1;
     nml_lex_coluna = 1;
@@ -490,7 +487,6 @@ publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     nml_lex_tokens = nml_lex_tokens + [
         nml_token("fim", "", nml_lex_linha, nml_lex_coluna, nml_lex_posicao, nml_lex_posicao)
     ];
-    exibir_linha("LEXER_FIM");
     retornar verdadeiro;
 };
 
@@ -886,11 +882,9 @@ funcao nml_parser_raiz() -> NmlNode: {
 };
 
 publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
-    exibir_linha("PARSER_INICIO");
     nml_parser_falhou = falso;
     nml_parser_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
     var lexico_ok: booleano = nml_lexer_tokenizar(codigo);
-    exibir_linha("PARSER_LEXER_RETORNOU");
     se (nao lexico_ok): {
         nml_parser_falhou = verdadeiro;
         nml_parser_diagnostico = nml_lex_diagnostico;
@@ -899,7 +893,6 @@ publico funcao nml_parser_analisar(codigo: texto) -> NmlNode: {
     nml_parser_tokens = nml_lex_tokens;
     nml_parser_indice = 0;
     var raiz: NmlNode = nml_parser_raiz();
-    exibir_linha("PARSER_RAIZ_FIM");
     se (nao nml_parser_falhou e nao nml_parser_fim()): {
         nml_parser_falhar("NML-STR-003", "Conteudo extra apos a raiz.");
     };
@@ -1148,27 +1141,20 @@ publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlNode: {
 };
 
 publico funcao nml_analisar(codigo: texto) -> NmlResult: {
-    exibir_linha("NML_ANALISAR_INICIO");
     var raiz: NmlNode = nml_parser_analisar(codigo);
-    exibir_linha("NML_PARSER_RETORNOU");
     se (nml_parser_falhou): {
         retornar NmlResult(ok = falso, root = raiz, diagnostics = [nml_parser_diagnostico]);
     };
-    exibir_linha("NML_VALIDACAO_INICIO");
     var diagnosticos: lista_NmlDiagnostic = nml_validar(raiz);
-    exibir_linha("NML_VALIDACAO_RETORNOU");
     retornar NmlResult(ok = nml_contar_diagnosticos(diagnosticos) == 0, root = raiz, diagnostics = diagnosticos);
 };
 
 publico funcao nml_documento_valido(codigo: texto) -> booleano: {
-    exibir_linha("NML_DOCUMENTO_INICIO");
     var resultado: NmlResult = nml_analisar(codigo);
-    exibir_linha("NML_DOCUMENTO_RETORNOU");
     retornar resultado.ok;
 };
 
 funcao principal() -> i32: {
-    exibir_linha("NML_PRINCIPAL_INICIO");
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
         "versao(unico): \"1.0.0\";" +
@@ -1184,9 +1170,7 @@ funcao principal() -> i32: {
         "para((produto, indice) em produtos): { texto(nome): { produto.nome }; };" +
         "};" +
         "};";
-    exibir_linha("NML_CHAMANDO_DOCUMENTO_VALIDO");
     var resultado_valido: booleano = nml_documento_valido(documento_valido);
-    exibir_linha("NML_DOCUMENTO_VALIDO_CONCLUIDO");
     se (nao resultado_valido): {
         exibir_linha("FALHA: documento valido foi rejeitado.");
         retornar 1;
