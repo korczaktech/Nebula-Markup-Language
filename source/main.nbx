@@ -11,8 +11,8 @@ importar sistema(juntar_caminho_no_sistema);
 importar sistema(caminho_canonico_no_sistema);
 importar sistema(caminho_dentro_de_no_sistema);
 
-importar runtime_texto(caracteres_texto);
-importar runtime_texto(tamanho_lista_car);
+importar runtime_texto(tamanho_bytes_texto);
+importar runtime_texto(caractere_em_byte);
 importar runtime_texto(tamanho_bytes_car);
 importar runtime_texto(car_para_texto);
 importar runtime_texto(eh_espaco);
@@ -21,31 +21,11 @@ importar runtime_texto(eh_alfabetico);
 importar runtime_texto(substituir_texto);
 
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
-    var caracteres: lista_car = caracteres_texto(valor);
-    var total_caracteres: u64 = tamanho_lista_car(caracteres);
-    var total_bytes: u64 = 0;
-    var indice_caractere: u64 = 0;
-    enquanto (indice_caractere < total_caracteres): {
-        total_bytes = total_bytes + nml_tamanho_bytes_car(caracteres[indice_caractere]);
-        indice_caractere = indice_caractere + 1;
-    };
-    retornar total_bytes;
+    retornar tamanho_bytes_texto(valor);
 };
 
 publico funcao nml_caractere_em_byte(valor: texto, indice: u64) -> car: {
-    var caracteres: lista_car = caracteres_texto(valor);
-    var total_caracteres: u64 = tamanho_lista_car(caracteres);
-    var deslocamento_bytes: u64 = 0;
-    var indice_caractere: u64 = 0;
-    enquanto (indice_caractere < total_caracteres): {
-        var caractere_atual: car = caracteres[indice_caractere];
-        se (deslocamento_bytes == indice): {
-            retornar caractere_atual;
-        };
-        deslocamento_bytes = deslocamento_bytes + nml_tamanho_bytes_car(caractere_atual);
-        indice_caractere = indice_caractere + 1;
-    };
-    retornar ' ';
+    retornar caractere_em_byte(valor, indice);
 };
 
 publico funcao nml_tamanho_bytes_car(valor: car) -> u64: {
