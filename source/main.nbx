@@ -3802,6 +3802,6 @@ funcao principal() -> i32: {
         retornar 101;
     };
 
-    exibir_linha("NML_FASE1_TESTES_OK");
+    exibir_linha("NML_TESTES_OK");
     retornar 0;
 };
