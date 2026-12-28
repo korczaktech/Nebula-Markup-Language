@@ -3758,6 +3758,12 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: identidade, hierarquia ou contagem da IR.");
         retornar 85;
     };
+    se (ir_documento_teste.root.opcode != "document_root" ou
+        ir_documento_teste.root.children[0].opcode != "create_element" ou
+        ir_documento_teste.root.children[0].children[0].opcode != "child_scope"): {
+        exibir_linha("FALHA: lowering da AST para opcodes IR.");
+        retornar 104;
+    };
     var validacao_ir_teste: NmlIRValidationResult = nml_ir_validar(ir_documento_teste.root);
     se (nao validacao_ir_teste.ok ou validacao_ir_teste.node_count != 9): {
         exibir_linha("FALHA: validacao estrutural da IR.");
@@ -3870,6 +3876,14 @@ funcao principal() -> i32: {
         documento_tipo_ir.root.children[0].children[0].value != "Inicio"): {
         exibir_linha("FALHA: tipos declarados, inferidos e valores nao preservados.");
         retornar 100;
+    };
+    var ir_opcode_invalido: NmlIRNode = ir_documento_teste.root;
+    ir_opcode_invalido.opcode = "opcode_invalido";
+    var validacao_opcode_invalido: NmlIRValidationResult = nml_ir_validar(ir_opcode_invalido);
+    se (validacao_opcode_invalido.ok ou
+        validacao_opcode_invalido.diagnostics[0].code != "NML-IR-005"): {
+        exibir_linha("FALHA: opcode inconsistente nao foi rejeitado.");
+        retornar 105;
     };
     var ir_id_duplicado: NmlIRNode = ir_documento_teste.root;
     ir_id_duplicado.children[0].id = ir_id_duplicado.id;
