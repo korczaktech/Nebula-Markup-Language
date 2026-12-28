@@ -1,0 +1,15 @@
+nml raiz(aceitacao_10): {
+coluna(conteudo): {
+    largura: 100%;
+    altura: automatico;
+    espacamento: 12dp;
+    alinhamento: "centro";
+    distribuicao: "inicio";
+
+    linha(acoes): {
+        espacamento: 8dp;
+        botao(cancelar): {};
+        botao(confirmar): {};
+    };
+};
+};
