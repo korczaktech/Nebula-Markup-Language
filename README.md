@@ -39,12 +39,12 @@ A implementação da Fase 1 está em `source/main.nbx`, escrita em Nebula e sepa
 - validação de caminhos relativos de recursos;
 - diagnósticos com código, fase, severidade, arquivo e localização, além de limites de entrada e AST.
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo` (inclui resolução de arquivos e aliases de importação), `nml_registrar_biblioteca`, `nml_registrar_funcao`, `nml_registrar_esquema_elemento`, `nml_registrar_tipo_propriedade_esquema` e `nml_definir_esquemas_fechados`, `nml_ir_compilar_resultado`, `nml_ir_validar`, `nml_ir_buscar_no`, `nml_ir_buscar_propriedade`, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_runtime_buscar_elemento`, `nml_runtime_contar_elementos` e consultas do runtime.
+APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar` e `nml_reactive_descartar`.
 
-A Etapa 1 da Fase 2 implementa a IR, a conversão AST → IR, a árvore declarativa, identidade e origem dos nós, consulta de propriedades, validação estrutural, ciclo de vida individual dos elementos e instâncias isoladas do runtime. Layout, Signals, eventos e renderização gráfica continuam nas etapas seguintes.
+As Etapas 1, 2 e 3 da Fase 2 implementam a IR e o runtime declarativo, a árvore visual com layout determinístico, Signals, estados, dependências reativas, eventos, handlers, atualização incremental e ciclo de vida dos recursos reativos. A Etapa 4 permanece responsável pela renderização gráfica nativa e integração com ZenithOS.
 
 ## CI
 
 O workflow instala o compilador Nebula pelo instalador oficial, sem fazer checkout do repositório Nebula. O backend C11 é usado somente para compilar e executar o programa de testes da implementação NML; não é backend de produto da NML.
 
-**Fase 1 concluída (100%). Etapa 1 da Fase 2 concluída (25% da Fase 2).** A suíte automatizada valida a linguagem, a IR e o ciclo de vida inicial do runtime. Isso ainda não representa renderização gráfica nativa.
+**Fase 1 concluída (100%). Etapas 1, 2 e 3 da Fase 2 concluídas (75% da Fase 2).** A suíte automatizada valida a linguagem, a IR, o layout determinístico e o runtime reativo. A renderização gráfica nativa ainda depende da Etapa 4.
