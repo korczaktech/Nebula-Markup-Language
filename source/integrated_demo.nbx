@@ -85,7 +85,8 @@ publico funcao principal() -> i32: {
         "examples/integrated/theme.nsl", "cartao", elemento_id, "botao",
         "salvar", "-", 640, 480, "paisagem", 1000, ["pressionado"]
     );
-    se (nao estilo_pressionado.ok ou estilo_normal.text == estilo_pressionado.text): {
+    se (nao estilo_pressionado.ok ou estilo_normal.text == estilo_pressionado.text ou
+        estilo_pressionado.generation <= estilo_normal.generation): {
         retornar 13;
     };
 
