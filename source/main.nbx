@@ -2321,6 +2321,32 @@ funcao principal() -> i32: {
     };
     nml_limpar_funcoes_registradas();
 
+    var documento_handler_multiplas: texto = "nml raiz(t): {" +
+        "botao(b): { ao_clicar: { valor = 1; confirmar(); }; };" +
+        "};";
+    nml_registrar_funcao("confirmar");
+    se (nao nml_documento_valido(documento_handler_multiplas)): {
+        exibir_linha("FALHA: bloco de handler com multiplas instrucoes.");
+        retornar 56;
+    };
+    nml_limpar_funcoes_registradas();
+
+    var documento_condicao_nao_booleana: NmlResult = nml_analisar(
+        "nml raiz(t): { se(1): { texto(x): \"x\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_condicao_nao_booleana, "NML-TYP-002")): {
+        exibir_linha("FALHA: condicao nao booleana.");
+        retornar 57;
+    };
+
+    var documento_iteravel_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { para(item em 1): { texto(x): \"x\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_iteravel_invalido, "NML-TYP-002")): {
+        exibir_linha("FALHA: iteravel invalido.");
+        retornar 58;
+    };
+
     var documento_versao_invalida: texto = "nml raiz(t): { versao(unico): \"2.0.0\"; };";
     var resultado_versao: NmlResult = nml_analisar(documento_versao_invalida);
     se (nao nml_teste_tem_diagnostico(resultado_versao, "NML-RUN-006")): {
