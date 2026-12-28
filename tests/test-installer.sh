@@ -23,6 +23,9 @@ echo "NSL native test: ${*:-help}"
 NSL
 cat > "$TMP/package/nml/tools/build-app.sh" <<'BUILD'
 #!/bin/bash
+set -euo pipefail
+test -x "${NML_BIN:-}"
+test -x "${NSL_BIN:-}"
 echo "NML build test: ${*}"
 BUILD
 printf 'print("merge test")\n' > "$TMP/package/nml/tools/merge-style-ir.py"
@@ -43,6 +46,7 @@ if [[ "$url" == */SHA256SUMS ]]; then
 else
   cp "$MOCK_NML_PACKAGE" "$out"
 fi
+printf '%s' "$url" > "$MOCK_LAST_URL"
 CURL
 chmod 0755 "$TMP/mock-bin/curl"
 cat > "$TMP/mock-bin/xdg-open" <<'OPEN'
@@ -51,6 +55,8 @@ printf '%s' "$1" > "$OPENED_PREVIEW"
 OPEN
 chmod 0755 "$TMP/mock-bin/xdg-open"
 export MOCK_NML_PACKAGE="$TMP/package.tar.gz"
+export MOCK_LAST_URL="$TMP/last-url.txt"
+export NML_REPOSITORY="test-owner/test-repo"
 export OPENED_PREVIEW="$TMP/opened-preview.txt"
 export HOME="$TMP/home"
 export NML_PREFIX="$HOME/.local"
@@ -64,6 +70,7 @@ for attempt in {1..20}; do [[ -f "$OPENED_PREVIEW" ]] && break; sleep 0.1; done
 test "$(cat "$OPENED_PREVIEW")" = "$TMP/preview.ppm"
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
 "$HOME/.local/bin/nml" update
+grep -Fq "github.com/test-owner/test-repo/releases/latest/download/nml-linux-x86_64.tar.gz" "$MOCK_LAST_URL"
 "$HOME/.local/bin/nml" nsl --version | grep -Fq "NSL 1.0.0"
 "$HOME/.local/bin/nml" uninstall
 test ! -e "$HOME/.local/bin/nml"
