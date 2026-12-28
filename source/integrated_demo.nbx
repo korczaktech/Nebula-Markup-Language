@@ -8,6 +8,7 @@ importar nml_main(NmlReactiveContext);
 importar nml_main(NmlReactiveResult);
 importar nml_main(NmlReactiveReadResult);
 importar nml_main(NmlLayoutViewport);
+importar nml_main(NmlLayoutBox);
 importar nml_main(NmlGraphicsResult);
 importar nml_main(NmlGraphicsContext);
 importar nml_main(nml_analisar_arquivo);
@@ -27,6 +28,8 @@ importar nml_main(nml_graphics_superficie_criar);
 importar nml_main(nml_graphics_recurso_registrar);
 importar nml_main(nml_graphics_descartar);
 importar nml_main(nml_graphics_contar_diferencas);
+importar nml_main(nml_graphics_buscar_caixa_texto);
+importar nml_main(nml_graphics_renderizar);
 importar nml_main(nml_layout_buscar_id_por_texto);
 importar nml_integrated_runtime(NmlIntegratedFrameResult);
 importar nml_integrated_runtime(nml_integrated_frame);
@@ -147,12 +150,34 @@ publico funcao principal() -> i32: {
         exibir_linha("FAIL: propriedade reativa nao chegou a caixa visual do botao.");
         retornar 25;
     };
+    var caixa_alterada: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
+        frame_incremental.layout.root, texto_de_u64(elemento_id)
+    );
+    exibir_linha("DIAG: caixa_xywh=" + texto_de_u64(caixa_alterada.x) + "," +
+        texto_de_u64(caixa_alterada.y) + "," + texto_de_u64(caixa_alterada.width) + "," +
+        texto_de_u64(caixa_alterada.height));
+    exibir_linha("DIAG: caixa_conteudo_xywh=" + texto_de_u64(caixa_alterada.content_x) + "," +
+        texto_de_u64(caixa_alterada.content_y) + "," + texto_de_u64(caixa_alterada.content_width) + "," +
+        texto_de_u64(caixa_alterada.content_height));
+    var quantidade_elementos_atualizados: u64 = 0;
+    para (id_atualizado em frame_incremental.reactive.updated_elements): {
+        quantidade_elementos_atualizados = quantidade_elementos_atualizados + 1;
+        exibir_linha("DIAG: updated_element=" + id_atualizado);
+    };
+    exibir_linha("DIAG: updated_count=" + texto_de_u64(quantidade_elementos_atualizados));
     var pixels_alterados_incremental: u64 = nml_graphics_contar_diferencas(
         primeiro_frame.graphics.surface, frame_incremental.graphics.surface
     );
     exibir_linha("DIAG: pixels_alterados_incremental=" + texto_de_u64(pixels_alterados_incremental));
+    var redraw_completo: NmlGraphicsResult = nml_graphics_renderizar(
+        frame_incremental.layout, primeiro_frame.graphics
+    );
+    var pixels_redraw_completo: u64 = nml_graphics_contar_diferencas(
+        primeiro_frame.graphics.surface, redraw_completo.context.surface
+    );
+    exibir_linha("DIAG: pixels_redraw_completo=" + texto_de_u64(pixels_redraw_completo));
     se (pixels_alterados_incremental == 0): {
-        exibir_linha("FAIL: layout recebeu o texto, mas o rasterizador incremental nao alterou pixels.");
+        exibir_linha("FAIL: renderizacao incremental nao alterou pixels.");
         retornar 18;
     };
     var frame_estilo: NmlIntegratedFrameResult = nml_integrated_frame(
