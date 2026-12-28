@@ -151,3 +151,14 @@ Versão do documento é texto. O carregador compara com versões suportadas. Ver
 **Fase 2:** produz layout determinístico, executa o runtime declarativo, atualiza Signals e integra o backend nativo sem depender de HTML.
 
 **Fase 3:** fornece biblioteca padrão e conversão web explícita, mantendo o núcleo independente de HTML.
+
+
+## 20. IR e contexto de execução
+
+A IR é uma árvore recursiva independente da plataforma. Cada nó contém identidade numérica determinística, identidade do pai, categoria sintática, nome, tipo declarado, tipo inferido, valor, arquivo de origem, linha, coluna e intervalos em bytes. A conversão percorre a AST em pré-ordem e atribui IDs sequenciais a partir de 1. A ordem e a hierarquia são preservadas.
+
+A validação da IR verifica tipos de nó conhecidos, forma estrutural, identidade não nula e única, relação pai-filho, origem e limites de profundidade e quantidade. A API de alto nível recebe um resultado semântico válido; resultados inválidos não geram IR executável.
+
+O runtime cria instâncias com identificador de contexto próprio. Cada instância mantém sua raiz, contagem, geração e ciclo de vida. As transições suportadas nesta etapa são created → prepared → disposed. Consultas de árvore e propriedades só ficam disponíveis após prepared; após disposed, a raiz é liberada e as consultas deixam de retornar nós. Descartar uma instância não altera outra.
+
+Esta etapa apenas materializa e prepara a árvore declarativa. Não executa Signals, handlers, eventos, layout, recursos gráficos ou renderização; essas responsabilidades pertencem às etapas posteriores da Fase 2.
