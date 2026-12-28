@@ -95,6 +95,9 @@ if [[ "$mode" == "manifest" ]]; then
     [[ "$source" == /* ]] || source="$project_root/$source"
     copy_project_file "$source" application
   done
+  while IFS= read -r -d '' source; do
+    copy_project_file "$source" application
+  done < <(find "$project_root" -type f -name '*.nml' -not -path '*/.git/*' -not -path '*/build/*' -not -path '*/dist/*' -print0)
   app_entry="$(head -n 1 "$tmp/application-files.txt")"
   app="$project_root/$app_entry"
   mapfile -t visual_paths < <(sed -n 's/^NSL-VISUAL|//p' "$tmp/project-info.txt")
