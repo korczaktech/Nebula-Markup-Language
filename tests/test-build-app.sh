@@ -32,11 +32,13 @@ PY
 mkdir -p "$TMP/project"
 cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
-cat >> "$TMP/project/theme.nsl" <<'RULE'
-regra(titulo-principal, @texto.titulo): {
-    fundo: "#3157D5";
+cat > "$TMP/project/rules.nsl" <<'RULES'
+nsl visual(regras): {
+    regra(titulo-principal, @texto.titulo): {
+        fundo: "#3157D5";
+    };
 };
-RULE
+RULES
 cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/base.nsl" "$TMP/project/base.nsl"
 cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/alt.nsl" "$TMP/project/alt.nsl"
 cat > "$TMP/project/project.nsl" <<'MANIFEST'
@@ -44,6 +46,7 @@ nsl programa-base(teste): {
     arquivo(unico): "app.nml";
     visual(claro): "theme.nsl";
     visual(escuro): "alt.nsl";
+    visual(regras): "rules.nsl";
     versao(unico): 2.0;
 };
 MANIFEST
@@ -54,6 +57,7 @@ tar -xzf "$TMP/manifest.nmlapp" -C "$TMP/manifest-unpacked"
 test -f "$TMP/manifest-unpacked/project.nsl"
 test -f "$TMP/manifest-unpacked/theme.nsl"
 test -f "$TMP/manifest-unpacked/alt.nsl"
+test -f "$TMP/manifest-unpacked/rules.nsl"
 test -f "$TMP/manifest-unpacked/base.nsl"
 python3 - "$TMP/manifest-unpacked/manifest.json" <<'PY'
 import json, sys
@@ -61,7 +65,7 @@ from pathlib import Path
 manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert manifest["nml"] == "app.nml"
 assert manifest["project_manifest"] == "project.nsl"
-assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl"}
+assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl", "rules.nsl"}
 assert manifest["style_ir_version"] == 2
 assert manifest["styled_elements"] == 1
 PY
