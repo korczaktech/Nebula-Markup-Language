@@ -18,6 +18,7 @@ importar runtime_texto(eh_espaco);
 importar runtime_texto(eh_digito_ascii);
 importar runtime_texto(eh_alfabetico);
 importar runtime_texto(texto_de_u64);
+importar runtime_texto(substituir_texto);
 
 publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
     retornar tamanho_bytes_texto(valor);
@@ -5908,6 +5909,272 @@ publico funcao nml_graphics_contar_diferencas(
         indice = indice + 1;
     };
     retornar total;
+};
+
+
+publico estrutura NmlExternalStyleNode: {
+    id: u64,
+    element_id: u64;
+};
+
+publico estrutura NmlExternalStyleProperty: {
+    element_id: u64,
+    name: texto,
+    value_kind: texto,
+    value: texto,
+    priority: u64;
+};
+
+publico estrutura NmlExternalStyleDocument: {
+    ok: booleano,
+    nodes: lista_NmlExternalStyleNode,
+    properties: lista_NmlExternalStyleProperty,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlExternalStyleParseResult: {
+    ok: booleano,
+    document: NmlExternalStyleDocument,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+funcao nml_external_style_campo(linha: texto, indice_campo: u64) -> texto: {
+    var resultado: texto = "";
+    var campo_atual: u64 = 0;
+    var indice: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(linha)): {
+        var atual: car = nml_caractere_em_byte(linha, indice);
+        se (atual == '|'): {
+            se (campo_atual == indice_campo): { retornar resultado; };
+            campo_atual = campo_atual + 1;
+            resultado = "";
+        }; senao: {
+            se (campo_atual == indice_campo): { resultado = resultado + nml_car_para_texto(atual); };
+        };
+        indice = indice + 1;
+    };
+    se (campo_atual == indice_campo): { retornar resultado; };
+    retornar "";
+};
+
+funcao nml_external_style_campos(linha: texto) -> u64: {
+    var total: u64 = 1;
+    var indice: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(linha)): {
+        se (nml_caractere_em_byte(linha, indice) == '|'): { total = total + 1; };
+        indice = indice + 1;
+    };
+    retornar total;
+};
+
+funcao nml_external_style_numero(valor: texto) -> u64: {
+    var resultado: u64 = 0;
+    var indice: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(valor)): {
+        var atual: car = nml_caractere_em_byte(valor, indice);
+        se (atual < '0' ou atual > '9'): { retornar 0; };
+        resultado = resultado * 10 + (atual - '0') as u64;
+        indice = indice + 1;
+    };
+    retornar resultado;
+};
+
+funcao nml_external_style_desescapar(valor: texto) -> texto: {
+    var resultado: texto = substituir_texto(valor, "%0A", "\n");
+    resultado = substituir_texto(resultado, "%0D", "\r");
+    resultado = substituir_texto(resultado, "%7C", "|");
+    resultado = substituir_texto(resultado, "%5C", "\\");
+    resultado = substituir_texto(resultado, "%25", "%");
+    retornar resultado;
+};
+
+funcao nml_external_style_node_elemento(nos: lista_NmlExternalStyleNode, id: u64) -> u64: {
+    para (no_estilo em nos): {
+        se (no_estilo.id == id): { retornar no_estilo.element_id; };
+    };
+    retornar 0;
+};
+
+funcao nml_external_style_diagnostico(mensagem: texto) -> NmlDiagnostic: {
+    var diagnostico: NmlDiagnostic = nml_diagnostic("NML-NSL-001", "erro", mensagem, 1, 1);
+    diagnostico.phase = "style-ir";
+    retornar diagnostico;
+};
+
+publico funcao nml_external_style_desserializar(serializado: texto) -> NmlExternalStyleParseResult: {
+    var nos: lista_NmlExternalStyleNode = [];
+    var propriedades: lista_NmlExternalStyleProperty = [];
+    var diagnosticos: lista_NmlDiagnostic = [];
+    var linha: texto = "";
+    var indice: u64 = 0;
+    var cabecalho: booleano = falso;
+    var versao: u64 = 0;
+    var nos_esperados: u64 = 0;
+    var propriedades_esperadas: u64 = 0;
+    enquanto (indice < nml_tamanho_bytes(serializado)): {
+        var atual: car = nml_caractere_em_byte(serializado, indice);
+        se (atual == '\n'): {
+            se (linha != ""): {
+                var tipo: texto = nml_external_style_campo(linha, 0);
+                var campos: u64 = nml_external_style_campos(linha);
+                se (tipo == "NSL-STYLE-IR"): {
+                    se (cabecalho ou campos != 4): {
+                        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Cabeçalho duplicado ou malformado na Style-IR.")];
+                    }; senao: {
+                        cabecalho = verdadeiro;
+                        versao = nml_external_style_numero(nml_external_style_campo(linha, 1));
+                        nos_esperados = nml_external_style_numero(nml_external_style_campo(linha, 2));
+                        propriedades_esperadas = nml_external_style_numero(nml_external_style_campo(linha, 3));
+                    };
+                }; senao: {
+                    se (nao cabecalho): {
+                        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Registro encontrado antes do cabeçalho da Style-IR.")];
+                    }; senao: {
+                        se (tipo == "N" e campos == 7): {
+                            nos = nos + [NmlExternalStyleNode(
+                                id = nml_external_style_numero(nml_external_style_campo(linha, 1)),
+                                element_id = nml_external_style_numero(nml_external_style_campo(linha, 2))
+                            )];
+                        }; senao: {
+                            se (tipo == "P" e campos == 8): {
+                                var id_no: u64 = nml_external_style_numero(nml_external_style_campo(linha, 1));
+                                var id_elemento: u64 = nml_external_style_node_elemento(nos, id_no);
+                                se (id_elemento == 0): {
+                                    diagnosticos = diagnosticos + [nml_external_style_diagnostico("Propriedade aponta para nó inexistente na Style-IR.")];
+                                }; senao: {
+                                    propriedades = propriedades + [NmlExternalStyleProperty(
+                                        element_id = id_elemento,
+                                        name = nml_external_style_desescapar(nml_external_style_campo(linha, 2)),
+                                        value_kind = nml_external_style_desescapar(nml_external_style_campo(linha, 3)),
+                                        value = nml_external_style_desescapar(nml_external_style_campo(linha, 4)),
+                                        priority = nml_external_style_numero(nml_external_style_campo(linha, 5))
+                                    )];
+                                };
+                            }; senao: {
+                                diagnosticos = diagnosticos + [nml_external_style_diagnostico("Registro desconhecido ou incompleto na Style-IR.")];
+                            };
+                        };
+                    };
+                };
+                linha = "";
+            };
+        }; senao: {
+            linha = linha + nml_car_para_texto(atual);
+        };
+        indice = indice + 1;
+    };
+    se (linha != ""): {
+        diagnosticos = diagnosticos + [nml_external_style_diagnostico("A Style-IR deve terminar cada registro com quebra de linha.")];
+    };
+    se (nao cabecalho ou versao != 1): {
+        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Cabeçalho ou versão da Style-IR não suportados.")];
+    };
+    var quantidade_nos: u64 = 0;
+    var quantidade_propriedades: u64 = 0;
+    para (no_final em nos): { quantidade_nos = quantidade_nos + 1; };
+    para (propriedade_final em propriedades): {
+        quantidade_propriedades = quantidade_propriedades + 1;
+        se (propriedade_final.priority > 6 ou propriedade_final.name == ""): {
+            diagnosticos = diagnosticos + [nml_external_style_diagnostico("Propriedade ou prioridade inválida na Style-IR.")];
+        };
+    };
+    se (quantidade_nos != nos_esperados ou quantidade_propriedades != propriedades_esperadas): {
+        diagnosticos = diagnosticos + [nml_external_style_diagnostico("Contagem de nós ou propriedades não corresponde ao cabeçalho da Style-IR.")];
+    };
+    var valido: booleano = nml_diagnosticos_tem_erros(diagnosticos) == falso;
+    var documento: NmlExternalStyleDocument = NmlExternalStyleDocument(
+        ok = valido, nodes = nos, properties = propriedades, diagnostics = diagnosticos
+    );
+    retornar NmlExternalStyleParseResult(ok = valido, document = documento, diagnostics = diagnosticos);
+};
+
+funcao nml_layout_aplicar_external_style(
+    no: NmlLayoutNode,
+    estilos: NmlExternalStyleDocument,
+    profundidade: u64
+) -> NmlLayoutNode: {
+    var atualizado: NmlLayoutNode = no;
+    se (profundidade > 512): { retornar atualizado; };
+    para (propriedade_estilo em estilos.properties): {
+        se (propriedade_estilo.element_id == atualizado.id): {
+            se (propriedade_estilo.name == "cor_fundo" ou propriedade_estilo.name == "fundo"): { atualizado.background_color = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "cor_texto"): { atualizado.foreground_color = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "cor_borda"): { atualizado.border_color = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "largura_borda"): { atualizado.border_width = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "raio"): { atualizado.corner_radius = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "opacidade"): { atualizado.opacity = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "recurso"): { atualizado.resource_id = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "largura"): { atualizado.width = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "altura"): { atualizado.height = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "min_largura"): { atualizado.min_width = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "max_largura"): { atualizado.max_width = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "min_altura"): { atualizado.min_height = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "max_altura"): { atualizado.max_height = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "margem"): { atualizado.margin = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "preenchimento"): { atualizado.padding = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "espacamento"): { atualizado.spacing = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "direcao"): { atualizado.direction = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "alinhamento"): { atualizado.alignment = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "distribuicao"): { atualizado.distribution = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "proporcao"): { atualizado.aspect_ratio = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "posicao_x"): { atualizado.offset_x = propriedade_estilo.value; };
+            se (propriedade_estilo.name == "posicao_y"): { atualizado.offset_y = propriedade_estilo.value; };
+        };
+    };
+    var indice_filho: u64 = 0;
+    enquanto (indice_filho < nml_layout_contar_nos(atualizado.children)): {
+        atualizado.children[indice_filho] = nml_layout_aplicar_external_style(
+            atualizado.children[indice_filho], estilos, profundidade + 1
+        );
+        indice_filho = indice_filho + 1;
+    };
+    retornar atualizado;
+};
+
+publico funcao nml_layout_calcular_ir_com_estilos(
+    documento: NmlIRDocument,
+    viewport: NmlLayoutViewport,
+    style_ir_serializada: texto
+) -> NmlLayoutResult: {
+    se (style_ir_serializada == ""): {
+        retornar nml_layout_calcular_ir(documento, viewport);
+    };
+    var estilos: NmlExternalStyleParseResult = nml_external_style_desserializar(style_ir_serializada);
+    se (nao estilos.ok): {
+        retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
+            diagnostics = estilos.diagnostics);
+    };
+    se (nao documento.ok): {
+        retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
+            diagnostics = documento.diagnostics);
+    };
+    var arvore_visual: NmlLayoutNode = NmlLayoutNode(
+        id = documento.root.id, parent_id = 0, tag = "janela",
+        name = documento.root.name, text_content = "",
+        background_color = "", foreground_color = "", border_color = "",
+        border_width = "0dp", corner_radius = "0dp", opacity = "1",
+        resource_id = "", width = "automatico", height = "automatico",
+        min_width = "0dp", max_width = "maximo", min_height = "0dp",
+        max_height = "maximo", margin = "0dp", padding = "0dp",
+        spacing = "0dp", direction = "vertical", alignment = "inicio",
+        distribution = "inicio", aspect_ratio = "", offset_x = "0dp",
+        offset_y = "0dp", children = []
+    );
+    para (filho_raiz_estilo em documento.root.children): {
+        se (filho_raiz_estilo.kind == "element"): {
+            var filho_visual_estilo: NmlLayoutNode = nml_layout_converter_ir(filho_raiz_estilo);
+            filho_visual_estilo.parent_id = documento.root.id;
+            filho_visual_estilo = nml_layout_aplicar_external_style(
+                filho_visual_estilo, estilos.document, 0
+            );
+            arvore_visual.children = arvore_visual.children + [filho_visual_estilo];
+        };
+    };
+    se (nml_layout_contar_nos(arvore_visual.children) == 0): {
+        retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(),
+            diagnostics = [nml_layout_diagnostico("NML-LAY-009", "Documento nao possui elemento visual raiz.")]);
+    };
+    retornar nml_layout_calcular(arvore_visual, viewport);
 };
 
 funcao principal() -> i32: {
