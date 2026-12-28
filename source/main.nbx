@@ -1,5 +1,7 @@
 // Implementacao do analisador e validador da Nebula Markup Language.
 importar sistema(exibir_linha);
+importar sistema(graphics_present);
+importar sistema(graphics_info);
 importar sistema(arquivo_existe_no_sistema);
 importar sistema(ler_arquivo);
 importar sistema(diretorio_de_no_sistema);
@@ -4809,6 +4811,8 @@ publico estrutura NmlGraphicsContext: {
     surface: NmlGraphicsSurface,
     resources: lista_NmlGraphicsResource,
     backend_kind: texto,
+    target_width: u64,
+    target_height: u64,
     target_stride: u64,
     target_format: u64,
     lifecycle: texto,
@@ -4818,6 +4822,13 @@ publico estrutura NmlGraphicsContext: {
 publico estrutura NmlGraphicsResult: {
     ok: booleano,
     context: NmlGraphicsContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlGraphicsPresentResult: {
+    ok: booleano,
+    status: i64,
+    generation: u64,
     diagnostics: lista_NmlDiagnostic;
 };
 
@@ -4877,8 +4888,9 @@ publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
 publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     retornar NmlGraphicsContext(
         surface = nml_graphics_superficie_vazia(),
-        resources = [], backend_kind = "invalid", target_stride = 0,
-        target_format = 0, lifecycle = "invalid", generation = 0
+        resources = [], backend_kind = "invalid", target_width = 0,
+        target_height = 0, target_stride = 0, target_format = 0,
+        lifecycle = "invalid", generation = 0
     );
 };
 
@@ -4977,6 +4989,7 @@ publico funcao nml_graphics_superficie_criar(
         ok = verdadeiro,
         context = NmlGraphicsContext(
             surface = superficie, resources = [], backend_kind = "software_surface",
+            target_width = largura, target_height = altura,
             target_stride = largura, target_format = 1,
             lifecycle = "active", generation = 1
         ),
@@ -5541,25 +5554,98 @@ publico funcao nml_zenithos_frame_preparar(
 };
 
 
+publico funcao nml_graphics_backend_configurar_zenithos(
+    contexto: NmlGraphicsContext,
+    largura: u64,
+    altura: u64,
+    stride: u64,
+    formato_pixel: u64
+) -> NmlGraphicsResult: {
+    se (contexto.lifecycle != "active" ou largura == 0 ou altura == 0 ou
+        largura != contexto.surface.width ou altura != contexto.surface.height ou
+        largura > 8192 ou altura > 8192 ou stride < largura or
+        stride > 16384 ou formato_pixel > 1 or
+        stride * altura > 16777216): {
+        retornar NmlGraphicsResult(ok = falso, context = contexto,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-011", "Dimensoes da superficie devem corresponder ao GOP; stride e formato devem ser validos."
+            )]);
+    };
+    var atualizado: NmlGraphicsContext = contexto;
+    atualizado.backend_kind = "zenithos_framebuffer";
+    atualizado.target_width = largura;
+    atualizado.target_height = altura;
+    atualizado.target_stride = stride;
+    atualizado.target_format = formato_pixel;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
 publico funcao nml_graphics_backend_definir_zenithos(
     contexto: NmlGraphicsContext,
     stride: u64,
     formato_pixel: u64
 ) -> NmlGraphicsResult: {
-    se (contexto.lifecycle != "active" ou stride < contexto.surface.width ou
-        stride > 16384 ou formato_pixel > 1 ou
-        stride * contexto.surface.height > 16777216): {
+    retornar nml_graphics_backend_configurar_zenithos(
+        contexto, contexto.surface.width, contexto.surface.height, stride, formato_pixel
+    );
+};
+
+publico funcao nml_graphics_backend_iniciar_zenithos(
+    contexto: NmlGraphicsContext
+) -> NmlGraphicsResult: {
+    var largura: u64 = 0;
+    var altura: u64 = 0;
+    var stride: u64 = 0;
+    var formato: u64 = 0;
+    var status: i64 = graphics_info(&largura, &altura, &stride, &formato);
+    se (status != 0): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico(
-                "NML-GFX-011", "Backend ZenithOS exige stride e formato GOP validos."
+                "NML-GFX-015", "Nao foi possivel consultar o framebuffer do ZenithOS."
             )]);
     };
-    var atualizado: NmlGraphicsContext = contexto;
-    atualizado.backend_kind = "zenithos_framebuffer";
-    atualizado.target_stride = stride;
-    atualizado.target_format = formato_pixel;
-    atualizado.generation = atualizado.generation + 1;
-    retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+    retornar nml_graphics_backend_configurar_zenithos(
+        contexto, largura, altura, stride, formato
+    );
+};
+
+publico funcao nml_graphics_backend_apresentar(
+    contexto: NmlGraphicsContext
+) -> NmlGraphicsPresentResult: {
+    se (contexto.lifecycle != "active" ou
+        contexto.backend_kind != "zenithos_framebuffer" ou
+        contexto.target_width != contexto.surface.width ou
+        contexto.target_height != contexto.surface.height): {
+        retornar NmlGraphicsPresentResult(ok = falso, status = -6,
+            generation = contexto.generation,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-016", "Backend ZenithOS nao inicializado ou superficie incompatível com o GOP."
+            )]);
+    };
+    var frame: NmlZenithOSFrameResult = nml_graphics_backend_frame(contexto);
+    se (nao frame.ok ou frame.frame.pixel_count == 0 ou
+        frame.frame.pixel_count != frame.frame.stride * frame.frame.height): {
+        retornar NmlGraphicsPresentResult(ok = falso, status = -6,
+            generation = contexto.generation,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-017", "Frame nao pode ser convertido para o contrato de apresentacao."
+            )]);
+    };
+    var pixels: ponteiro<u64> = &frame.frame.pixels[0];
+    var status: i64 = graphics_present(
+        frame.frame.width, frame.frame.height, frame.frame.stride,
+        frame.frame.pixel_format, pixels, frame.frame.pixel_count
+    );
+    se (status != 0): {
+        retornar NmlGraphicsPresentResult(ok = falso, status = status,
+            generation = frame.frame.generation,
+            diagnostics = [nml_graphics_diagnostico(
+                "NML-GFX-018", "O kernel ZenithOS rejeitou a apresentacao do frame."
+            )]);
+    };
+    retornar NmlGraphicsPresentResult(ok = verdadeiro, status = 0,
+        generation = frame.frame.generation, diagnostics = []);
 };
 
 publico funcao nml_graphics_backend_frame(
@@ -7559,6 +7645,16 @@ funcao principal() -> i32: {
         demo_backend_frame.frame.pixel_count != 15360): {
         exibir_linha("FALHA: contrato do backend ZenithOS nao corresponde ao ABI.");
         retornar 185;
+    };
+    var backend_dimensao_invalida: NmlGraphicsResult = nml_graphics_backend_configurar_zenithos(
+        demo_render.context, 161, 96, 160, 1
+    );
+    var backend_fora_zenith: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        demo_render.context
+    );
+    se (backend_dimensao_invalida.ok or backend_fora_zenith.ok): {
+        exibir_linha("FALHA: validacao de dimensoes GOP ou deteccao de host incorreta.");
+        retornar 187;
     };
     var demo_recurso_descartado: NmlGraphicsResult = nml_graphics_recurso_descartar(
         demo_render.context, "icone-demo"
