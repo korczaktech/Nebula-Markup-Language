@@ -100,7 +100,7 @@ Critério atendido: alterações de estado invalidam somente os destinos depende
 
 ### Etapa 4 — Renderização nativa e ZenithOS (25% da Fase 2)
 
-**Status: Concluída — 100% da etapa (100% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #370, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`. O contrato de framebuffer e a syscall de apresentação do ZenithOS foram compilados e testados pelo workflow Graphics ABI Tests.
+**Status: Concluída — 100% da etapa (100% acumulado da Fase 2).** Implementação em Nebula validada pelo GitHub Actions run #376, com análise semântica, geração do executor e execução da suíte terminando em `NML_TESTES_OK`. O contrato de framebuffer e a syscall de apresentação do ZenithOS foram compilados e testados pelo workflow Graphics ABI Tests.
 
 - superfície ARGB32 em buffer de pixels, com dimensões físicas e lógicas independentes;
 - limites de dimensão e quantidade de pixels, mapeamento lógico/físico e clipping;
