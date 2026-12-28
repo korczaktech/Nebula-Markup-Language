@@ -2,7 +2,7 @@
 
 ## Escopo da Etapa 4
 
-A Etapa 4 conclui a Fase 2 com uma saída gráfica nativa. O núcleo do renderer é escrito em Nebula dentro de `source/main.nbx`. O renderer não gera HTML, CSS ou DOM e não depende de navegador. O C11 permanece restrito ao executor de testes.
+A Etapa 4 conclui a Fase 2 com uma saída gráfica nativa. O núcleo do renderer é escrito em Nebula dentro de `source/main.nbx`. O renderer não gera HTML, CSS ou DOM e não depende de navegador. Para produzir o ELF freestanding de demonstração, o compilador Nebula emite C11 como representação intermediária do programa `.nbx`; a lógica da NML, o runtime e o renderer continuam implementados em Nebula. O executor C11 host também é usado nos testes.
 
 O caminho de apresentação é:
 
@@ -77,9 +77,9 @@ A NML expõe:
 - `nml_graphics_backend_apresentar`: envia a lista contígua de pixels ao helper nativo de apresentação;
 - `nml_zenithos_frame_preparar`: converte a superfície para o formato físico solicitado.
 
-O contrato compartilhado do ZenithOS está em `include/zenith/graphics/abi.hpp`. `FrameRequest` contém tamanho, versão, dimensões, stride, formato, ponteiro para pixels u64 e contagem de pixels.
+O contrato compartilhado do ZenithOS está em `include/zenith/graphics/abi.hpp`. `FrameRequest` contém tamanho, versão, dimensões, stride, formato, ponteiro para pixels u64 e contagem de pixels. O registro `NmlZenithOSFrame` é o modelo interno da NML; o helper nativo da Nebula serializa seus campos para o `FrameRequest` binário de 40 bytes, com versão 1. O tamanho e a versão são verificados pelo kernel.
 
-A syscall `GraphicsGetInfo` (número 16, ABI 1.4) retorna um `DisplayInfo` versionado de 32 bytes com dimensões e formato GOP. A syscall `GraphicsPresent` (número 15, ABI 1.4) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
+A syscall `GraphicsGetInfo` (número 16, ABI 1.5) retorna um `DisplayInfo` versionado de 32 bytes com dimensões e formato GOP. A syscall `GraphicsPresent` (número 15, ABI 1.5) recebe o endereço de um `FrameRequest` do processo atual. O kernel valida o cabeçalho, dimensões, stride, formato, contagem e cada bloco do buffer de usuário; copia em blocos limitados e converte os 32 bits inferiores de cada u64 para o framebuffer de 32 bits. O endereço físico do framebuffer nunca é exposto ao processo.
 
 API de user space: `zenith::user::graphics::query` e `zenith::user::graphics::present`, em `include/zenith/user/graphics.hpp`; `zenith::user::input::poll`, em `include/zenith/user/input.hpp`.
 
@@ -91,7 +91,7 @@ O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, acelera
 
 ## Aplicação demonstrativa
 
-A aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot gera um ELF freestanding e o executa como processo de user space. O teste QEMU envia uma tecla Enter pela controladora PS/2 virtual; a aplicação só termina depois de receber o evento real do driver, verificar o Signal atualizado e apresentar o segundo frame. A demo é finita: apresenta o frame inicial, processa uma interação, apresenta o frame reativo e termina para que o teste de boot possa verificar o resultado. A aplicação de produção pode manter o mesmo pipeline em um loop contínuo. O demo limita a tela a 1.048.576 pixels para respeitar o orçamento de memória do processo de teste; o motor NML mantém seu limite independente de até 16.777.216 pixels.
+A aplicação `source/zenith_demo.nbx` analisa a interface demonstrativa, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual equivalente está em `examples/zenith_demo.nml`. O workflow compila o programa `.nbx` por meio do backend C da Nebula, liga um ELF freestanding e o incorpora ao kernel como processo de user space. Durante o boot QEMU, o teste envia Enter pelo monitor do emulador à controladora PS/2 virtual; a aplicação só termina depois de receber o evento real do driver, verificar o Signal atualizado e apresentar o segundo frame. Eventos `PointerMove` e `PointerDown` sem alteração reativa não provocam reapresentação desnecessária. A demo é finita para que o teste de boot verifique o resultado; uma aplicação de produção pode manter o mesmo pipeline em um loop contínuo. O demo limita a tela a 1.048.576 pixels para respeitar o orçamento de memória do processo de teste; o motor NML mantém seu limite independente de até 16.777.216 pixels.
 
 ## APIs NML
 
@@ -105,8 +105,12 @@ A aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runt
 - `nml_graphics_renderizar_reativo`
 - `nml_graphics_hit_test`
 - `nml_graphics_entrada_processar`
+- `nml_graphics_backend_iniciar_zenithos`
+- `nml_graphics_backend_configurar_zenithos`
 - `nml_graphics_backend_definir_zenithos`
 - `nml_graphics_backend_frame`
+- `nml_graphics_backend_apresentar`
+- `nml_graphics_backend_entrada_zenithos`
 - `nml_zenithos_frame_preparar`
 - `nml_graphics_descartar`
 
@@ -123,4 +127,4 @@ A compilação completa do kernel e o boot QEMU validam a apresentação física
 
 ## Limites explícitos
 
-A entrega fornece rasterização por software, apresentação direta ao framebuffer e entrada básica por teclado/mouse PS/2. Ela não declara um compositor completo, gerenciador de janelas, USB HID, multitouch, roda do mouse, aceleração de GPU, fontes vetoriais, layout responsivo por breakpoint ou rolagem física. Esses subsistemas exigem etapas posteriores do ZenithOS ou da Fase 3.
+A entrega fornece rasterização por software, apresentação direta ao framebuffer e entrada básica por teclado/mouse PS/2, incluindo PointerMove, PointerDown e PointerUp. Ela não declara um compositor completo, gerenciador de janelas, USB HID, multitouch, roda do mouse, aceleração de GPU, fontes vetoriais, shaping Unicode, layout responsivo por breakpoint ou rolagem física. Esses subsistemas exigem etapas posteriores do ZenithOS ou da Fase 3.
