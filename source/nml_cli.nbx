@@ -1,0 +1,28 @@
+importar main(nml_analisar_arquivo);
+importar sistema(obter_argumentos_cli);
+importar sistema(exibir_linha);
+importar sistema(tamanho_lista);
+
+funcao comando_check(caminho: texto) -> i32: {
+    var resultado = nml_analisar_arquivo(caminho, ".");
+    se (nao resultado.ok): {
+        exibir_linha("NML: análise reprovada para '" + caminho + "'.");
+        para (diagnostico em resultado.diagnostics): {
+            exibir_linha(
+                diagnostico.code + ": " + diagnostico.message
+            );
+        };
+        retornar 1;
+    };
+    exibir_linha("NML: arquivo validado: " + caminho);
+    retornar 0;
+};
+
+funcao principal() -> i32: {
+    var argumentos: lista_texto = obter_argumentos_cli();
+    se (tamanho_lista(argumentos) != 2 ou argumentos[0] != "check"): {
+        exibir_linha("Uso: nml check <arquivo.nml>");
+        retornar 2;
+    };
+    retornar comando_check(argumentos[1]);
+};
