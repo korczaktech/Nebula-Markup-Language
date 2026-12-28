@@ -2859,7 +2859,18 @@ funcao principal() -> i32: {
         retornar 60;
     };
     nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("campo", ["valor"], verdadeiro);
+    nml_registrar_tipo_propriedade_esquema("campo", "valor", "texto");
+    var documento_tipo_propriedade_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { campo(c): { valor: 123; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_tipo_propriedade_invalido, "NML-SEM-005")): {
+        exibir_linha("FALHA: tipo de propriedade incompativel com esquema.");
+        retornar 63;
+    };
+    nml_limpar_esquemas_elementos();
 
     exibir_linha("NML_FASE1_TESTES_OK");
+    retornar 0;
     retornar 0;
 };
