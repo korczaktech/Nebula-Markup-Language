@@ -22,21 +22,23 @@ O workflow .github/workflows/release.yml constrói os dois executáveis e public
 
     nml check interface.nml
     nml elements interface.nml
+    nml resources interface.nml
     nml style-check interface.nml interface.nslir
     nml render interface.nml interface.nslir 1280 800 > preview.ppm
+    nml preview interface.nml interface.nslir 1280 800 preview.ppm
     nml nsl check tema.nsl
     nml nsl compile tema.nsl cartao 42 botao - - 800 600 paisagem 1000
     nml build projeto.nsl cartao dist/interface.nmlapp - 1280 800 paisagem 1000
     nml update
     nml uninstall
 
-O builder lê o manifesto programa-base, descobre o arquivo NML, todos os visuais declarados e os módulos NSL importados. Em seguida, coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O bundle inclui o documento NML, o arquivo NSL principal e todos os módulos NSL importados, a IR, o manifesto e uma prévia PPM gerada pelo rasterizador CPU.
+O builder lê o manifesto programa-base, descobre o arquivo NML, todos os visuais declarados e os módulos NSL importados. Em seguida, coleta os IDs determinísticos dos elementos NML, compila os estilos por elemento com NSL, mescla as tabelas Style-IR v2, valida a IR resultante com NML e produz um arquivo .nmlapp. O bundle inclui o documento NML e todos os documentos importados, os recursos declarados com seus caminhos relativos, o arquivo NSL principal e todos os módulos NSL importados, a IR, o manifesto e uma prévia PPM gerada pelo rasterizador CPU.
 
 ## Limites funcionais
 
-O .nmlapp atual é um bundle de build validado, não um executável interativo universal. O comando nml render produz uma imagem estática PPM; não cria uma janela nem inicia um event loop Linux. Para ZenithOS, a API nml_zenithos_renderizar_arquivo consome NML + Style-IR e apresenta no framebuffer quando chamada pelo processo hospedeiro do sistema.
+O .nmlapp atual é um bundle de build validado, não um executável interativo universal. O comando `nml render` produz uma imagem estática PPM. `nml preview` grava esse PPM e tenta abri-lo pelo visualizador padrão do Linux (`xdg-open`); não inicia um event loop de aplicação. Para ZenithOS, a API nml_zenithos_renderizar_arquivo consome NML + Style-IR e apresenta no framebuffer quando chamada pelo processo hospedeiro do sistema.
 
-O runtime NML já possui Signals, eventos, handlers e rasterização CPU. Ainda é necessário integrar o ciclo de vida interativo e os eventos ao event loop de cada host. O renderer GPU e a janela Linux nativa também permanecem fora do escopo da distribuição atual.
+O runtime NML já possui Signals, eventos, handlers e rasterização CPU. O módulo `nml_integrated_runtime` coordena a atualização reativa, a Style-IR v2 e a renderização por frame; a demonstração `source/integrated_demo.nbx` valida a interação entre Nebula, NML e NSL. Ainda é necessário ligar a captura de entrada e a apresentação contínua ao event loop de cada host. O renderer GPU e a janela Linux nativa também permanecem fora do escopo da distribuição atual.
 
 ## Portabilidade
 
