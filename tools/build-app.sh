@@ -6,14 +6,17 @@ usage() {
 Uso:
   nml build <app.nml> <tema.nsl> <estilo> <saida.nmlapp> [tema] [largura] [altura] [orientacao] [densidade]
 
-Compila o NML, solicita ao NSL uma Style-IR v2 para cada elemento e empacota
-fontes + Style-IR validada em um artefato .nmlapp independente dos compiladores.
+Compila o NML, solicita ao NSL uma Style-IR v2 para cada elemento, mescla os
+bindings e empacota fontes, manifesto, IR validada e preview PPM.
 EOF
 }
 
-if [[ ${1:-} == "-h" || ${1:-} == "--help" || $# -lt 4 || $# -gt 9 ]]; then
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
   usage
-  [[ ${1:-} == "-h" || ${1:-} == "--help" ]] && exit 0
+  exit 0
+fi
+if [[ $# -lt 4 || $# -gt 9 ]]; then
+  usage
   exit 2
 fi
 
@@ -50,7 +53,8 @@ compiled=0
 for row in "${elements[@]}"; do
   IFS='|' read -r marker id tag name <<<"$row"
   [[ "$marker" == "NML-ELEMENT" && "$id" =~ ^[1-9][0-9]*$ && -n "$tag" ]] || {
-    echo "Binding NML inválido: $row" >&2; exit 1;
+    echo "Binding NML inválido: $row" >&2
+    exit 1
   }
   reference="-"
   [[ -n "$name" ]] && reference="@$tag.$name"
@@ -77,32 +81,15 @@ for row in "${elements[@]}"; do
   fi
 done
 
-[[ "$compiled" -gt 0 ]] || { echo "Nenhum estilo foi aplicado. Verifique o nome do estilo e os seletores NSL." >&2; exit 1; }
+[[ "$compiled" -gt 0 ]] || {
+  echo "Nenhum estilo foi aplicado. Verifique o nome do estilo e os seletores NSL." >&2
+  exit 1
+}
+
 python3 "$MERGER" -o "$tmp/package/app.nslir" "${ir_files[@]}"
 "$NML_BIN" style-check "$app" "$tmp/package/app.nslir"
 "$NML_BIN" render "$app" "$tmp/package/app.nslir" "$width" "$height" > "$tmp/package/preview.ppm"
-grep -q '^P3cp "$styles" "$tmp/package/theme.nsl"
-python3 - "$tmp/package/manifest.json" "$style_name" "$theme" "$width" "$height" "$orientation" "$density" "$compiled" <<'PY'
-import json, sys
-from pathlib import Path
-target, style, theme, width, height, orientation, density, count = sys.argv[1:]
-Path(target).write_text(json.dumps({
-  "format": "NML-APP",
-  "version": 1,
-  "nml": "app.nml",
-  "nsl": "theme.nsl",
-  "style_ir": "app.nslir",
-  "style_ir_version": 2,
-  "default_style": style,
-  "theme": None if theme == "-" else theme,
-  "viewport": {"width": int(width), "height": int(height), "orientation": orientation, "density_milli": int(density)},
-  "styled_elements": int(count)
-}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-PY
-mkdir -p "$(dirname "$output")"
-tar -czf "$output" -C "$tmp/package" .
-echo "NML: aplicação compilada e validada: $output ($compiled elemento(s) estilizado(s))."
- "$tmp/package/preview.ppm"
+grep -q '^P3$' "$tmp/package/preview.ppm"
 
 cp "$app" "$tmp/package/app.nml"
 cp "$styles" "$tmp/package/theme.nsl"
@@ -119,10 +106,16 @@ Path(target).write_text(json.dumps({
   "style_ir_version": 2,
   "default_style": style,
   "theme": None if theme == "-" else theme,
-  "viewport": {"width": int(width), "height": int(height), "orientation": orientation, "density_milli": int(density)},
+  "viewport": {
+    "width": int(width),
+    "height": int(height),
+    "orientation": orientation,
+    "density_milli": int(density)
+  },
   "styled_elements": int(count)
 }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 PY
+
 mkdir -p "$(dirname "$output")"
 tar -czf "$output" -C "$tmp/package" .
 echo "NML: aplicação compilada e validada: $output ($compiled elemento(s) estilizado(s))."
