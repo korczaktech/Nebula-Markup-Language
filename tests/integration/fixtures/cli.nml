@@ -1,0 +1,6 @@
+nml raiz(aplicacao): {
+    janela(principal): {
+        titulo: "Teste de integração";
+        texto(titulo, texto): "NML + NSL";
+    };
+};
