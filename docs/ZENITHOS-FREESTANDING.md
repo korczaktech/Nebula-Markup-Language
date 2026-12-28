@@ -24,12 +24,11 @@ O processo NML do ZenithOS deve carregar o runtime NML e chamar:
 ```nbx
 nml_zenithos_renderizar_arquivo(
     "/apps/demo/app.nml",
-    "/apps/demo/app.nslir",
-    "principal"
+    "/apps/demo/app.nslir"
 );
 ```
 
-O terceiro argumento identifica a janela NML a apresentar. A função analisa o documento, aplica a Style-IR v2, calcula o layout para as dimensões do framebuffer, rasteriza a superfície e apresenta o frame pelo contrato `graphics_info` de `zenith_graphics`.
+A função renderiza a árvore raiz do documento no framebuffer atual. Ela obtém as dimensões por `graphics_info`, analisa o documento, aplica a Style-IR v2, calcula o layout, rasteriza a superfície e apresenta o frame pelo backend `zenith_graphics`.
 
 Nebula e NSL não são dependências de execução do pacote.
 
