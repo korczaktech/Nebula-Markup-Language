@@ -415,7 +415,7 @@ funcao nml_lex_palavra_reservada(valor: texto) -> booleano: {
         caso "ou": { retornar verdadeiro; };
         caso "nao": { retornar verdadeiro; };
         caso "importar": { retornar verdadeiro; };
-        padrao: { retornar falso; };
+        cor_padrao: { retornar falso; };
     };
 };
 
@@ -548,7 +548,7 @@ funcao nml_lex_texto() -> vazio: {
                 caso 't': { valor = valor + "\t"; };
                 caso '"': { valor = valor + nml_car_para_texto('"'); };
                 caso '\\': { valor = valor + "\\"; };
-                padrao: {
+                cor_padrao: {
                     nml_lex_falhar("NML-LEX-003", "Escape desconhecido.", linha_inicio, coluna_inicio);
                 };
             };
@@ -775,7 +775,7 @@ funcao nml_parser_precedencia(operador: texto) -> u64: {
         caso "*": { retornar 7; };
         caso "/": { retornar 7; };
         caso "%": { retornar 7; };
-        padrao: { retornar 0; };
+        cor_padrao: { retornar 0; };
     };
 };
 
@@ -1379,7 +1379,7 @@ funcao nml_validacao_tipo_conhecido(tipo: texto) -> booleano: {
         caso "objeto": { retornar verdadeiro; };
         caso "expressao": { retornar verdadeiro; };
         caso "referencia": { retornar verdadeiro; };
-        padrao: { retornar falso; };
+        cor_padrao: { retornar falso; };
     };
 };
 
@@ -1584,7 +1584,7 @@ funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano
         caso "objeto": { retornar conteudo.kind == "object"; };
         caso "expressao": { retornar conteudo.kind == "expression"; };
         caso "referencia": { retornar conteudo.kind == "reference"; };
-        padrao: { retornar falso; };
+        cor_padrao: { retornar falso; };
     };
 };
 
@@ -2072,8 +2072,8 @@ funcao nml_validacao_componentes_parametros(instancia: NmlNode, componente: NmlN
                     obrigatorio = falso;
                 };
             };
-            var busca_padrao: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "padrao");
-            se (busca_padrao.found): { obrigatorio = falso; };
+            var busca_cor_padrao: NmlLookup = nml_validacao_propriedade_buscar(declaracao_parametro, "cor_padrao");
+            se (busca_cor_padrao.found): { obrigatorio = falso; };
             var valor_passado: NmlLookup = nml_validacao_propriedade_buscar(parametros_instancia, declaracao_parametro.name);
             se (nao valor_passado.found e obrigatorio): {
                 nml_validacao_adicionar(
@@ -2553,7 +2553,7 @@ funcao nml_ir_opcode_para_ast(tipo: texto) -> texto: {
         caso "conditional": { retornar "conditional_block"; };
         caso "else": { retornar "else_branch"; };
         caso "for": { retornar "iterate_collection"; };
-        padrao: { retornar ""; };
+        cor_padrao: { retornar ""; };
     };
 };
 
@@ -3841,7 +3841,7 @@ publico funcao nml_layout_elemento_visual(tag: texto) -> booleano: {
         tag == "separador" ou tag == "espacador" ou tag == "controle";
 };
 
-publico funcao nml_layout_direcao_padrao(tag: texto) -> texto: {
+publico funcao nml_layout_direcao_cor_padrao(tag: texto) -> texto: {
     se (tag == "linha"): { retornar "horizontal"; };
     se (tag == "texto" ou tag == "botao" ou tag == "campo" ou
         tag == "imagem" ou tag == "separador" ou tag == "espacador"): {
@@ -3898,7 +3898,7 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
                     caso '7': { fracao = fracao + 7; };
                     caso '8': { fracao = fracao + 8; };
                     caso '9': { fracao = fracao + 9; };
-                    padrao: { retornar falso; };
+                    cor_padrao: { retornar falso; };
                 };
                 casas_decimais = casas_decimais + 1;
             };
@@ -3916,7 +3916,7 @@ funcao nml_layout_medida_valida(valor: texto) -> booleano: {
                     caso '7': { digito = 7; };
                     caso '8': { digito = 8; };
                     caso '9': { digito = 9; };
-                    padrao: { retornar falso; };
+                    cor_padrao: { retornar falso; };
                 };
                 inteiro = inteiro * 10 + digito;
             };
@@ -3977,7 +3977,7 @@ funcao nml_layout_numero_milli(valor: texto) -> u64: {
                     caso '7': { digito = 7; };
                     caso '8': { digito = 8; };
                     caso '9': { digito = 9; };
-                    padrao: { digito = 0; };
+                    cor_padrao: { digito = 0; };
                 };
                 se (nao decimal): {
                     inteiro = inteiro * 10 + digito;
@@ -4688,7 +4688,7 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
         convertido.parent_id = no.parent_id;
         convertido.tag = no.value;
         convertido.name = no.name;
-        convertido.direction = nml_layout_direcao_padrao(no.value);
+        convertido.direction = nml_layout_direcao_cor_padrao(no.value);
         se (nml_ir_contar_filhos(no.children) > 0): {
             var bloco: NmlIRNode = no.children[0];
             para (propriedade_ir em bloco.children): {
@@ -4901,9 +4901,9 @@ funcao nml_graphics_hex(c: car) -> u64: {
     retornar 99;
 };
 
-publico funcao nml_graphics_cor(valor: texto, padrao: u32) -> u32: {
+publico funcao nml_graphics_cor(valor: texto, cor_padrao: u32) -> u32: {
     se (nml_tamanho_bytes(valor) != 7 ou nml_caractere_em_byte(valor, 0) != '#'): {
-        retornar padrao;
+        retornar cor_padrao;
     };
     var r1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 1));
     var r2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 2));
@@ -4912,7 +4912,7 @@ publico funcao nml_graphics_cor(valor: texto, padrao: u32) -> u32: {
     var b1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 5));
     var b2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 6));
     se (r1 > 15 ou r2 > 15 ou g1 > 15 ou g2 > 15 ou b1 > 15 ou b2 > 15): {
-        retornar padrao;
+        retornar cor_padrao;
     };
     retornar 4278190080 + (r1 * 16 + r2) * 65536 +
         (g1 * 16 + g2) * 256 + (b1 * 16 + b2);
