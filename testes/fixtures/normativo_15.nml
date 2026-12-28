@@ -1,0 +1,18 @@
+nml raiz(aceitacao_15): {
+botao(salvar): {
+    acessibilidade: {
+        rotulo: "Salvar documento";
+        descricao: "Salva as alterações atuais";
+        papel: "botao";
+    };
+};
+
+adaptacao(telas): {
+    condicao: { janela.largura < 600dp };
+    aplicar: {
+        coluna(conteudo): {
+            espacamento: 8dp;
+        };
+    };
+};
+};
