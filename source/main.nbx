@@ -3552,24 +3552,33 @@ publico funcao nml_layout_calcular(
     se (nml_contar_diagnosticos(diagnosticos) > 0): {
         retornar NmlLayoutResult(ok = falso, root = nml_layout_box_vazio(), diagnostics = diagnosticos);
     };
+    var arvore_resolvida: NmlLayoutNode = nml_layout_aplicar_heranca(
+        raiz, "inicio", "inicio", "0dp"
+    );
+    var medida_raiz: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        arvore_resolvida, viewport.width, viewport.height, viewport.density_milli, 0
+    );
+    se (nao medida_raiz.ok): {
+        retornar NmlLayoutResult(
+            ok = falso, root = nml_layout_box_vazio(),
+            diagnostics = medida_raiz.diagnostics
+        );
+    };
     var largura: u64 = nml_layout_medida(
-        raiz.width, viewport.width, viewport.density_milli, viewport.width
+        arvore_resolvida.width, viewport.width, viewport.density_milli, medida_raiz.width
     );
     var altura: u64 = nml_layout_medida(
-        raiz.height, viewport.height, viewport.density_milli, viewport.height
+        arvore_resolvida.height, viewport.height, viewport.density_milli, medida_raiz.height
     );
     largura = nml_layout_limitar(
         largura,
-        nml_layout_medida(raiz.min_width, viewport.width, viewport.density_milli, 0),
-        nml_layout_medida(raiz.max_width, viewport.width, viewport.density_milli, viewport.width)
+        nml_layout_medida(arvore_resolvida.min_width, viewport.width, viewport.density_milli, 0),
+        nml_layout_medida(arvore_resolvida.max_width, viewport.width, viewport.density_milli, viewport.width)
     );
     altura = nml_layout_limitar(
         altura,
-        nml_layout_medida(raiz.min_height, viewport.height, viewport.density_milli, 0),
-        nml_layout_medida(raiz.max_height, viewport.height, viewport.density_milli, viewport.height)
-    );
-    var arvore_resolvida: NmlLayoutNode = nml_layout_aplicar_heranca(
-        raiz, "inicio", "inicio", "0dp"
+        nml_layout_medida(arvore_resolvida.min_height, viewport.height, viewport.density_milli, 0),
+        nml_layout_medida(arvore_resolvida.max_height, viewport.height, viewport.density_milli, viewport.height)
     );
     retornar nml_layout_dispor_no(
         arvore_resolvida, 0, 0, largura, altura, viewport.density_milli, 0
@@ -4829,7 +4838,7 @@ funcao principal() -> i32: {
     );
     var layout_coluna: NmlLayoutNode = NmlLayoutNode(
         id = 11, parent_id = 0, tag = "coluna", name = "coluna",
-        width = "100dp", height = "300dp",
+        width = "automatico", height = "automatico",
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
         margin = "0dp", padding = "0dp", spacing = "10dp",
@@ -4848,9 +4857,10 @@ funcao principal() -> i32: {
     );
     se (nao medida_coluna.ok ou medida_coluna.width != 40000 ou
         medida_coluna.height != 90000 ou nao resultado_coluna.ok ou
-        resultado_coluna.root.children[0].x != 40000 ou
+        resultado_coluna.root.width != 40000 ou resultado_coluna.root.height != 90000 ou
+        resultado_coluna.root.children[0].x != 10000 ou
         resultado_coluna.root.children[0].y != 0 ou
-        resultado_coluna.root.children[1].x != 30000 ou
+        resultado_coluna.root.children[1].x != 0 ou
         resultado_coluna.root.children[1].y != 40000): {
         exibir_linha("FALHA: medicao intrinseca e fluxo vertical.");
         retornar 119;
