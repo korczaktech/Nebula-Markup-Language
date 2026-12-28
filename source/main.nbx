@@ -1,6 +1,6 @@
 // Implementacao do analisador e validador da Nebula Markup Language.
 importar sistema(exibir_linha);
-importar sistema(obter_argumentos);
+importar sistema(obter_argumentos_cli);
 importar zenith_graphics(graphics_present);
 importar zenith_graphics(graphics_info);
 importar zenith_graphics(graphics_input_poll);
