@@ -153,6 +153,9 @@ publico funcao ler_arquivo(caminho: texto) -> texto: {
 
 publico funcao escrever_arquivo(caminho: texto, conteudo: texto) -> ResultadoExecucao: {
     [escrita](caminho, conteudo);
+    se (nao arquivo_existe_no_sistema(caminho) ou ler_arquivo(caminho) != conteudo): {
+        retornar resultado_execucao_erro("Falha ao gravar ou verificar o arquivo '" + caminho + "'.");
+    };
     retornar resultado_execucao_sucesso();
 };
 
