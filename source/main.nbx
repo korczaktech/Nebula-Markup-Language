@@ -4974,13 +4974,6 @@ funcao nml_graphics_blend(origem: u64, destino: u64, alpha: u64) -> u64: {
     retornar 4278190080 + r * 65536 + g * 256 + b;
 };
 
-funcao anexar_lista_u64(
-    destino: lista_u64,
-    origem: lista_u64
-) -> lista_u64: {
-    retornar anexar_lista_u64(destino, origem);
-};
-
 funcao anexar_valor_lista_u64(
     destino: lista_u64,
     valor: u64
