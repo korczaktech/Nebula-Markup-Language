@@ -4901,7 +4901,7 @@ funcao nml_graphics_hex(c: car) -> u64: {
     retornar 99;
 };
 
-publico funcao nml_graphics_cor(valor: texto, padrao: u32) -> u32: {
+publico funcao nml_graphics_cor(valor: texto, cor_padrao: u32) -> u32: {
     se (nml_tamanho_bytes(valor) != 7 ou nml_caractere_em_byte(valor, 0) != '#'): {
         retornar cor_padrao;
     };
