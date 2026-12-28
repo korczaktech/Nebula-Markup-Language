@@ -118,7 +118,7 @@ Cada componente possui parâmetros tipados e escopo isolado por instância. Par�
 
 ## 14. Importações e segurança
 
-Arquivos são resolvidos relativamente ao documento declarante; bibliotecas, pelo catálogo do ambiente. Caminhos são normalizados e confinados às raízes permitidas. Ciclos de importação são erro. Unidade já carregada é reutilizada no mesmo grafo. Alias declarado com `como` cria um namespace qualificado para acessar os membros do módulo importado, por exemplo `@alias.membro`. O alias pertence ao documento que declarou a importação.
+Arquivos são resolvidos relativamente ao documento declarante; bibliotecas, pelo catálogo do ambiente. Caminhos são normalizados e confinados às raízes permitidas. Ciclos de importação são erro. Unidade já carregada é reutilizada no mesmo grafo. Alias declarado com `como` cria um namespace qualificado para acessar os membros do módulo importado, por exemplo `@alias.membro`.
 
 Texto não é executado como código. Integrações externas exigem declaração e autorização do hospedeiro. Segredos não devem ser incluídos em documentos ou diagnósticos.
 
