@@ -1592,7 +1592,9 @@ funcao nml_validacao_no(
         nml_validacao_tipo_expressao(no.children[0]);
     };
 
-    se (no.kind == "element" e no.value == "recurso" e nml_contar_nos(no.children) > 0): {
+    se (no.kind == "element" e
+        (no.value == "recurso" ou no.value == "imagem" ou no.value == "fonte" ou no.value == "audio") e
+        nml_contar_nos(no.children) > 0): {
         var bloco_recurso: NmlNode = no.children[0];
         se (bloco_recurso.kind == "block"): {
             para (propriedade_recurso em bloco_recurso.children): {
