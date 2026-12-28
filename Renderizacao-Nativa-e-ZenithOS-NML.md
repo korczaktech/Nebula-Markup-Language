@@ -91,7 +91,7 @@ O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, acelera
 
 ## Aplicação demonstrativa
 
-A aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot gera um ELF freestanding e o executa como processo de user space, com um evento de teclado sintético. A demo é finita: apresenta o frame inicial, processa uma interação, apresenta o frame reativo e termina para que o teste de boot possa verificar o resultado. A aplicação de produção pode manter o mesmo pipeline em um loop contínuo. O demo limita a tela a 1.048.576 pixels para respeitar o orçamento de memória do processo de teste; o motor NML mantém seu limite independente de até 16.777.216 pixels.
+A aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot gera um ELF freestanding e o executa como processo de user space. O teste QEMU envia uma tecla Enter pela controladora PS/2 virtual; a aplicação só termina depois de receber o evento real do driver, verificar o Signal atualizado e apresentar o segundo frame. A demo é finita: apresenta o frame inicial, processa uma interação, apresenta o frame reativo e termina para que o teste de boot possa verificar o resultado. A aplicação de produção pode manter o mesmo pipeline em um loop contínuo. O demo limita a tela a 1.048.576 pixels para respeitar o orçamento de memória do processo de teste; o motor NML mantém seu limite independente de até 16.777.216 pixels.
 
 ## APIs NML
 
@@ -123,4 +123,4 @@ A compilação completa do kernel e o boot QEMU validam a apresentação física
 
 ## Limites explícitos
 
-A entrega fornece rasterização por software e apresentação direta ao framebuffer. Ela não declara um compositor completo, gerenciador de janelas, driver de teclado/mouse, aceleração de GPU, fontes vetoriais, layout responsivo por breakpoint ou rolagem física. Esses subsistemas exigem etapas posteriores do ZenithOS ou da Fase 3.
+A entrega fornece rasterização por software, apresentação direta ao framebuffer e entrada básica por teclado/mouse PS/2. Ela não declara um compositor completo, gerenciador de janelas, USB HID, multitouch, roda do mouse, aceleração de GPU, fontes vetoriais, layout responsivo por breakpoint ou rolagem física. Esses subsistemas exigem etapas posteriores do ZenithOS ou da Fase 3.
