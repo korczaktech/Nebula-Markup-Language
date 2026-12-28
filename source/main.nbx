@@ -2770,6 +2770,22 @@ funcao principal() -> i32: {
     nml_limpar_funcoes_registradas();
     nml_limpar_bibliotecas_registradas();
 
+    var documento_dimensao_mesma_unidade: texto = "nml raiz(t): {" +
+        "calculo(resultado, expressao): { 10dp < 20dp };" +
+        "};";
+    se (nao nml_documento_valido(documento_dimensao_mesma_unidade)): {
+        exibir_linha("FALHA: comparacao de dimensoes com unidade igual.");
+        retornar 61;
+    };
+
+    var documento_dimensao_unidade_diferente: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { 10px < 20dp }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_dimensao_unidade_diferente, "NML-TYP-002")): {
+        exibir_linha("FALHA: comparacao de dimensoes com unidades diferentes.");
+        retornar 62;
+    };
+
     nml_registrar_esquema_elemento("botao", ["texto", "estilo"], verdadeiro);
     var documento_esquema_fechado: NmlResult = nml_analisar(
         "nml raiz(t): { botao(x): { texto: \"OK\"; desconhecida: 1; }; };"
