@@ -62,6 +62,7 @@ export HOME="$TMP/home"
 export NML_PREFIX="$HOME/.local"
 export PATH="$TMP/mock-bin:/usr/bin:/bin"
 bash "$ROOT/install.sh"
+unset NML_REPOSITORY
 "$HOME/.local/bin/nml" --version | grep -Fq "NML native test"
 "$HOME/.local/bin/nml" build demo.nml tema.nsl cartao demo.nmlapp | grep -Fq "NML build test"
 "$HOME/.local/bin/nml" preview app.nml - 640 480 "$TMP/preview.ppm"
