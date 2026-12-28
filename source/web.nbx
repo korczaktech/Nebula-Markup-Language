@@ -214,6 +214,29 @@ funcao nml_web_renderizar_conteudo(no: NmlNode) -> texto: {
     retornar "";
 };
 
+funcao nml_web_propriedades_estaticas(no: NmlNode) -> booleano: {
+    se (no.kind != "element" ou nml_web_contar(no.children) == 0): {
+        retornar verdadeiro;
+    };
+    var conteudo: NmlNode = no.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar verdadeiro;
+    };
+    para (propriedade em conteudo.children): {
+        se (propriedade.kind == "property" e nml_web_contar(propriedade.children) > 0): {
+            var valor: NmlNode = propriedade.children[0];
+            se (valor.kind == "expression" ou valor.kind == "reference" ou
+                valor.kind == "code_block" ou valor.kind == "call" ou
+                valor.kind == "binary" ou valor.kind == "unary"): {
+                nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
+                    ["WEB-005: propriedade dinamica nao pode ser exportada estaticamente: " + propriedade.name + "."];
+                retornar falso;
+            };
+        };
+    };
+    retornar verdadeiro;
+};
+
 funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     se (no.kind == "conditional" ou no.kind == "for"): {
         nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
@@ -230,7 +253,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
             ["WEB-005: recurso '" + no.value + "' nao possui equivalencia estatica nesta versao."];
         retornar "";
     };
-    nml_web_identificador_atual = nml_web_identificador_atual + 1;
+    se (nao nml_web_propriedades_estaticas(no)): { retornar ""; };\n    nml_web_identificador_atual = nml_web_identificador_atual + 1;
     var classe: texto = "nml-node-" + nml_web_numero(nml_web_identificador_atual);
     nml_web_css_elemento(no, classe);
     var tag: texto = nml_web_tag(no);
