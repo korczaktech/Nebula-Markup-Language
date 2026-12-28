@@ -1,0 +1,44 @@
+# Integração freestanding com ZenithOS
+
+O pacote `.nmlapp` é produzido no host. O ZenithOS não precisa executar o compilador NSL nem o compilador Nebula: a compilação já entrega a Style-IR v2 combinada em `app.nslir`.
+
+## Build no host
+
+```sh
+nml build projeto.nsl - build/app.nmlapp - 1280 800 paisagem 1000
+mkdir -p build/zenith-app
+tar -xzf build/app.nmlapp -C build/zenith-app
+```
+
+Copie para o filesystem/initrd do ZenithOS:
+- `app.nml`: árvore de interface;
+- `app.nslir`: estilos resolvidos e vinculados aos IDs NML;
+- os recursos externos referenciados pelo documento, quando existirem.
+
+O manifesto `project.nsl`, os arquivos visuais NSL e os módulos importados também ficam no pacote para auditoria e rebuild. Eles não precisam ser interpretados no dispositivo se a Style-IR já foi gerada.
+
+## Contrato do runtime
+
+O processo NML do ZenithOS deve carregar o runtime NML e chamar:
+
+```nbx
+nml_zenithos_renderizar_arquivo(
+    "/apps/demo/app.nml",
+    "/apps/demo/app.nslir",
+    "principal"
+);
+```
+
+O terceiro argumento identifica a janela NML a apresentar. A função analisa o documento, aplica a Style-IR v2, calcula o layout para as dimensões do framebuffer, rasteriza a superfície e apresenta o frame pelo contrato `graphics_info` de `zenith_graphics`.
+
+Nebula e NSL não são dependências de execução do pacote.
+
+## Limites atuais
+
+Esta integração comprova uma renderização estática no framebuffer. Ainda não fornece:
+- event loop de janela e entrada de teclado/mouse;
+- atualização reativa de estados NSL sem novo cálculo de layout;
+- ABI/IPC entre a lógica Nebula compilada e os eventos da interface;
+- carregador nativo de `.nmlapp` dentro do kernel (o pacote deve ser extraído para o filesystem/initrd pelo processo de build do OS).
+
+Esses pontos pertencem ao runtime interativo do ZenithOS; não devem ser confundidos com a compilação independente NML+NSL, que já produz a Style-IR e o pacote.
