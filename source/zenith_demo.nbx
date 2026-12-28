@@ -32,7 +32,8 @@ importar zenith_graphics(graphics_yield);
 
 publico funcao principal() -> i64: {
     var informacoes: lista_u64 = graphics_info();
-    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0): {
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 ou
+        informacoes[1] * informacoes[2] > 1048576): {
         retornar -1;
     };
 
