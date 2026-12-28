@@ -211,9 +211,15 @@ publico estrutura NmlResult: {
     diagnostics: lista_NmlDiagnostic;
 };
 
+estrutura NmlPropertySchema: {
+    name: texto,
+    type: texto;
+};
+
 estrutura NmlElementSchema: {
     name: texto,
     properties: lista_texto,
+    property_types: lista_NmlPropertySchema,
     closed: booleano;
 };
 
@@ -1221,7 +1227,7 @@ publico funcao nml_registrar_esquema_elemento(
         };
     };
     atualizados = atualizados + [
-        NmlElementSchema(name = nome, properties = propriedades, closed = fechado)
+        NmlElementSchema(name = nome, properties = propriedades, property_types = [], closed = fechado)
     ];
     nml_esquemas_elementos = atualizados;
 };
@@ -1229,6 +1235,41 @@ publico funcao nml_registrar_esquema_elemento(
 publico funcao nml_limpar_esquemas_elementos() -> vazio: {
     nml_esquemas_elementos = [];
 };
+
+publico funcao nml_registrar_tipo_propriedade_esquema(
+    elemento: texto,
+    propriedade: texto,
+    tipo: texto
+) -> vazio: {
+    var atualizados: lista_NmlElementSchema = [];
+    para (esquema_atual em nml_esquemas_elementos): {
+        se (esquema_atual.name == elemento): {
+            var tipos_atualizados: lista_NmlPropertySchema = [];
+            para (tipo_atual em esquema_atual.property_types): {
+                se (tipo_atual.name != propriedade): {
+                    tipos_atualizados = tipos_atualizados + [tipo_atual];
+                };
+            };
+            tipos_atualizados = tipos_atualizados + [
+                NmlPropertySchema(name = propriedade, type = tipo)
+            ];
+            atualizados = atualizados + [
+                NmlElementSchema(
+                    name = esquema_atual.name,
+                    properties = esquema_atual.properties,
+                    property_types = tipos_atualizados,
+                    closed = esquema_atual.closed
+                )
+            ];
+        };
+        senao: {
+            atualizados = atualizados + [esquema_atual];
+        };
+    };
+    nml_esquemas_elementos = atualizados;
+};
+
+
 
 funcao nml_validacao_esquema_buscar(nome: texto) -> NmlSchemaLookup: {
     para (esquema_atual em nml_esquemas_elementos): {
@@ -1238,7 +1279,7 @@ funcao nml_validacao_esquema_buscar(nome: texto) -> NmlSchemaLookup: {
     };
     retornar NmlSchemaLookup(
         found = falso,
-        schema = NmlElementSchema(name = "", properties = [], closed = falso)
+        schema = NmlElementSchema(name = "", properties = [], property_types = [], closed = falso)
     );
 };
 
@@ -1262,6 +1303,17 @@ funcao nml_validacao_esquema_elemento(no: NmlNode) -> vazio: {
                     "NML-SEM-008",
                     "aviso",
                     "Propriedade nao declarada no esquema extensivel '" + no.value + "': " + propriedade_elemento.name + ".",
+                    propriedade_elemento
+                );
+            };
+        };
+        para (tipo_propriedade em busca_esquema.schema.property_types): {
+            se (tipo_propriedade.name == propriedade_elemento.name e
+                nml_contar_nos(propriedade_elemento.children) > 0 e
+                nao nml_validacao_tipo_compativel(tipo_propriedade.type, propriedade_elemento.children[0])): {
+                nml_validacao_adicionar(
+                    "NML-SEM-005",
+                    "Tipo incompativel para a propriedade '" + propriedade_elemento.name + "' do elemento '" + no.value + "'.",
                     propriedade_elemento
                 );
             };
