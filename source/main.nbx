@@ -4540,9 +4540,9 @@ funcao principal() -> i32: {
     var layout_resultado: NmlLayoutResult = nml_layout_calcular_ir(
         documento_layout_ir, viewport_layout
     );
-    se (nao documento_layout_ir.ok ou nao layout_resultado.ok or
-        layout_resultado.root.width != 800000 or
-        layout_resultado.root.height != 600000 or
+    se (nao documento_layout_ir.ok ou nao layout_resultado.ok ou
+        layout_resultado.root.width != 800000 ou
+        layout_resultado.root.height != 600000 ou
         nml_ir_contar_filhos(layout_resultado.root.children) != 1): {
         exibir_linha("FALHA: integracao IR, viewport e geometria de layout.");
         retornar 109;
@@ -4551,14 +4551,14 @@ funcao principal() -> i32: {
         documento_layout_ir, viewport_layout
     );
     se (nao layout_repetido.ok ou
-        layout_repetido.root.children[0].x != layout_resultado.root.children[0].x or
-        layout_repetido.root.children[0].y != layout_resultado.root.children[0].y or
+        layout_repetido.root.children[0].x != layout_resultado.root.children[0].x ou
+        layout_repetido.root.children[0].y != layout_resultado.root.children[0].y ou
         layout_repetido.root.children[0].width != layout_resultado.root.children[0].width): {
         exibir_linha("FALHA: layout nao deterministico.");
         retornar 110;
     };
     se (nml_layout_elemento_visual("botao") == falso ou
-        nml_layout_elemento_visual("coluna") == falso or
+        nml_layout_elemento_visual("coluna") == falso ou
         nml_layout_elemento_visual("tag_inexistente")): {
         exibir_linha("FALHA: catalogo de elementos visuais.");
         retornar 111;
