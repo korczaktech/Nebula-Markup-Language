@@ -7563,9 +7563,7 @@ funcao principal() -> i32: {
     var demo_recurso_descartado: NmlGraphicsResult = nml_graphics_recurso_descartar(
         demo_render.context, "icone-demo"
     );
-    var demo_recurso_encerrado: NmlGraphicsResource = nml_graphics_recurso_buscar(
-        demo_recurso_descartado.context.resources, "icone-demo"
-    );
+    var demo_recurso_encerrado: NmlGraphicsResource = demo_recurso_descartado.context.resources[0];
     se (nao demo_recurso_descartado.ok ou
         demo_recurso_encerrado.lifecycle != "disposed" ou
         nml_graphics_contar_pixels(demo_recurso_encerrado.pixels) != 0): {
