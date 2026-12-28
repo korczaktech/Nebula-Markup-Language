@@ -1933,8 +1933,12 @@ funcao principal() -> i32: {
         "painel(p): { texto(origem): \"ok\"; };" +
         "texto(destino, expressao): { @painel.origem };" +
         "};";
-    se (nao nml_documento_valido(documento_referencia_caminho)): {
+    var resultado_referencia_caminho: NmlResult = nml_analisar(documento_referencia_caminho);
+    se (nao resultado_referencia_caminho.ok): {
         exibir_linha("FALHA: referencia por caminho.");
+        para (diagnostico_caminho em resultado_referencia_caminho.diagnostics): {
+            exibir_linha(diagnostico_caminho.code + ": " + diagnostico_caminho.message);
+        };
         retornar 10;
     };
 
