@@ -5157,17 +5157,17 @@ funcao nml_graphics_texto(
     var passo_y: u64 = 8 * escala;
     var indice: u64 = 0;
     enquanto (indice < nml_tamanho_bytes(valor)): {
-        var caractere: car = nml_caractere_em_byte(valor, indice);
-        se (caractere == '\n'): {
+        var glyph_char: car = nml_glyph_char_em_byte(valor, indice);
+        se (glyph_char == '\n'): {
             cursor_x = inicio_x;
             cursor_y = cursor_y + passo_y;
         }; senao: {
-            var linhas: lista_texto = nml_graphics_glyph(caractere);
+            var linhas: lista_texto = nml_graphics_glyph(glyph_char);
             var linha: u64 = 0;
             enquanto (linha < 7): {
                 var coluna: u64 = 0;
                 enquanto (coluna < 5): {
-                    se (nml_caractere_em_byte(linhas[linha], coluna) == '1'): {
+                    se (nml_glyph_char_em_byte(linhas[linha], coluna) == '1'): {
                         var px: u64 = cursor_x + coluna * escala;
                         var py: u64 = cursor_y + linha * escala;
                         atualizado = nml_graphics_retangulo(
