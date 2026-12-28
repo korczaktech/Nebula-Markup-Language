@@ -148,6 +148,7 @@ GFX-016 GraphicsPresent é invocada pelo helper apenas no alvo compilado com __Z
 GFX-017 erros de syscall são preservados no resultado de apresentação NML.
 GFX-018 polling de eventos do ZenithOS converte PointerDown/Up, KeyDown, Focus, Blur e TextInput para eventos NML.
 GFX-019 fila vazia é tratada como ausência de evento, sem bloquear a aplicação; falhas de host geram diagnóstico.
+GFX-020 superfície 320×200 e frame direto preservam 64.000 pixels sem concatenação quadrática.
 
 ### ZenithOS framebuffer ABI
 ZEN-001 inicializa o serviço a partir de BootInfo.framebuffer válido.
