@@ -58,6 +58,11 @@ jobs:
           mkdir -p dist/nml/bin
           install -m 0755 "$RUNNER_TEMP/nml" dist/nml/bin/nml
           install -m 0755 "$RUNNER_TEMP/nsl" dist/nml/bin/nsl
+          mkdir -p dist/nml/tools
+          install -m 0755 tools/build-app.sh dist/nml/tools/build-app.sh
+          install -m 0644 tools/merge-style-ir.py dist/nml/tools/merge-style-ir.py
+          bash -n dist/nml/tools/build-app.sh
+          python3 -m py_compile dist/nml/tools/merge-style-ir.py
           tar -C dist -czf "nml-linux-x86_64.tar.gz" nml
           sha256sum "nml-linux-x86_64.tar.gz" > SHA256SUMS
       - name: Publish GitHub release
