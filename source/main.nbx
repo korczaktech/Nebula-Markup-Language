@@ -2407,6 +2407,40 @@ funcao principal() -> i32: {
         retornar 45;
     };
 
+    var documento_componentes_validos: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.b; }; };" +
+        "componente(b): { texto(rotulo): \"B\"; };" +
+        "};" +
+        "};";
+    se (nao nml_documento_valido(documento_componentes_validos)): {
+        exibir_linha("FALHA: dependencia aciclica de componentes.");
+        retornar 46;
+    };
+
+    var documento_componentes_ciclo: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.b; }; };" +
+        "componente(b): { instancia(a): { componente: @grupo.a; }; };" +
+        "};" +
+        "};";
+    var resultado_componentes_ciclo: NmlResult = nml_analisar(documento_componentes_ciclo);
+    se (nao nml_teste_tem_diagnostico(resultado_componentes_ciclo, "NML-SEM-007")): {
+        exibir_linha("FALHA: ciclo de componentes nao detectado.");
+        retornar 47;
+    };
+
+    var documento_componente_ausente: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.inexistente; }; };" +
+        "};" +
+        "};";
+    var resultado_componente_ausente: NmlResult = nml_analisar(documento_componente_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_componente_ausente, "NML-SEM-006")): {
+        exibir_linha("FALHA: componente nao registrado.");
+        retornar 48;
+    };
+
     exibir_linha("NML_FASE1_TESTES_OK");
     retornar 0;
 };
