@@ -1310,7 +1310,7 @@ funcao nml_validacao_esquema_elemento(no: NmlNode) -> vazio: {
         };
         retornar;
     };
-    se (nml_contar_nos(no.children) == 0): { retornar; };
+    se (nml_ir_contar_filhos(no.children) == 0): { retornar; };
     var conteudo_elemento: NmlNode = no.children[0];
     se (conteudo_elemento.kind != "block" e conteudo_elemento.kind != "object"): { retornar; };
     para (propriedade_elemento em conteudo_elemento.children): {
@@ -2583,6 +2583,12 @@ funcao nml_ir_compilar_no(
 };
 
 
+funcao nml_ir_contar_filhos(valores: lista_NmlIRNode) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
 funcao nml_ir_validar_forma(no: NmlIRNode) -> booleano: {
     var total: u64 = nml_contar_nos(no.children);
     se (no.kind == "document"): { retornar no.parent_id == 0; };
@@ -2738,7 +2744,7 @@ publico funcao nml_ir_buscar_propriedade(
 ) -> NmlIRLookup: {
     var elemento: NmlIRLookup = nml_ir_buscar_no(raiz, id_elemento);
     se (nao elemento.found ou elemento.node.kind != "element" ou
-        nml_contar_nos(elemento.node.children) != 1): {
+        nml_ir_contar_filhos(elemento.node.children) != 1): {
         retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
     };
     var conteudo: NmlIRNode = elemento.node.children[0];
