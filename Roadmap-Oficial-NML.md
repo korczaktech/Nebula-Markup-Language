@@ -32,7 +32,34 @@ Critério: interpretar e validar documentos NML de acordo com a especificação.
 
 ## Fase 2 — Motor de interface nativa (33,33%)
 
-Entregas:
+**Status: Etapa 1 concluída — 25% da Fase 2.** As etapas 2, 3 e 4 permanecem pendentes.
+
+### Etapa 1 — Fundação do runtime (25% da Fase 2)
+
+- IR independente de plataforma, sem HTML/DOM;
+- conversão recursiva AST → IR com IDs determinísticos em pré-ordem;
+- preservação de tipos, valores, arquivo e intervalos de origem;
+- validação estrutural, identidade única, relação pai-filho e limites;
+- consultas por identidade e propriedades;
+- instâncias declarativas com contextos independentes;
+- ciclo de vida created → prepared → disposed;
+- testes de conversão, validação, consultas, isolamento e descarte.
+
+Critério atendido: documentos semanticamente válidos são convertidos em árvores IR consistentes e podem ser preparados em instâncias isoladas, sem layout ou renderização.
+
+### Etapa 2 — Elementos visuais e layout (25% da Fase 2)
+
+Pendente.
+
+### Etapa 3 — Reatividade e eventos (25% da Fase 2)
+
+Pendente.
+
+### Etapa 4 — Renderização nativa e ZenithOS (25% da Fase 2)
+
+Pendente.
+
+Entregas globais da Fase 2:
 - representação intermediária;
 - runtime declarativo;
 - elementos visuais;
