@@ -159,6 +159,6 @@ A IR é uma árvore recursiva independente da plataforma. Cada nó contém ident
 
 A validação da IR verifica tipos de nó conhecidos, forma estrutural, identidade não nula e única, relação pai-filho, origem e limites de profundidade e quantidade. A API de alto nível recebe um resultado semântico válido; resultados inválidos não geram IR executável.
 
-O runtime cria instâncias com identificador de contexto próprio. Cada instância mantém sua raiz, contagem, geração e ciclo de vida. As transições suportadas nesta etapa são created → prepared → disposed. Consultas de árvore e propriedades só ficam disponíveis após prepared; após disposed, a raiz é liberada e as consultas deixam de retornar nós. Descartar uma instância não altera outra.
+O runtime cria instâncias com identificador de contexto próprio. Cada instância mantém sua raiz, contagem, geração e ciclo de vida. Mantém também um registro de elementos com identidade, relação pai-filho, tag e ciclo de vida individual. As transições suportadas nesta etapa são created → prepared → disposed, tanto para a instância quanto para cada elemento registrado. Consultas de árvore e propriedades só ficam disponíveis após prepared; após disposed, a raiz é liberada e as consultas deixam de retornar nós. Descartar uma instância não altera outra.
 
 Esta etapa apenas materializa e prepara a árvore declarativa. Não executa Signals, handlers, eventos, layout, recursos gráficos ou renderização; essas responsabilidades pertencem às etapas posteriores da Fase 2.
