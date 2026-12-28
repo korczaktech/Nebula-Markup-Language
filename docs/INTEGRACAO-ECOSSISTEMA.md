@@ -17,11 +17,11 @@ O CLI nativo exporta bindings estáveis em percurso pré-ordem:
 - nml style-check arquivo.nml arquivo.nslir: valida a Style-IR e os IDs associados;
 - nml render arquivo.nml arquivo.nslir 1280 800: calcula layout, rasteriza em CPU e emite imagem PPM P3 em stdout.
 
-O comando composto nml build usa os bindings exportados pela NML e solicita ao compilador NSL uma Style-IR v2 para cada elemento. O mesclador tools/merge-style-ir.py reindexa nós e faixas de propriedades, preserva tabelas especializadas e remove duplicatas de registros globais. O resultado é validado novamente pela NML antes do empacotamento.
+O comando composto nml build recebe o manifesto programa-base do NSL. O comando project-info expõe o arquivo NML, todos os arquivos visuais e os módulos carregados; o builder preserva esses caminhos no bundle. Ele usa os bindings exportados pela NML e solicita ao compilador NSL uma Style-IR v2 para cada elemento. O mesclador tools/merge-style-ir.py reindexa nós e faixas de propriedades, preserva tabelas especializadas e remove duplicatas de registros globais. O resultado é validado novamente pela NML antes do empacotamento.
 
 Exemplo:
 
-    nml build app.nml tema.nsl cartao build/app.nmlapp claro 1280 800 paisagem 1000
+    nml build projeto.nsl cartao build/app.nmlapp claro 1280 800 paisagem 1000
 
 O artefato .nmlapp é um arquivo tar.gz contendo:
 - app.nml: documento de origem;
@@ -32,7 +32,7 @@ O artefato .nmlapp é um arquivo tar.gz contendo:
 
 O comando nsl dependencies expõe os caminhos canônicos carregados pelo module loader. O builder copia esses arquivos para o pacote e rejeita qualquer dependência que escape da raiz do projeto NSL.
 
-A compilação coordenada não exige que o usuário final tenha Nebula instalado. Os binários NML e NSL são nativos; o builder requer Python 3 e tar para mesclar e empacotar.
+A forma recomendada é nml build projeto.nsl cartao saida.nmlapp; a forma direta com app.nml + visual.nsl continua disponível para projetos simples. A compilação coordenada não exige que o usuário final tenha Nebula instalado. Os binários NML e NSL são nativos; o builder requer Python 3 e tar para mesclar e empacotar.
 
 ## Execução e renderização
 
