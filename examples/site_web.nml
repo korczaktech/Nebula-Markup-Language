@@ -6,10 +6,8 @@ nml raiz(site): {
     };
 
     conversao(site): {
-        origem: "site.nml";
-        destino: "html";
-        saida: "build/web";
-    };
+            destino: "html";
+        };
 
     janela(principal): {
         titulo: "NML Web";
