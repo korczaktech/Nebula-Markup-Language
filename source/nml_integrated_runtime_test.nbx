@@ -1,0 +1,70 @@
+importar main(NmlResult);
+importar main(NmlIRDocument);
+importar main(NmlRuntimeResult);
+importar main(NmlReactiveResult);
+importar main(NmlGraphicsResult);
+importar main(NmlLayoutViewport);
+importar main(nml_analisar);
+importar main(nml_ir_compilar_resultado);
+importar main(nml_runtime_criar);
+importar main(nml_runtime_preparar);
+importar main(nml_runtime_descartar);
+importar main(nml_reactive_contexto_criar);
+importar main(nml_reactive_descartar);
+importar main(nml_graphics_superficie_criar);
+importar main(nml_graphics_descartar);
+importar nml_integrated_runtime(NmlIntegratedFrameResult);
+importar nml_integrated_runtime(nml_integrated_frame);
+importar sistema(exibir_linha);
+
+publico funcao principal() -> i32: {
+    var documento: NmlResult = nml_analisar(
+        "nml raiz(app): { janela(principal): { texto(titulo): \"Frame integrado\"; }; };"
+    );
+    se (nao documento.ok): {
+        exibir_linha("FALHA: documento NML do frame integrado.");
+        retornar 1;
+    };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+    se (nao ir.ok): {
+        exibir_linha("FALHA: NML-IR do frame integrado.");
+        retornar 2;
+    };
+    var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "integrated-frame-test");
+    var preparado: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
+    se (nao runtime.ok ou nao preparado.ok): {
+        exibir_linha("FALHA: runtime NML do frame integrado.");
+        retornar 3;
+    };
+    var reatividade: NmlReactiveResult = nml_reactive_contexto_criar(preparado.instance);
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        96, 64, 96000, 64000, "#000000"
+    );
+    se (nao reatividade.ok ou nao superficie.ok): {
+        exibir_linha("FALHA: contextos reativo e grafico.");
+        retornar 4;
+    };
+    var frame: NmlIntegratedFrameResult = nml_integrated_frame(
+        preparado.instance,
+        reatividade.context,
+        NmlLayoutViewport(width = 96000, height = 64000, density_milli = 1000),
+        "",
+        superficie.context,
+        verdadeiro
+    );
+    se (nao frame.ok ou frame.graphics.lifecycle != "active" ou
+        frame.graphics.surface.width != 96 or frame.graphics.surface.height != 64): {
+        exibir_linha("FALHA: composição de frame integrado.");
+        retornar 5;
+    };
+    var grafico_descartado: NmlGraphicsResult = nml_graphics_descartar(frame.graphics);
+    var reatividade_descartada: NmlReactiveResult = nml_reactive_descartar(frame.reactive);
+    var runtime_descartado: NmlRuntimeResult = nml_runtime_descartar(preparado.instance);
+    se (nao grafico_descartado.ok ou nao reatividade_descartada.ok ou
+        nao runtime_descartado.ok): {
+        exibir_linha("FALHA: descarte dos contextos integrados.");
+        retornar 6;
+    };
+    exibir_linha("NML_INTEGRATED_FRAME_OK");
+    retornar 0;
+};
