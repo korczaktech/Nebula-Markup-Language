@@ -87,8 +87,9 @@ RUN-006 resultados semanticamente inválidos não geram IR.
 RUN-007 instâncias são criadas com contextos independentes.
 RUN-008 ciclo de vida created → prepared → disposed e bloqueio de consultas fora de prepared.
 RUN-009 descartar uma instância não altera outra instância.
+RUN-010 elementos mantêm identidade, tag e estados created/prepared/disposed independentes por contexto.
 
-A suíte automatizada atual executa RUN-001 a RUN-009. Expansão de componentes, condicionais reativos e reconciliação de coleções permanecem para as etapas correspondentes da Fase 2.
+A suíte automatizada atual executa RUN-001 a RUN-010. Expansão de componentes, condicionais reativos e reconciliação de coleções permanecem para as etapas correspondentes da Fase 2.
 
 ### Signals
 SIG-001 leitura registra dependência.
