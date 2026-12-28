@@ -6400,8 +6400,24 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: alteracao de valor identico gerou invalidacao.");
         retornar 146;
     };
+    var alteracao_intermediaria: NmlReactiveResult = nml_reactive_sinal_definir(
+        sem_alteracao.context, 1, "2"
+    );
+    var alteracao_revertida: NmlReactiveResult = nml_reactive_sinal_definir(
+        alteracao_intermediaria.context, 1, "1"
+    );
+    var propriedade_revertida: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+        alteracao_revertida.context, 6, "conteudo"
+    );
+    se (nao alteracao_intermediaria.ok ou nao alteracao_revertida.ok ou
+        propriedade_revertida.property.dirty ou
+        propriedade_revertida.property.pending_value != propriedade_revertida.property.value ou
+        nml_reactive_contar_textos(alteracao_revertida.context.dirty_elements) != 0): {
+        exibir_linha("FALHA: alteracoes agrupadas nao foram coalescidas.");
+        retornar 150;
+    };
     var somente_leitura: NmlReactiveResult = nml_reactive_definir_somente_leitura(
-        sem_alteracao.context, verdadeiro
+        alteracao_revertida.context, verdadeiro
     );
     var escrita_bloqueada: NmlReactiveResult = nml_reactive_sinal_definir(
         somente_leitura.context, 1, "2"
