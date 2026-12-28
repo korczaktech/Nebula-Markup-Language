@@ -1,0 +1,58 @@
+// Biblioteca padrao oficial da NML.
+// Este modulo nao depende de backend grafico nem de recursos web.
+publico estrutura NmlStdlibModule: {
+    name: texto,
+    version: texto,
+    description: texto;
+};
+
+publico funcao nml_stdlib_versao() -> texto: {
+    retornar "1.0.0";
+};
+
+publico funcao nml_stdlib_modulos() -> lista_texto: {
+    retornar [
+        "nml.core",
+        "nml.texto",
+        "nml.cores",
+        "nml.recursos",
+        "nml.web"
+    ];
+};
+
+publico funcao nml_stdlib_modulo_suportado(nome: texto) -> booleano: {
+    combinar nome: {
+        caso "nml.core": { retornar verdadeiro; };
+        caso "nml.texto": { retornar verdadeiro; };
+        caso "nml.cores": { retornar verdadeiro; };
+        caso "nml.recursos": { retornar verdadeiro; };
+        caso "nml.web": { retornar verdadeiro; };
+        padrao: { retornar falso; };
+    };
+};
+
+publico funcao nml_stdlib_modulo_descrever(nome: texto) -> NmlStdlibModule: {
+    se (nml_stdlib_modulo_suportado(nome)): {
+        retornar NmlStdlibModule(
+            name = nome,
+            version = "1.0.0",
+            description = nml_stdlib_descricao(nome)
+        );
+    };
+    retornar NmlStdlibModule(
+        name = "",
+        version = "",
+        description = ""
+    );
+};
+
+funcao nml_stdlib_descricao(nome: texto) -> texto: {
+    combinar nome: {
+        caso "nml.core": { retornar "Tipos fundamentais, diagnosticos e contratos da NML."; };
+        caso "nml.texto": { retornar "Operacoes deterministicas de texto e escaping."; };
+        caso "nml.cores": { retornar "Leitura, validacao e normalizacao de cores."; };
+        caso "nml.recursos": { retornar "Resolucao segura de recursos relativos ao documento."; };
+        caso "nml.web": { retornar "Conversao explicita de NML para HTML5 e CSS estaticos."; };
+        padrao: { retornar ""; };
+    };
+};
