@@ -32,8 +32,10 @@ command -v curl >/dev/null 2>&1 || fail "curl não encontrado."
 download_package "$VERSION" "$TMP/package.tar.gz"
 tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nml" || fail "pacote inválido: binário NML ausente."
 tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/bin/nsl" || fail "pacote inválido: NSL não está incluída."
+tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/tools/build-app.sh" || fail "pacote inválido: builder NML ausente."
+tar -tzf "$TMP/package.tar.gz" | grep -Fxq "nml/tools/merge-style-ir.py" || fail "pacote inválido: mesclador Style-IR ausente."
 tar -xzf "$TMP/package.tar.gz" -C "$TMP"
-[[ -x "$TMP/nml/bin/nml" && -x "$TMP/nml/bin/nsl" ]] || fail "binários do pacote estão incompletos."
+[[ -x "$TMP/nml/bin/nml" && -x "$TMP/nml/bin/nsl" && -x "$TMP/nml/tools/build-app.sh" && -f "$TMP/nml/tools/merge-style-ir.py" ]] || fail "arquivos do pacote estão incompletos."
 env -i "$TMP/nml/bin/nml" help >/dev/null 2>&1 || true
 env -i "$TMP/nml/bin/nsl" --version >/dev/null 2>&1 || fail "o binário NSL do pacote não executa isoladamente."
 mkdir -p "$BIN_DIR" "$SHARE_DIR"
@@ -47,6 +49,7 @@ set -Eeuo pipefail
 NML_HOME="${NML_HOME:-@INSTALL_DIR@}"
 case "${1:-}" in
   nsl) shift; exec "$NML_HOME/bin/nsl" "$@" ;;
+  build) shift; exec "$NML_HOME/tools/build-app.sh" "$@" ;;
   uninstall)
     rm -rf "$NML_HOME"
     rm -f -- "$0" "@BIN_DIR@/nsl"
@@ -70,7 +73,7 @@ case "${1:-}" in
     [[ -n "$EXPECTED" ]]
     printf '%s  %s\n' "$EXPECTED" "$TMP_UPDATE/package.tar.gz" | sha256sum -c - >/dev/null
     tar -xzf "$TMP_UPDATE/package.tar.gz" -C "$TMP_UPDATE"
-    test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl"
+    test -x "$TMP_UPDATE/nml/bin/nml" && test -x "$TMP_UPDATE/nml/bin/nsl" && test -x "$TMP_UPDATE/nml/tools/build-app.sh" && test -f "$TMP_UPDATE/nml/tools/merge-style-ir.py"
     rm -rf "$NML_HOME.new"
     mv "$TMP_UPDATE/nml" "$NML_HOME.new"
     rm -rf "$NML_HOME"
