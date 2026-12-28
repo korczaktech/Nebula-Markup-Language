@@ -5385,7 +5385,7 @@ publico funcao nml_graphics_renderizar_incremental(
         var caixa: NmlLayoutBox = nml_graphics_buscar_caixa_texto(
             layout.root, id_texto
         );
-        se (caixa.id == id): {
+        se (caixa.id != 0): {
             var x: u64 = nml_graphics_mapear_x(caixa.x, atualizado.surface);
             var y: u64 = nml_graphics_mapear_y(caixa.y, atualizado.surface);
             var largura: u64 = nml_graphics_mapear_x(caixa.width, atualizado.surface);
