@@ -109,11 +109,11 @@ nml_layout_calcular_ir preserva todos os elementos visuais do primeiro nível do
 
 Os diagnósticos NML-LAY-001 a NML-LAY-009 cobrem profundidade, identidade/hierarquia, catálogo, direção, alinhamento, distribuição, medidas, viewport e ausência de elemento visual raiz.
 
-A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes.
+A profundidade máxima da árvore é 512 níveis. Cada especificação de medida é limitada a 64 bytes. Filhos maiores que a área disponível são ancorados no início quando centralização ou alinhamento final exigiriam subtração negativa; o cálculo não produz underflow.
 
 ## Testes
 
-A suíte da Etapa 2 cobre LAY-001 a LAY-015:
+A suíte da Etapa 2 cobre LAY-001 a LAY-016:
 - conversão e hierarquia;
 - catálogo e viewport;
 - determinismo;
@@ -125,6 +125,6 @@ A suíte da Etapa 2 cobre LAY-001 a LAY-015:
 - herança e deslocamentos;
 - unidades inválidas;
 - múltiplos elementos de primeiro nível;
-- prevenção de underflow em áreas de conteúdo.
+- prevenção de underflow em áreas de conteúdo e alinhamento sobreposto.
 
 O executor de testes é compilado pelo Nebula e usa C11 apenas como harness de execução dos testes. C11 não é backend de produto nem renderer da NML.
