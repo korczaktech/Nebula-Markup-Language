@@ -6,7 +6,7 @@ nml raiz(site): {
     };
 
     conversao(site): {
-            destino: "html";
+        destino: "html";
         };
 
     janela(principal): {
