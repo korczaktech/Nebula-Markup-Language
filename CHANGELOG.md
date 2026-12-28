@@ -20,5 +20,9 @@ A conversão web não executa Signals, handlers, condicionais, loops, animaçõe
 - Adicionado workflow de release Linux x86_64 que compila os fontes NML e NSL em executáveis nativos e os empacota juntos.
 - Adicionado instalador com atualização, remoção e validação SHA-256.
 - Adicionada CI de distribuição que testa execução isolada das CLIs e a validação de Style-IR NSL pela NML.
+- Implementado `nml build`: lê o manifesto NSL, resolve múltiplos arquivos visuais, compila e combina Style-IR v2, empacota módulos NML/NSL e gera preview PPM em `.nmlapp`.
+- Implementado `nml preview` para gerar e abrir previews estáticos no host Linux via `xdg-open`.
+- Adicionado contrato documentado para renderização freestanding no framebuffer do ZenithOS.
+- Diretivas `importar` são excluídas da árvore visual; módulos NML do projeto são preservados no pacote.
 
-Limite: a CLI distribuída cobre validação, enumeração de elementos e compatibilidade de Style-IR. O empacotador de aplicações finais e o adaptador gráfico host para renderização fora do ZenithOS ainda não estão implementados.
+Limites atuais: o preview Linux é estático; ainda não existe event loop gráfico interativo, entrada de teclado/mouse, atualização reativa contínua nem ABI unificada entre lógica Nebula e interface NML. A expansão de componentes importados em nós visuais também permanece pendente.
