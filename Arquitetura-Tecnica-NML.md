@@ -47,7 +47,7 @@ IR validada
 
 ## 4. Contratos
 
-- IR é uma árvore tipada independente da plataforma, com identidade determinística, relação pai-filho e origem preservada.
+- IR é uma árvore tipada independente da plataforma, com opcode normalizado, identidade determinística, relação pai-filho e origem preservada.
 - Conversão para IR só ocorre após validação semântica bem-sucedida quando usada pela API de alto nível.
 - Runtime recebe IR validada e cria instâncias isoladas; não reinterpreta a fonte NML.
 - Ciclo de vida inicial da instância: created → prepared → disposed.
