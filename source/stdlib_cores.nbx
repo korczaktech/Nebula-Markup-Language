@@ -1,0 +1,44 @@
+// Modulo oficial nml.cores.
+importar runtime_texto(tamanho_bytes_texto);
+importar runtime_texto(caractere_em_byte);
+
+publico estrutura NmlColorResult: {
+    ok: booleano,
+    value: texto,
+    diagnostic: texto;
+};
+
+funcao nml_cores_hex(valor: car) -> booleano: {
+    retornar (valor >= '0' e valor <= '9') ou
+        (valor >= 'a' e valor <= 'f') ou
+        (valor >= 'A' e valor <= 'F');
+};
+
+publico funcao nml_cores_validar(valor: texto) -> booleano: {
+    var total: u64 = tamanho_bytes_texto(valor);
+    se (total != 4 e total != 7 e total != 9) { retornar falso; };
+    se (caractere_em_byte(valor, 0) != '#') { retornar falso; };
+    var indice: u64 = 1;
+    enquanto (indice < total) {
+        se (nao nml_cores_hex(caractere_em_byte(valor, indice))) { retornar falso; };
+        indice = indice + 1;
+    };
+    retornar verdadeiro;
+};
+
+publico funcao nml_cores_normalizar(valor: texto) -> NmlColorResult: {
+    se (nao nml_cores_validar(valor)) {
+        retornar NmlColorResult(ok = falso, value = "", diagnostic = "NML-COLOR-001: cor hexadecimal invalida.");
+    };
+    var total: u64 = tamanho_bytes_texto(valor);
+    se (total == 4) {
+        var r: texto = "" + caractere_em_byte(valor, 1) + caractere_em_byte(valor, 1);
+        var g: texto = "" + caractere_em_byte(valor, 2) + caractere_em_byte(valor, 2);
+        var b: texto = "" + caractere_em_byte(valor, 3) + caractere_em_byte(valor, 3);
+        retornar NmlColorResult(ok = verdadeiro, value = "#" + r + g + b + "FF", diagnostic = "");
+    };
+    se (total == 7) {
+        retornar NmlColorResult(ok = verdadeiro, value = valor + "FF", diagnostic = "");
+    };
+    retornar NmlColorResult(ok = verdadeiro, value = valor, diagnostic = "");
+};
