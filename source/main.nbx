@@ -2719,6 +2719,19 @@ publico funcao nml_ir_compilar(ast: NmlNode) -> NmlIRDocument: {
 };
 
 
+
+publico funcao nml_ir_compilar_resultado(resultado: NmlResult) -> NmlIRDocument: {
+    se (nao resultado.ok): {
+        retornar NmlIRDocument(
+            ok = falso,
+            root = nml_ir_no_vazio(),
+            node_count = 0,
+            diagnostics = resultado.diagnostics
+        );
+    };
+    retornar nml_ir_compilar(resultado.root);
+};
+
 funcao nml_ir_buscar_no_rec(raiz: NmlIRNode, id: u64) -> NmlIRLookup: {
     se (raiz.id == id): {
         retornar NmlIRLookup(found = verdadeiro, node = raiz);
