@@ -1338,13 +1338,17 @@ funcao nml_validacao_tipo_compativel(tipo: texto, conteudo: NmlNode) -> booleano
 funcao nml_validacao_caminho_seguro(caminho: texto) -> booleano: {
     var total: u64 = nml_tamanho_bytes(caminho);
     se (total == 0): { retornar falso; };
-    se (nml_caractere_em_byte(caminho, 0) == '/'): { retornar falso; };
+    se (nml_caractere_em_byte(caminho, 0) == '/' ou
+        nml_caractere_em_byte(caminho, 0) == '\\'): { retornar falso; };
+    se (total > 1 e nml_caractere_em_byte(caminho, 1) == ':'): { retornar falso; };
     var segmento: texto = "";
     var indice: u64 = 0;
     enquanto (indice < total): {
         var atual: car = nml_caractere_em_byte(caminho, indice);
         se (atual == '/' ou atual == '\\'): {
-            se (segmento == ".."): { retornar falso; };
+            se (segmento == "" ou segmento == "." ou segmento == ".."): {
+                retornar falso;
+            };
             segmento = "";
         };
         senao: {
@@ -1352,7 +1356,7 @@ funcao nml_validacao_caminho_seguro(caminho: texto) -> booleano: {
         };
         indice = indice + nml_tamanho_bytes_car(atual);
     };
-    se (segmento == ".."): { retornar falso; };
+    se (segmento == "" ou segmento == "." ou segmento == ".."): { retornar falso; };
     retornar verdadeiro;
 };
 
