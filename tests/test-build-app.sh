@@ -18,4 +18,12 @@ mkdir -p "$TMP/unpacked"
 tar -xzf "$TMP/demo.nmlapp" -C "$TMP/unpacked"
 grep -Fxq 'P3' "$TMP/unpacked/preview.ppm"
 grep -Fxq '255' "$TMP/unpacked/preview.ppm"
+grep -Fq '49 87 213' "$TMP/unpacked/preview.ppm"
+python3 - "$TMP/unpacked/manifest.json" <<'PY'
+import json, sys
+from pathlib import Path
+manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert manifest["style_ir_version"] == 2
+assert manifest["styled_elements"] == 2
+PY
 echo "NML build integration: testes aprovados."
