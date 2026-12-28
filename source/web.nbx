@@ -5,10 +5,13 @@ importar main(NmlNode);
 importar main(NmlResult);
 importar main(nml_analisar);
 importar main(nml_registrar_biblioteca);
+importar main(nml_tamanho_bytes);
+importar main(nml_caractere_em_byte);
 importar sistema(escrever_arquivo);
 importar sistema(juntar_caminho_no_sistema);
 importar runtime_texto(substituir_texto);
-importar runtime_texto(comeca_com);\nimportar runtime_texto(contem_texto);
+importar runtime_texto(comeca_com);
+importar runtime_texto(contem_texto);
 
 publico estrutura NmlWebResult: {
     ok: booleano,
@@ -104,13 +107,13 @@ funcao nml_web_distribuicao(valor: texto) -> texto: {
 
 funcao nml_web_css_valor_seguro(valor: texto) -> booleano: {
     var indice: u64 = 0;
-    enquanto (indice < nml_tamanho_bytes(valor)) {
+    enquanto (indice < nml_tamanho_bytes(valor)): {
         var atual: car = nml_caractere_em_byte(valor, indice);
         se (nao ((atual >= 'a' e atual <= 'z') ou
             (atual >= 'A' e atual <= 'Z') ou
             (atual >= '0' e atual <= '9') ou
             atual == '#' ou atual == '%' ou atual == '.' ou
-            atual == '-' ou atual == ' ')) {
+            atual == '-' ou atual == ' ')): {
             retornar falso;
         };
         indice = indice + 1;
@@ -120,7 +123,7 @@ funcao nml_web_css_valor_seguro(valor: texto) -> booleano: {
 
 funcao nml_web_css_propriedade(css: texto, nome_css: texto, valor: texto) -> texto: {
     se (valor == ""): { retornar css; };
-    se (nao nml_web_css_valor_seguro(valor)) {
+    se (nao nml_web_css_valor_seguro(valor)): {
         nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
             ["WEB-005: valor CSS contem caracteres nao permitidos em '" + nome_css + "'."];
         retornar css;
@@ -237,7 +240,7 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
         var origem: texto = nml_web_valor(no, "origem");
         se (origem == "" ou comeca_com(origem, "/") ou
             comeca_com(origem, "javascript:") ou comeca_com(origem, "data:") or
-            comeca_com(origem, "http:") ou comeca_com(origem, "https:")): {
+            comeca_com(origem, "http:") ou comeca_com(origem, "https:") ou contem_texto(origem, "../") ou contem_texto(origem, "..\\") ou contem_texto(origem, ":")): {
             nml_web_diagnosticos_atuais = nml_web_diagnosticos_atuais +
                 ["WEB-005: imagem exige recurso local relativo e seguro: " + no.name + "."];
             retornar "";
