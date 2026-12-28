@@ -3184,7 +3184,7 @@ funcao nml_reactive_sinal_substituir(
     para (sinal em contexto.signals): {
         se (sinal.id == atualizado.id): {
             sinais = sinais + [atualizado];
-        } senao: {
+        }; senao: {
             sinais = sinais + [sinal];
         };
     };
@@ -3201,7 +3201,7 @@ funcao nml_reactive_propriedade_substituir(
     para (propriedade em contexto.properties): {
         se (propriedade.element_id == atualizada.element_id e propriedade.name == atualizada.name): {
             propriedades = propriedades + [atualizada];
-        } senao: {
+        }; senao: {
             propriedades = propriedades + [propriedade];
         };
     };
@@ -3336,7 +3336,7 @@ publico funcao nml_reactive_dependencia_adicionar(
             retornar NmlReactiveResult(ok = falso, context = contexto,
                 diagnostics = [nml_reactive_diagnostico("NML-SIG-004", "Dependencia circular entre Signals foi rejeitada.")]);
         };
-    } senao: {
+    }; senao: {
         se (nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_destino) ou
             nao nml_reactive_buscar_propriedade(contexto, elemento_destino, propriedade_destino).found): {
             retornar NmlReactiveResult(ok = falso, context = contexto,
@@ -3390,7 +3390,7 @@ funcao nml_reactive_propagar(
                         atualizado, sinal_alterado.id, valor, profundidade + 1
                     );
                 };
-            } senao: {
+            }; senao: {
                 var busca_propriedade: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
                     atualizado, dependencia.target_element_id, dependencia.property_name
                 );
@@ -3588,7 +3588,7 @@ publico funcao nml_reactive_atualizar(contexto: NmlReactiveContext) -> NmlReacti
             se (nao nml_reactive_contem(elementos_atualizados, chave_elemento)): {
                 elementos_atualizados = elementos_atualizados + [chave_elemento];
             };
-        } senao: {
+        }; senao: {
             propriedades = propriedades + [propriedade];
         };
     };
