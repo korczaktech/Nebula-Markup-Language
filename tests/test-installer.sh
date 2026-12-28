@@ -14,7 +14,12 @@ cat > "$TMP/package/nml/bin/nsl" <<'NSL'
 if [[ "${1:-}" == "--version" ]]; then echo "NSL 1.0.0"; exit 0; fi
 echo "NSL native test: ${*:-help}"
 NSL
-chmod 0755 "$TMP/package/nml/bin/"*
+cat > "$TMP/package/nml/tools/build-app.sh" <<'BUILD'
+#!/bin/bash
+echo "NML build test: ${*}"
+BUILD
+printf 'print("merge test")\n' > "$TMP/package/nml/tools/merge-style-ir.py"
+chmod 0755 "$TMP/package/nml/bin/"* "$TMP/package/nml/tools/build-app.sh"
 tar -czf "$TMP/package.tar.gz" -C "$TMP/package" nml
 cat > "$TMP/mock-bin/curl" <<'CURL'
 #!/bin/bash
@@ -46,4 +51,4 @@ bash "$ROOT/install.sh"
 "$HOME/.local/bin/nml" uninstall
 test ! -e "$HOME/.local/bin/nml"
 test ! -e "$HOME/.local/share/nml"
-echo "NML installer tests: 5 verificações aprovadas"
+echo "NML installer tests: 6 verificações aprovadas"
