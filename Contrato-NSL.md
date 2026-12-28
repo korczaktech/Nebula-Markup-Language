@@ -11,10 +11,10 @@ O contrato v1 é descrito neste documento e no documento espelhado docs/CONTRATO
 
 ## Teste integrado
 
-A suíte em source/main.nbx cria um documento NML, obtém o ID determinístico do botão, recebe uma Style-IR serializada com uma regra de cor, executa nml_layout_calcular_ir_com_estilos e verifica:
+A suíte em source/main.nbx lê tests/fixtures/estilo_nsl.ir, que é emitida pela CLI NSL e versionada nos dois repositórios. O teste substitui apenas o ID de elemento pelo ID determinístico do botão, executa nml_layout_calcular_ir_com_estilos e verifica:
 
-1. a propriedade é associada ao botão correto;
-2. a cor permanece na árvore de layout;
+1. fundo e raio são associados ao botão correto;
+2. propriedades compostas são preservadas, mas não aplicadas a campos escalares;
 3. o rasterizador produz pixels com a cor recebida;
 4. uma prioridade fora do intervalo é rejeitada.
 
