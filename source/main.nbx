@@ -3859,6 +3859,14 @@ publico funcao nml_layout_elemento_visual(tag: texto) -> booleano: {
         tag == "separador" ou tag == "espacador" ou tag == "controle";
 };
 
+funcao nml_layout_declaracao_sem_layout(tag: texto) -> booleano: {
+    retornar tag == "importar" ou tag == "recurso" ou tag == "fonte" ou
+        tag == "audio" ou tag == "conversao" ou tag == "estado" ou
+        tag == "signal" ou tag == "componente" ou tag == "instancia" ou
+        tag == "externo" ou tag == "plataforma" ou tag == "animacao" ou
+        tag == "rota" ou tag == "tela" ou tag == "adaptacao";
+};
+
 publico funcao nml_layout_direcao_padrao(tag: texto) -> texto: {
     se (tag == "linha"): { retornar "horizontal"; };
     se (tag == "texto" ou tag == "botao" ou tag == "campo" ou
@@ -4783,7 +4791,7 @@ publico funcao nml_layout_converter_ir(no: NmlIRNode) -> NmlLayoutNode: {
                 };
             };
             para (filho_ir_layout em bloco.children): {
-                se (filho_ir_layout.kind == "element" e filho_ir_layout.value != "importar"): {
+                se (filho_ir_layout.kind == "element" e nao nml_layout_declaracao_sem_layout(filho_ir_layout.value)): {
                     var filho_visual: NmlLayoutNode = nml_layout_converter_ir(filho_ir_layout);
                     filho_visual.parent_id = convertido.id;
                     convertido.children = convertido.children + [filho_visual];
@@ -4833,7 +4841,7 @@ publico funcao nml_layout_calcular_ir(
         offset_y = "0dp", children = []
     );
     para (filho_raiz_layout em documento.root.children): {
-        se (filho_raiz_layout.kind == "element" e filho_raiz_layout.value != "importar"): {
+        se (filho_raiz_layout.kind == "element" e nao nml_layout_declaracao_sem_layout(filho_raiz_layout.value)): {
             var filho_visual_raiz: NmlLayoutNode = nml_layout_converter_ir(filho_raiz_layout);
             filho_visual_raiz.parent_id = documento.root.id;
             arvore_visual.children = arvore_visual.children + [filho_visual_raiz];
@@ -6261,7 +6269,7 @@ publico funcao nml_layout_calcular_ir_com_estilos(
         offset_y = "0dp", children = []
     );
     para (filho_raiz_estilo em documento.root.children): {
-        se (filho_raiz_estilo.kind == "element" e filho_raiz_estilo.value != "importar"): {
+        se (filho_raiz_estilo.kind == "element" e nao nml_layout_declaracao_sem_layout(filho_raiz_estilo.value)): {
             var filho_visual_estilo: NmlLayoutNode = nml_layout_converter_ir(filho_raiz_estilo);
             filho_visual_estilo.parent_id = documento.root.id;
             filho_visual_estilo = nml_layout_aplicar_external_style(
@@ -6447,8 +6455,7 @@ funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -> vazio:
 
 funcao nml_cli_emitir_elementos(no: NmlNode, id: u64) -> u64: {
     var proximo: u64 = id + 1;
-    se (no.kind == "element" e no.value != "importar" e
-        no.value != "recurso" e no.value != "fonte" e no.value != "audio"): {
+    se (no.kind == "element" e nao nml_layout_declaracao_sem_layout(no.value)): {
         exibir_linha("NML-ELEMENT|" + texto_de_u64(id) + "|" + no.value + "|" + no.name);
     };
     para (filho em no.children): {
