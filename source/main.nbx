@@ -3102,12 +3102,6 @@ funcao nml_layout_contar_caixas(valores: lista_NmlLayoutBox) -> u64: {
     retornar total;
 };
 
-funcao nml_layout_contar_nos(valores: lista_NmlLayoutNode) -> u64: {
-    var total: u64 = 0;
-    para (valor_no em valores): { total = total + 1; };
-    retornar total;
-};
-
 publico funcao nml_layout_box_vazio() -> NmlLayoutBox: {
     retornar NmlLayoutBox(
         id = 0, parent_id = 0, tag = "invalid",
