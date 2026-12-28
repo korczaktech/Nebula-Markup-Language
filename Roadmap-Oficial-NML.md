@@ -141,18 +141,20 @@ Critério: construir e executar interfaces nativas funcionais utilizando NML.
 
 ## Fase 3 — Biblioteca padrão e ecossistema (33,34%)
 
-Entregas:
-- biblioteca padrão oficial;
-- biblioteca de conversão NML para HTML;
-- geração HTML5 e CSS;
-- importação e chamada explícitas dos recursos web;
-- geração de artefatos estáticos;
-- compatibilidade com GitHub Pages;
-- testes completos de integração;
-- documentação oficial;
-- estabilização e versão inicial.
+**Status: Concluída — 100%.** Implementação e validação concluídas em 28/12/2026. A execução de aceitação está verde no GitHub Actions (run [#52290790933](https://github.com/korczaktech/Nebula-Markup-Language/actions/runs/52290790933)).
 
-Critério: NML funcional no ambiente nativo e capaz de gerar artefatos web por meio da biblioteca padrão explicitamente chamada.
+Entregas:
+- catálogo oficial versionado e registro idempotente dos módulos;
+- módulos de texto, cores e resolução segura de recursos;
+- biblioteca web opcional com importação e chamada explícitas;
+- geração HTML5 e CSS separados, com escaping e validação de valores;
+- gravação de `index.html` e `nml.css`;
+- exemplo estático e workflow manual de publicação no GitHub Pages;
+- testes automatizados de segurança, determinismo, integração e geração real de artefatos;
+- documentação da biblioteca, APIs, mapeamentos e limites de conversão;
+- versão inicial da biblioteca padrão: `1.0.0`, registrada em `VERSION` e `CHANGELOG.md`.
+
+Critério atendido: o núcleo e o runtime nativos permanecem independentes de HTML; artefatos web são gerados somente quando a aplicação importa `nml.web` e chama explicitamente a API de conversão.
 
 ## Regras arquiteturais permanentes
 
