@@ -166,6 +166,8 @@ A validação de componentes também cobre parâmetros obrigatórios, parâmetro
 - AST-001: o nó raiz cobre o documento inteiro; elementos preservam início/fim em bytes, linha/coluna e os campos de tipo declarado e inferido.
 - DIA-001: um terminador ausente na terceira linha produz NML-SYN-007 na linha 3, coluna 1.
 - LEX-008: o limite de entrada de 4 MiB produz NML-LEX-008.
+- LEX-001/002/004: caractere inválido, texto não terminado e comentário não terminado geram os códigos lexicais correspondentes.
+- STR-004: metadado fora da raiz gera NML-STR-004.
 - LEX-009: um número terminado em ponto sem dígitos fracionários produz NML-LEX-005.
 - STR-008: qualificador de metadado inválido produz NML-STR-008.
 - IMP-005: importação sem origem produz NML-IMP-005.
