@@ -78,12 +78,12 @@ publico funcao principal() -> i32: {
 
     var estilo_normal: NslRuntimeStyleResult = nsl_runtime_emitir_style_ir_v2(
         "examples/integrated/theme.nsl", "cartao", elemento_id, "botao",
-        "salvar", "-", 640, 480, "paisagem", 1000, ["normal"]
+        "salvar", "-", 640, 480, "paisagem", 1000, 0, ["normal"]
     );
     se (nao estilo_normal.ok): { retornar 12; };
     var estilo_pressionado: NslRuntimeStyleResult = nsl_runtime_emitir_style_ir_v2(
         "examples/integrated/theme.nsl", "cartao", elemento_id, "botao",
-        "salvar", "-", 640, 480, "paisagem", 1000, ["pressionado"]
+        "salvar", "-", 640, 480, "paisagem", 1000, estilo_normal.generation, ["pressionado"]
     );
     se (nao estilo_pressionado.ok ou estilo_normal.text == estilo_pressionado.text ou
         estilo_pressionado.generation <= estilo_normal.generation): {
