@@ -7982,15 +7982,17 @@ funcao principal() -> i32: {
         exibir_linha("FALHA: lowering de texto e estilo para a arvore de renderizacao.");
         retornar 161;
     };
-    var style_ir_demo: texto = "NSL-STYLE-IR|1|1|1\n" +
-        "N|1|" + texto_de_u64(demo_botao.id) + "|botao|@botao.confirmar|0|1\n" +
-        "P|1|cor_fundo|texto|#FF0000|4|regra|1\n";
+    var style_ir_demo: texto = substituir_texto(
+        ler_arquivo("tests/fixtures/estilo_nsl.ir"),
+        "|42|",
+        "|" + texto_de_u64(demo_botao.id) + "|"
+    );
     var layout_com_nsl: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
         demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000),
         style_ir_demo
     );
     var botao_com_nsl: NmlLayoutBox = layout_com_nsl.root.children[0].children[1];
-    se (nao layout_com_nsl.ok ou botao_com_nsl.background_color != "#FF0000"): {
+    se (nao layout_com_nsl.ok ou botao_com_nsl.background_color != "#3157D5" or botao_com_nsl.corner_radius != "12dp"): {
         exibir_linha("FALHA: Style-IR NSL nao foi associada ao elemento NML antes do layout.");
         retornar 191;
     };
@@ -8001,7 +8003,7 @@ funcao principal() -> i32: {
         layout_com_nsl, superficie_nsl.context
     );
     se (nao render_nsl.ok ou nml_graphics_contar_cor(
-        render_nsl.context.surface, nml_graphics_cor("#FF0000", 0)
+        render_nsl.context.surface, nml_graphics_cor("#3157D5", 0)
     ) == 0): {
         exibir_linha("FALHA: Style-IR NSL nao chegou ao rasterizador da NML.");
         retornar 192;
