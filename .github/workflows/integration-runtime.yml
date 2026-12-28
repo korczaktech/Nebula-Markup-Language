@@ -36,10 +36,15 @@ jobs:
         with:
           repository: korczaktech/Nebula-Stylish-Language
           path: external/NSL
-      - name: Instalar Nebula
+      - name: Compilar Nebula Stage2
         run: |
-          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          cd external/Nebula
+          test -x build/nebula-stage2
+          build/nebula-stage2 check source/main.nbx
+          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula-stage2.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nebula-stage2.c" -o "$RUNNER_TEMP/nebula" -lm
+          chmod 0755 "$RUNNER_TEMP/nebula"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Disponibilizar módulos de runtime externos
         run: |
           cp source/main.nbx source/nml_main.nbx
