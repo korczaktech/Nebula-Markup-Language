@@ -2039,6 +2039,8 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
         var diagnostico_arquivo: NmlDiagnostic = nml_diagnostic(
             "NML-IMP-001", "erro", "Arquivo NML nao encontrado: " + caminho + ".", 1, 1
         );
+        diagnostico_arquivo.phase = "resolucao";
+        diagnostico_arquivo.file = caminho;
         retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_arquivo]);
     };
     var arquivo_canonico: texto = caminho_canonico_no_sistema(caminho);
@@ -2046,6 +2048,8 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
         var diagnostico_raiz: NmlDiagnostic = nml_diagnostic(
             "NML-IMP-003", "erro", "Documento fora da raiz permitida.", 1, 1
         );
+        diagnostico_raiz.phase = "resolucao";
+        diagnostico_raiz.file = arquivo_canonico;
         retornar NmlResult(ok = falso, root = nml_node_empty(), diagnostics = [diagnostico_raiz]);
     };
 
