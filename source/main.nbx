@@ -7810,8 +7810,15 @@ funcao principal() -> i32: {
             element_id = 0, payload = ""
         )
     );
-    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+    var demo_pointer_move: NmlGraphicsInputResult = nml_graphics_entrada_processar(
         demo_layout, demo_render.context, demo_pointer_down.context,
+        NmlGraphicsInput(
+            kind = "pointer_move", x = centro_botao_x, y = centro_botao_y,
+            element_id = 0, payload = ""
+        )
+    );
+    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_pointer_move.context,
         NmlGraphicsInput(
             kind = "pointer_up", x = centro_botao_x, y = centro_botao_y,
             element_id = 0, payload = "FEITO"
@@ -7852,6 +7859,7 @@ funcao principal() -> i32: {
     };
     se (nao demo_tecla.ok ou demo_tecla.event_kind != "tecla" ou
         nao demo_pointer_down.ok ou demo_pointer_down.event_kind != "pressionar" ou
+        nao demo_pointer_move.ok ou demo_pointer_move.event_kind != "mover" ou
         nao demo_entrada.ok ou demo_entrada.event_kind != "clique" ou
         nao demo_pointer_fora.ok ou demo_pointer_fora.target_element_id != 0): {
         exibir_linha("FALHA: eventos de teclado e clique nao preservam o tipo normalizado.");
