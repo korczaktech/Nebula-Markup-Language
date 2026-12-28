@@ -12,4 +12,9 @@ bash "$ROOT/tools/build-app.sh" \
 tar -tzf "$TMP/demo.nmlapp" | grep -Fq './app.nml'
 tar -tzf "$TMP/demo.nmlapp" | grep -Fq './app.nslir'
 tar -tzf "$TMP/demo.nmlapp" | grep -Fq './manifest.json'
+tar -tzf "$TMP/demo.nmlapp" | grep -Fq './preview.ppm'
+mkdir -p "$TMP/unpacked"
+tar -xzf "$TMP/demo.nmlapp" -C "$TMP/unpacked"
+grep -Fxq 'P3' "$TMP/unpacked/preview.ppm"
+grep -Fxq '255' "$TMP/unpacked/preview.ppm"
 echo "NML build integration: testes aprovados."
