@@ -4981,6 +4981,13 @@ funcao anexar_lista_u64(
     retornar anexar_lista_u64(destino, origem);
 };
 
+funcao anexar_valor_lista_u64(
+    destino: lista_u64,
+    valor: u64
+) -> lista_u64: {
+    retornar anexar_valor_lista_u64(destino, valor);
+};
+
 publico funcao nml_graphics_superficie_criar(
     largura: u64,
     altura: u64,
@@ -5002,7 +5009,7 @@ publico funcao nml_graphics_superficie_criar(
     var total: u64 = largura * altura;
     var indice: u64 = 0;
     enquanto (indice < total): {
-        pixels = anexar_lista_u64(pixels, [fundo]);
+        pixels = anexar_valor_lista_u64(pixels, fundo);
         indice = indice + 1;
     };
     var superficie: NmlGraphicsSurface = NmlGraphicsSurface(
@@ -5617,7 +5624,7 @@ publico funcao nml_zenithos_frame_preparar(
                     pixel = 4278190080 + b * 65536 + g * 256 + r;
                 };
             };
-            pixels = anexar_lista_u64(pixels, [pixel]);
+            pixels = anexar_valor_lista_u64(pixels, pixel);
             x = x + 1;
         };
         y = y + 1;
@@ -5874,7 +5881,7 @@ publico funcao nml_graphics_superficie_clonar(
     var copia: NmlGraphicsSurface = superficie;
     copia.pixels = [];
     para (pixel em superficie.pixels): {
-        copia.pixels = anexar_lista_u64(copia.pixels, [pixel]);
+        copia.pixels = anexar_valor_lista_u64(copia.pixels, pixel);
     };
     retornar copia;
 };
