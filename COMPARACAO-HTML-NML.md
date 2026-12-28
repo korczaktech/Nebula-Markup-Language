@@ -276,7 +276,7 @@ Recomenda-se que a NML tenha elementos semânticos de texto, em vez de depender 
 |---|---|---|---|
 | `a` | `link(nome)` com `destino`, `abrir_em` e `relacao` | Adicionar | Navegação e links externos/internos. |
 | `span` | `trecho(nome)` | Adicionar | Contêiner inline sem semântica própria. |
-| `strong`, `b` | `destaque(nome, forte)` ou propriedade semântica `peso` | Adicionar | Importância semântica versus destaque visual. |
+| `strong`, `b` | `destaque(nome)` com propriedade semântica `importancia` | Adicionar | Importância semântica versus destaque visual. |
 | `em`, `i` | `enfase(nome)` | Adicionar | Ênfase semântica ou voz alternativa. |
 | `u`, `mark`, `s`, `small` | `sublinhado`, `marcado`, `obsoleto`, `texto_secundario` | Adicionar | Marcação, anotação, conteúdo não mais válido e texto auxiliar. |
 | `abbr`, `dfn` | `abreviacao(nome)`, `termo_definido(nome)` | Adicionar | Abreviações e termos definidos. |
@@ -296,12 +296,12 @@ Recomenda-se que a NML tenha elementos semânticos de texto, em vez de depender 
 |---|---|---|---|
 | `img` | `imagem(nome)` com `origem`, `descricao`, `largura`, `altura` | Já existe / Expandir | Imagem com texto alternativo, dimensões e política de carregamento. |
 | `picture`, `source`, `srcset` | `imagem_adaptavel(nome)` com fontes por condição/resolução | Adicionar | Seleção de imagem por densidade, formato e viewport. |
-| `audio` | `audio(nome)` com `controles`, `reproduzir`, `volume`, `repetir) | Expandir | Reprodução e controle de áudio. |
+| `audio` | `audio(nome)` com `controles`, `reproduzir`, `volume`, `repetir` | Expandir | Reprodução e controle de áudio. |
 | `video` | `video(nome)` | Adicionar | Reprodução de vídeo, poster, controles, legenda e faixas de áudio. |
 | `track` | `faixa(nome)` dentro de mídia | Adicionar | Legendas, descrições e metadados temporizados. |
 | `canvas` | `superficie_grafica(nome)` | Módulo opcional | Desenho 2D/3D por API gráfica, sem obrigar o núcleo a adotar Canvas. |
 | `map`, `area` | `mapa_interativo(nome)`, `regiao_clicavel(nome)` | Adicionar | Regiões acionáveis sobre uma imagem. |
-| `iframe`, `embed`, `object` | `conteudo incorporado(nome)` com política explícita | Módulo opcional | Conteúdo externo isolado, com permissões e origem controladas. |
+| `iframe`, `embed`, `object` | `conteudo_incorporado(nome)` com política explícita | Módulo opcional | Conteúdo externo isolado, com permissões e origem controladas. |
 | `svg` | Biblioteca `nml.svg` ou elemento `grafico_vetorial` | Módulo opcional | Gráficos vetoriais e ícones escaláveis. |
 | `math` | Biblioteca `nml.mathml` ou elemento `expressao_matematica` | Módulo opcional | Fórmulas e notação matemática estruturada. |
 
@@ -393,7 +393,7 @@ A NML já documenta `ao_clicar`, `ao_alterar`, `ao_receber_foco` e `ao_perder_fo
 | `onfocus`, `onblur` | `ao_receber_foco`, `ao_perder_foco` |
 | `onclick`, `ondblclick`, `onauxclick` | `ao_clicar`, `ao_clicar_duplo`, `ao_clicar_secundario` |
 | `onpointerdown`, `onpointerup`, `onpointermove`, `onpointercancel` | `ao_toque_iniciar`, `ao_toque_finalizar`, `ao_arrastar`, `ao_cancelar_toque` |
-| `onmouseenter`, `onmouseleave`, `onmouseover`, `onmouseout` | `ao_entrar`, `ao_sair), `ao_passar_cursor` |
+| `onmouseenter`, `onmouseleave`, `onmouseover`, `onmouseout` | `ao_entrar`, `ao_sair`, `ao_passar_cursor` |
 | `ondragstart`, `ondragover`, `ondrop`, `ondragend` | `ao_iniciar_arraste`, `ao_arrastar_sobre`, `ao_soltar`, `ao_finalizar_arraste` |
 | `onscroll`, `onscrollend`, `onresize` | `ao_rolar`, `ao_terminar_rolagem`, `ao_redimensionar` |
 | `onload`, `onerror`, `onabort` | `ao_carregar`, `ao_falhar`, `ao_cancelar` |
@@ -410,27 +410,27 @@ Expandir o bloco `acessibilidade` existente para suportar, conforme a especifica
 - `rotulo` e `rotulo_referenciado` (equivalentes a `aria-label` e `aria-labelledby`);
 - `descricao` e `descricao_referenciada` (equivalentes a `aria-description` e `aria-describedby`);
 - `papel` (equivalente a `role`);
-- estados `expandido`, `recolhido`, `marcado), `selecionado`, `desabilitado`, `ocupado), `oculto) e `modal`;
+- estados `expandido`, `recolhido`, `marcado`, `selecionado`, `desabilitado`, `ocupado`, `oculto` e `modal`;
 - relações `controle`, `proprietario), `nivel), `posicao) e `total), quando aplicáveis;
 - navegação por teclado, ordem de foco, foco visível e anúncios de atualização dinâmica.
 
-Adicionar propriedades globais `idioma`, `direcao_texto), `texto_alternativo) e `ordem_foco). Os valores e relações devem ser validados e mapeados para o backend nativo e, quando houver conversão web, para atributos HTML/ARIA equivalentes.
+Adicionar propriedades globais `idioma`, `direcao_texto`, `texto_alternativo` e `ordem_foco`. Os valores e relações devem ser validados e mapeados para o backend nativo e, quando houver conversão web, para atributos HTML/ARIA equivalentes.
 
 ### 6.10 Metadados e recursos próprios da Web
 
 As capacidades abaixo devem ficar na biblioteca `nml.web` ou em módulos especializados, pois não são requisitos do núcleo nativo:
 
-- Metadados de página equivalentes a `title`, `meta`, `link`, `base) e `manifest).
+- Metadados de página equivalentes a `title`, `meta`, `link`, `base` e `manifest`.
 - SEO: título, descrição, idioma, URL canônica, Open Graph e dados estruturados.
 - Carregamento de scripts e módulos, mapas de importação e políticas de segurança de conteúdo, sempre com origem/permissão explícitas.
 - Integração com APIs do navegador, armazenamento web, notificações, compartilhamento, histórico e service workers.
 - Exportação de recursos responsivos, favicon, ícones e manifest de aplicação web.
 
-Não transformar `script`, `style), `head) ou `body) em palavras reservadas NML. O conversor deve gerar a estrutura HTML necessária a partir das declarações de alto nível.
+Não transformar `script`, `style`, `head` ou `body` em palavras reservadas NML. O conversor deve gerar a estrutura HTML necessária a partir das declarações de alto nível.
 
 ### 6.11 Ordem recomendada de implementação
 
-1. **Semântica e navegação:** `cabecalho`, `rodape`, `principal`, `secao`, `artigo`, `navegacao`, `link), títulos hierárquicos e parágrafos.
+1. **Semântica e navegação:** `cabecalho`, `rodape`, `principal`, `secao`, `artigo`, `navegacao`, `link`, títulos hierárquicos e parágrafos.
 2. **Texto e conteúdo:** listas, citações, código, abreviações, figuras e legendas.
 3. **Formulários completos:** tipos de campo, seleção, área de texto, validação, grupos, progresso e medidores.
 4. **Acessibilidade:** propriedades globais, estados/relacionamentos ARIA e navegação por teclado.
