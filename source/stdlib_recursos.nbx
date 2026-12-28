@@ -3,6 +3,8 @@ importar sistema(caminho_canonico_no_sistema);
 importar sistema(juntar_caminho_no_sistema);
 importar sistema(caminho_dentro_de_no_sistema);
 importar sistema(arquivo_existe_no_sistema);
+importar runtime_texto(tamanho_bytes_texto);
+importar runtime_texto(caractere_em_byte);
 
 publico estrutura NmlResourceResult: {
     ok: booleano,
