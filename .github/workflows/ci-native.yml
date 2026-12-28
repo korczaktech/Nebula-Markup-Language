@@ -28,7 +28,7 @@ jobs:
           cd external/NebulaCompiler
           test -x build/nebula-stage2
           build/nebula-stage2 check source/main.nbx
-          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          build/nebula-stage2 emit-c --no-opt source/main.nbx -o "$RUNNER_TEMP/nebula.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
           chmod 0755 "$RUNNER_TEMP/nebula"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
@@ -64,7 +64,7 @@ jobs:
           nebula check source/integrated_demo.nbx
           integrated_demo_c="$RUNNER_TEMP/nml-integrated-demo.c"
           integrated_demo_bin="$RUNNER_TEMP/nml-integrated-demo"
-          nebula emit-c source/integrated_demo.nbx -o "$integrated_demo_c"
+          nebula emit-c --no-opt source/integrated_demo.nbx -o "$integrated_demo_c"
           cc -std=c11 -O2 "$integrated_demo_c" -o "$integrated_demo_bin" -lm
           set +e
           integrated_demo_output="$("$integrated_demo_bin" 2>&1)"

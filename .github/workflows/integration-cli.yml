@@ -23,7 +23,7 @@ jobs:
           cd external/NebulaCompiler
           test -x build/nebula-stage2
           build/nebula-stage2 check source/main.nbx
-          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          build/nebula-stage2 emit-c --no-opt source/main.nbx -o "$RUNNER_TEMP/nebula.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
           chmod 0755 "$RUNNER_TEMP/nebula"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
@@ -32,7 +32,7 @@ jobs:
       - name: Gerar CLI nativo NML
         run: |
           mkdir -p build
-          nebula emit-c source/main.nbx -o build/nml-cli.c
+          nebula emit-c --no-opt source/main.nbx -o build/nml-cli.c
           cc -std=c11 -O2 build/nml-cli.c -o build/nml
       - name: Validar documento NML
         run: build/nml check tests/integration/fixtures/cli.nml
