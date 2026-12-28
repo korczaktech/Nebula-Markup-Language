@@ -1910,7 +1910,6 @@ funcao nml_validacao_no(
             var quantidade_origens: u64 = 0;
             var caminho_importado: texto = "";
             var biblioteca_importada: texto = "";
-            var alias_importacao: texto = "";
             para (propriedade_importacao em bloco_importacao.children): {
                 se (propriedade_importacao.kind == "property" e
                     (propriedade_importacao.name == "arquivo" ou propriedade_importacao.name == "biblioteca")): {
@@ -1938,8 +1937,14 @@ funcao nml_validacao_no(
                     };
                 };
                 se (propriedade_importacao.kind == "property" e propriedade_importacao.name == "como"): {
-                    se (nml_contar_nos(propriedade_importacao.children) > 0): {
-                        alias_importacao = propriedade_importacao.children[0].value;
+                    se (nml_contar_nos(propriedade_importacao.children) == 0 ou
+                        propriedade_importacao.children[0].kind != "symbol" ou
+                        propriedade_importacao.children[0].value == ""): {
+                        nml_validacao_adicionar(
+                            "NML-IMP-005",
+                            "Alias de importacao deve ser um identificador literal.",
+                            propriedade_importacao
+                        );
                     };
                 };
             };
