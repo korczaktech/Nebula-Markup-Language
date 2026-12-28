@@ -2884,8 +2884,24 @@ funcao principal() -> i32: {
         retornar 63;
     };
     nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("painel", [], verdadeiro);
+    nml_definir_esquemas_fechados(verdadeiro);
+    var documento_elemento_desconhecido: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(p): {}; desconhecido(x): {}; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_elemento_desconhecido, "NML-SEM-002")): {
+        exibir_linha("FALHA: elemento nao registrado em esquema fechado.");
+        retornar 64;
+    };
+    nml_definir_esquemas_fechados(falso);
+    se (nao nml_documento_valido("nml raiz(t): { painel(p): {}; desconhecido(x): {}; };")): {
+        exibir_linha("FALHA: esquema extensivel rejeitou elemento customizado.");
+        retornar 65;
+    };
+    nml_limpar_esquemas_elementos();
 
     exibir_linha("NML_FASE1_TESTES_OK");
+    retornar 0;
     retornar 0;
     retornar 0;
 };
