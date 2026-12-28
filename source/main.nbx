@@ -7992,7 +7992,7 @@ funcao principal() -> i32: {
         style_ir_demo
     );
     var botao_com_nsl: NmlLayoutBox = layout_com_nsl.root.children[0].children[1];
-    se (nao layout_com_nsl.ok ou botao_com_nsl.background_color != "#3157D5" or botao_com_nsl.corner_radius != "12dp"): {
+    se (nao layout_com_nsl.ok ou botao_com_nsl.background_color != "#3157D5" ou botao_com_nsl.corner_radius != "12dp"): {
         exibir_linha("FALHA: Style-IR NSL nao foi associada ao elemento NML antes do layout.");
         retornar 191;
     };
