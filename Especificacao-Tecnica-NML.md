@@ -59,7 +59,7 @@ Sem tipo declarado, a categoria é inferida pela forma sintática. O parser pres
 
 Propriedades usam nome, dois-pontos e valor, terminando em ponto e vírgula. Propriedades duplicadas no mesmo bloco são erro. A ordem é preservada na AST, mas não altera semântica, salvo contrato que diga o contrário.
 
-Propriedades desconhecidas são erro em esquema fechado e aviso em esquema extensível. Nunca são descartadas silenciosamente. Identificadores nus em posição de valor são símbolos literais (por exemplo, aliases); referências a elementos e membros usam obrigatoriamente `@caminho`.
+Propriedades desconhecidas são erro em esquema fechado e aviso em esquema extensível. Nunca são descartadas silenciosamente. O hospedeiro registra os esquemas dos elementos e suas propriedades permitidas antes da validação. Identificadores nus em posição de valor são símbolos literais (por exemplo, aliases); referências a elementos e membros usam obrigatoriamente `@caminho`.
 
 Valores numéricos são finitos. Inteiro não possui parte fracionária. Decimal usa ponto. Notação exponencial não é aceita nesta versão. Lista é ordenada e pode conter valores heterogêneos. Objeto possui nomes de propriedade únicos.
 
