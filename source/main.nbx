@@ -1252,7 +1252,7 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
         };
         se (no.name == "-" ou no.name == "*" ou no.name == "/" ou no.name == "%"): {
             se ((tipo_esquerdo != "" e tipo_esquerdo != "inteiro" e tipo_esquerdo != "decimal") ou
-                (tipo_direito != "" e tipo_direito != "inteiro" e tipo_direito != "decimal") or
+                (tipo_direito != "" e tipo_direito != "inteiro" e tipo_direito != "decimal") ou
                 (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito)): {
                 nml_validacao_adicionar("NML-TYP-002", "Operacao aritmetica exige operandos numericos compativeis.", no);
             };
