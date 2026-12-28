@@ -3133,6 +3133,13 @@ funcao nml_reactive_contem(valores: lista_texto, valor: texto) -> booleano: {
     };
     retornar falso;
 };
+funcao nml_reactive_remover_texto(valores: lista_texto, valor: texto) -> lista_texto: {
+    var resultado: lista_texto = [];
+    para (item em valores): {
+        se (item != valor): { resultado = resultado + [item]; };
+    };
+    retornar resultado;
+};
 
 funcao nml_reactive_tem_elemento(elementos: lista_NmlRuntimeElement, id: u64) -> booleano: {
     para (elemento em elementos): {
@@ -3240,7 +3247,11 @@ publico funcao nml_reactive_sinal_criar(
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Contexto reativo nao esta ativo.")]);
     };
-    se (id == 0 ou nome == "" ou nml_reactive_buscar_sinal(contexto, id).found): {
+    se (contexto.read_only): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-005", "Contexto somente leitura nao permite criar Signals.")]);
+    };
+    se (id == 0 ou nome == "" ou nml_reactive_buscar_sinal(contexto, id).found):
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal exige ID unico e nome nao vazio.")]);
     };
@@ -3264,7 +3275,8 @@ publico funcao nml_reactive_propriedade_registrar(
     nome: texto,
     valor_inicial: texto
 ) -> NmlReactiveResult: {
-    se (contexto.lifecycle != "active" ou nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)): {
+    se (contexto.lifecycle != "active" ou contexto.read_only ou
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)):
         retornar NmlReactiveResult(ok = falso, context = contexto,
             diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Propriedade exige elemento ativo no runtime.")]);
     };
@@ -3398,13 +3410,19 @@ funcao nml_reactive_propagar(
                     var propriedade_alterada: NmlReactiveProperty = busca_propriedade.property;
                     se (propriedade_alterada.pending_value != valor): {
                         propriedade_alterada.pending_value = valor;
-                        propriedade_alterada.dirty = verdadeiro;
+                        propriedade_alterada.dirty = valor != propriedade_alterada.value;
                         atualizado = nml_reactive_propriedade_substituir(
                             atualizado, propriedade_alterada
                         );
                         var chave_elemento: texto = texto_de_u64(propriedade_alterada.element_id);
-                        se (nao nml_reactive_contem(atualizado.dirty_elements, chave_elemento)): {
-                            atualizado.dirty_elements = atualizado.dirty_elements + [chave_elemento];
+                        se (propriedade_alterada.dirty): {
+                            se (nao nml_reactive_contem(atualizado.dirty_elements, chave_elemento)): {
+                                atualizado.dirty_elements = atualizado.dirty_elements + [chave_elemento];
+                            };
+                        }; senao: {
+                            atualizado.dirty_elements = nml_reactive_remover_texto(
+                                atualizado.dirty_elements, chave_elemento
+                            );
                         };
                     };
                 };
@@ -3444,6 +3462,7 @@ publico funcao nml_reactive_sinal_definir(
         atualizado.dirty_signals = atualizado.dirty_signals + [chave];
     };
     atualizado = nml_reactive_propagar(atualizado, id, novo_valor, 0);
+    atualizado.generation = atualizado.generation + 1;
     retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
 };
 
@@ -3510,6 +3529,7 @@ publico funcao nml_reactive_evento_emitir(
         sequence = sequencia, element_id = elemento_id,
         event_name = nome, payload = payload, lifecycle = "queued"
     )];
+    atualizado.generation = atualizado.generation + 1;
     retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
 };
 
