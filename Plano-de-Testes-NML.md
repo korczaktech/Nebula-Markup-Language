@@ -100,13 +100,13 @@ SIG-005 ciclo é diagnosticado.
 SIG-006 escrita em contexto somente leitura é rejeitada.
 
 ### Layout
-LAY-001 mesma entrada produz mesma geometria.
-LAY-002 dp, px e percentual.
-LAY-003 dimensão automática.
-LAY-004 limites mínimo e máximo.
-LAY-005 alinhamento e distribuição.
-LAY-006 overflow e rolagem.
-LAY-007 adaptações responsivas.
+LAY-GEN-001 mesma entrada produz mesma geometria.
+LAY-GEN-002 dp, px e percentual.
+LAY-GEN-003 dimensão automática.
+LAY-GEN-004 limites mínimo e máximo.
+LAY-GEN-005 alinhamento e distribuição.
+LAY-GEN-006 overflow e rolagem.
+LAY-GEN-007 adaptações responsivas.
 
 ### Backend nativo
 NAT-001 elementos criam controles esperados.
@@ -194,6 +194,11 @@ LAY-007 percentuais respeitam a dimensão de referência e limites mínimo/máxi
 LAY-008 dimensões automáticas e proporção são resolvidas de forma determinística.
 LAY-009 margem, preenchimento, espaçamento, alinhamento e distribuição produzem coordenadas esperadas.
 LAY-010 alinhamento e distribuição são herdados quando não há valor explícito; deslocamentos locais são preservados.
+LAY-011 alinhamento, distribuição e espaçamento são propagados para descendentes sem valor explícito.
+LAY-012 percentuais são resolvidos em relação ao viewport e respeitam limites mínimo/máximo.
+LAY-013 unidades desconhecidas ou proporções inválidas geram NML-LAY-007.
+LAY-014 todos os elementos visuais de primeiro nível são preservados na árvore de layout.
+LAY-015 preenchimento maior que a caixa produz área de conteúdo zero, sem underflow.
 
 LAY-011 alinhamento, distribuição e espaçamento são herdados pelos descendentes quando omitidos.
 LAY-012 percentuais e limites mínimos/máximos são aplicados às duas dimensões.
