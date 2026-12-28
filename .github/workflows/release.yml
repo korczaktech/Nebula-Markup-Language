@@ -20,13 +20,19 @@ jobs:
       - name: Resolve release ref
         id: release
         shell: bash
+        env:
+          RELEASE_INPUT_TAG: ${{ inputs.tag }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            git checkout "${{ inputs.tag }}"
-            TAG="${{ inputs.tag }}"
+            TAG="$RELEASE_INPUT_TAG"
           else
             TAG="$GITHUB_REF_NAME"
           fi
+          [[ "$TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+$ ]] || {
+            echo "Tag de release inválida: $TAG" >&2
+            exit 1
+          }
+          git checkout "$TAG"
           VERSION="${TAG#v}"
           test "$(cat VERSION)" = "$VERSION"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -46,9 +52,13 @@ jobs:
         shell: bash
         run: |
           git clone --depth 1 --recurse-submodules https://github.com/korczaktech/Nebula-Stylish-Language.git external/NSL
+          git -C external/NSL fetch --depth 1 origin a386cfa6efce7dd3b3bebf4b4ce4f3ba22f5af02
+          git -C external/NSL checkout --detach a386cfa6efce7dd3b3bebf4b4ce4f3ba22f5af02
+          git -C external/NSL submodule update --init --recursive
           mkdir -p external/NSL/source/Nebula/source
           cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
           (cd external/NSL && NEBULA="$RUNNER_TEMP/nebula" bash tools/build-native-cli.sh "$RUNNER_TEMP/nsl")
+          (cd external/NSL && NSL_BIN="$RUNNER_TEMP/nsl" bash tests/test-native-cli.sh)
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
           "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
           "$RUNNER_TEMP/nsl" --version
