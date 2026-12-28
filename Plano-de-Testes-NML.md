@@ -61,7 +61,7 @@ SEM-013 escopos aninhados com identificadores repetidos.
 SEM-014 referências locais, ancestrais, fora de escopo e membros inexistentes.
 SEM-015 precedência e associatividade das expressões.
 SEM-016 incompatibilidade de operandos e divisão por zero.
-SEM-017 aliases simbólicos de importação.
+SEM-017 aliases simbólicos de importação e acesso aos membros exportados do módulo.
 SEM-018 esquema fechado e elemento não registrado.
 SEM-019 esquema extensível e aviso de propriedade desconhecida.
 SEM-020 tipo de propriedade definido pelo esquema.
@@ -170,6 +170,7 @@ A validação de componentes também cobre parâmetros obrigatórios, parâmetro
 - STR-004: metadado fora da raiz gera NML-STR-004.
 - LEX-009: um número terminado em ponto sem dígitos fracionários produz NML-LEX-005.
 - STR-008: qualificador de metadado inválido produz NML-STR-008.
-- IMP-005: importação sem origem produz NML-IMP-005.
+- IMP-005: importação sem origem ou alias não simbólico produz NML-IMP-005.
+- SEM-017: o alias declarado por `como` permite resolver membros do módulo importado por caminho qualificado.
 
 O executor da Fase 1 roda os casos acima junto com as fixtures normativas e negativas. UTF-8 é recebido pelo leitor como texto Nebula; a suíte não injeta sequências de bytes UTF-8 inválidas por meio de literais de texto.
