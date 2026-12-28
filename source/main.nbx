@@ -1689,6 +1689,15 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_total = 0;
     nml_validacao_nomes = [documento.name];
     nml_validacao_coletar_nomes(documento);
+    para (filho_raiz em documento.children): {
+        se (filho_raiz.kind == "element" e filho_raiz.name == documento.name): {
+            nml_validacao_adicionar(
+                "NML-SEM-001",
+                "Identificador de elemento duplicado com o identificador da raiz: " + documento.name + ".",
+                filho_raiz
+            );
+        };
+    };
     var escopo_raiz: NmlNode = nml_node(
         "scope", documento.name, "", "", documento.children, documento.line, documento.column
     );
