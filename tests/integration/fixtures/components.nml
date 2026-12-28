@@ -1,3 +1,5 @@
 nml raiz(componentes): {
-    texto(rotulo_importado): "Componente importado";
+    recurso(icone): {
+        caminho: "assets/component.svg";
+    };
 };
