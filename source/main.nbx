@@ -1262,8 +1262,8 @@ funcao nml_validacao_tipo_expressao(no: NmlNode) -> texto: {
                 (tipo_esquerdo != "" e tipo_direito != "" e tipo_esquerdo != tipo_direito)): {
                 nml_validacao_adicionar("NML-TYP-002", "Operacao aritmetica exige operandos numericos compativeis.", no);
             };
-            se ((no.name == "/" ou no.name == "%") and
-                no.children[1].kind == "literal" and
+            se ((no.name == "/" ou no.name == "%") e
+                no.children[1].kind == "literal" e
                 (no.children[1].value == "0" ou no.children[1].value == "0.0")): {
                 nml_validacao_adicionar("NML-RUN-002", "Divisao ou resto por zero.", no.children[1]);
             };
