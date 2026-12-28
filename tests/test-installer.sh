@@ -44,9 +44,9 @@ done
 if [[ "$url" == */SHA256SUMS ]]; then
   printf '%s  nml-linux-x86_64.tar.gz\n' "$(sha256sum "$MOCK_NML_PACKAGE" | awk '{print $1}')" > "$out"
 else
+  printf '%s' "$url" > "$MOCK_LAST_URL"
   cp "$MOCK_NML_PACKAGE" "$out"
 fi
-printf '%s' "$url" > "$MOCK_LAST_URL"
 CURL
 chmod 0755 "$TMP/mock-bin/curl"
 cat > "$TMP/mock-bin/xdg-open" <<'OPEN'
