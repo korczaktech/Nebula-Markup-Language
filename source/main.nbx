@@ -6434,7 +6434,8 @@ funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -> vazio:
 
 funcao nml_cli_emitir_elementos(no: NmlNode, id: u64) -> u64: {
     var proximo: u64 = id + 1;
-    se (no.kind == "element" e no.value != "importar"): {
+    se (no.kind == "element" e no.value != "importar" e
+        no.value != "recurso" e no.value != "fonte" e no.value != "audio"): {
         exibir_linha("NML-ELEMENT|" + texto_de_u64(id) + "|" + no.value + "|" + no.name);
     };
     para (filho em no.children): {
