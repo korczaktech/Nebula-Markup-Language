@@ -27,6 +27,7 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 | [Renderização nativa e ZenithOS](Renderizacao-Nativa-e-ZenithOS-NML.md) | Rasterização, recursos, entrada e ABI de framebuffer |
 | [Roadmap oficial](Roadmap-Oficial-NML.md) | Distribuição e critérios das três fases |
 | [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md) | APIs oficiais e conversão estática opcional |
+| [Integração do ecossistema](docs/INTEGRACAO-ECOSSISTEMA.md) | Contrato de participação da NML no build Nebula + NML + NSL |
 | [Changelog](CHANGELOG.md) | Histórico da versão inicial 1.0.0 |
 | [Versão](VERSION) | Versão da biblioteca padrão |
 
