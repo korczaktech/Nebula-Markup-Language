@@ -141,6 +141,11 @@ GFX-009 eventos de ponteiro e teclado são convertidos em eventos reativos do el
 GFX-010 propriedade reativa altera texto/estilo e redesenha somente a região invalidada.
 GFX-011 conversão para formatos GOP RGB/BGR gera frame versionado e dimensões/stride corretos.
 GFX-012 recursos individuais e contexto gráfico podem ser descartados sem manter buffers ativos.
+GFX-013 backend consulta DisplayInfo do ZenithOS e rejeita dimensões da superfície incompatíveis.
+GFX-014 lista de pixels Nebula contígua é validada antes da construção do FrameRequest de 40 bytes.
+GFX-015 helper nativo constrói FrameRequest v1 com dimensões, stride, formato, ponteiro e contagem exatos.
+GFX-016 GraphicsPresent é invocada pelo helper apenas no alvo compilado com __ZENITHOS__; outros hosts retornam Unsupported.
+GFX-017 erros de syscall são preservados no resultado de apresentação NML.
 
 ### ZenithOS framebuffer ABI
 ZEN-001 inicializa o serviço a partir de BootInfo.framebuffer válido.
@@ -150,7 +155,11 @@ ZEN-004 rejeita tamanho/versão, dimensões, stride, formato e contagem inconsis
 ZEN-005 valida cada bloco do buffer do processo e rejeita ponteiros não pertencentes ao processo.
 ZEN-006 copia pixels u64 em blocos limitados e reduz os 32 bits inferiores para pixels GOP de 32 bits.
 ZEN-007 estatísticas de frames e pixels refletem apresentações concluídas.
-ZEN-008 API de user space usa o número de syscall 15 e ABI 1.3.
+ZEN-008 API de user space usa o número de syscall 15.
+ZEN-009 DisplayInfo v1 possui 32 bytes e retorna largura, altura, stride e formato GOP.
+ZEN-010 GraphicsGetInfo (syscall 16) valida processo e buffer de saída.
+ZEN-011 ABI de syscalls atualizado para versão 1.4.
+ZEN-012 teste de integração exercita GraphicsGetInfo e GraphicsPresent com buffers de user space.
 
 
 Critério: uma aplicação deve ser construída, exibida e atualizada no ambiente nativo com layout determinístico e Signals funcionais, sem gerar ou depender de HTML.
