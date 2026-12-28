@@ -9,10 +9,11 @@ nml raiz(login): {
         painel(cartao): {
             largura: 340dp;
             altura: 260dp;
-            preenchimento: 24dp;
+            preenchimento: 20dp;
             direcao: "vertical";
-            espacamento: 8dp;
+            espacamento: 6dp;
             cor_fundo: "#17243A";
+            alinhamento: "inicio";
             texto(marca): {
                 cor_texto: "#57D6FF";
                 texto: "ZENITHOS";
@@ -31,7 +32,7 @@ nml raiz(login): {
             };
             painel(campo_usuario): {
                 largura: "100%";
-                altura: 36dp;
+                altura: 32dp;
                 preenchimento: 8dp;
                 cor_fundo: "#0B1020";
                 texto(placeholder_usuario): {
@@ -55,10 +56,13 @@ nml raiz(login): {
             };
             botao(entrar): {
                 largura: "100%";
-                altura: 40dp;
+                altura: 36dp;
                 cor_fundo: "#2F80ED";
-                cor_texto: "#FFFFFF";
-                texto: "ENTRAR";
+                alinhamento: "centro";
+                texto(rotulo_entrar): {
+                    cor_texto: "#FFFFFF";
+                    texto: "ENTRAR";
+                };
             };
         };
     };
