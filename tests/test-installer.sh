@@ -58,7 +58,7 @@ export PATH="$TMP/mock-bin:/usr/bin:/bin"
 bash "$ROOT/install.sh"
 "$HOME/.local/bin/nml" --version | grep -Fq "NML native test"
 "$HOME/.local/bin/nml" build demo.nml tema.nsl cartao demo.nmlapp | grep -Fq "NML build test"
-"$HOME/.local/bin/nml" preview app.nml app.nslir 640 480 "$TMP/preview.ppm"
+"$HOME/.local/bin/nml" preview app.nml - 640 480 "$TMP/preview.ppm"
 grep -Fxq "P3" "$TMP/preview.ppm"
 for attempt in {1..20}; do [[ -f "$OPENED_PREVIEW" ]] && break; sleep 0.1; done
 test "$(cat "$OPENED_PREVIEW")" = "$TMP/preview.ppm"
