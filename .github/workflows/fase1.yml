@@ -49,6 +49,7 @@ jobs:
       - name: Gerar o executor de testes da NML
         run: |
           nebula emit-c source/main.nbx -o "$RUNNER_TEMP/nml-testes.c"
+          grep -q "nebula_lista_anexar_copia" "$RUNNER_TEMP/nml-testes.c"
 
       - name: Validar aplicacao demonstrativa ZenithOS
         run: |
