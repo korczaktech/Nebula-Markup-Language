@@ -1,0 +1,11 @@
+nml raiz(aceitacao_8): {
+botao(confirmar): {
+    ao_clicar: { confirmar() };
+};
+
+campo(nome): {
+    ao_alterar: { atualizar_nome(valor) };
+    ao_receber_foco: { destacar_campo() };
+    ao_perder_foco: { validar_nome() };
+};
+};
