@@ -1,0 +1,14 @@
+nml raiz(aceitacao_11): {
+estilo(botao_principal): {
+    fundo: "#3157D5";
+    cor_texto: "#FFFFFF";
+    raio: 8dp;
+    fonte_tamanho: 16dp;
+    opacidade: 1;
+};
+
+botao(confirmar): {
+    estilo: @botao_principal;
+    texto: "Continuar";
+};
+};
