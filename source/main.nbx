@@ -1778,7 +1778,7 @@ funcao nml_validacao_no(
 ) -> vazio: {
     nml_validacao_total = nml_validacao_total + 1;
     se (nml_validacao_total > 250000): {
-        nml_validacao_adicionar("NML-SEM-009", "Limite de nos da AST excedido.", no);
+        nml_validacao_adicionar("NML-STR-007", "Limite de nos da AST excedido.", no);
         retornar;
     };
 
@@ -3066,8 +3066,35 @@ funcao principal() -> i32: {
     };
     nml_limpar_esquemas_elementos();
 
+    var documento_ast_origem: texto = "nml raiz(t): {" +
+        "\n  texto(rotulo, texto): \"ação\";" +
+        "\n};";
+    var resultado_ast_origem: NmlParseResult = nml_parser_resultado(documento_ast_origem);
+    se (nao resultado_ast_origem.ok): {
+        exibir_linha("FALHA: AST com origem.");
+        retornar 71;
+    };
+    var no_ast_origem: NmlNode = resultado_ast_origem.root.children[0];
+    se (resultado_ast_origem.root.start != 0 or
+        resultado_ast_origem.root.finish != nml_tamanho_bytes(documento_ast_origem) or
+        no_ast_origem.line != 2 or no_ast_origem.column != 3 or
+        no_ast_origem.start == 0 or no_ast_origem.finish <= no_ast_origem.start or
+        no_ast_origem.declared_type != "texto" or no_ast_origem.inferred_type != "texto"): {
+        exibir_linha("FALHA: intervalos, localizacao ou tipos da AST.");
+        retornar 72;
+    };
+
+    var documento_diagnostico_localizacao: NmlParseResult = nml_parser_resultado(
+        "nml raiz(t): {\n texto(x): \"ok\"\n};"
+    );
+    se (documento_diagnostico_localizacao.ok or
+        documento_diagnostico_localizacao.diagnostic.code != "NML-SYN-007" or
+        documento_diagnostico_localizacao.diagnostic.line != 3 or
+        documento_diagnostico_localizacao.diagnostic.column != 1): {
+        exibir_linha("FALHA: localizacao estavel do diagnostico sintatico.");
+        retornar 73;
+    };
+
     exibir_linha("NML_FASE1_TESTES_OK");
-    retornar 0;
-    retornar 0;
     retornar 0;
 };
