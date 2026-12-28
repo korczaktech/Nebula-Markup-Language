@@ -26,6 +26,7 @@ importar nml_main(nml_graphics_superficie_criar);
 importar nml_main(nml_graphics_recurso_registrar);
 importar nml_main(nml_graphics_descartar);
 importar nml_main(nml_graphics_contar_diferencas);
+importar nml_main(nml_layout_buscar_id_por_texto);
 importar nml_integrated_runtime(NmlIntegratedFrameResult);
 importar nml_integrated_runtime(nml_integrated_frame);
 importar nsl_runtime(NslRuntimeStyleResult);
@@ -114,10 +115,26 @@ publico funcao principal() -> i32: {
         runtime_preparado.instance, evento_incremental.context, viewport,
         estilo_normal.text, primeiro_frame.graphics, falso
     );
-    se (nao frame_incremental.ok): { retornar 17; };
-    se (nml_graphics_contar_diferencas(
+    se (nao frame_incremental.ok): {
+        exibir_linha("FAIL: frame incremental rejeitado.");
+        retornar 17;
+    };
+    var elemento_com_texto_atualizado: u64 = nml_layout_buscar_id_por_texto(
+        frame_incremental.layout.root, "botao", "Salvo incremental"
+    );
+    exibir_linha("DIAG: elemento_com_texto_atualizado=" + texto_de_u64(elemento_com_texto_atualizado));
+    se (elemento_com_texto_atualizado != elemento_id): {
+        exibir_linha("FAIL: propriedade reativa nao chegou a caixa visual do botao.");
+        retornar 25;
+    };
+    var pixels_alterados_incremental: u64 = nml_graphics_contar_diferencas(
         primeiro_frame.graphics.surface, frame_incremental.graphics.surface
-    ) == 0): { retornar 18; };
+    );
+    exibir_linha("DIAG: pixels_alterados_incremental=" + texto_de_u64(pixels_alterados_incremental));
+    se (pixels_alterados_incremental == 0): {
+        exibir_linha("FAIL: layout recebeu o texto, mas o rasterizador incremental nao alterou pixels.");
+        retornar 18;
+    };
     var frame_estilo: NmlIntegratedFrameResult = nml_integrated_frame(
         runtime_preparado.instance, frame_incremental.reactive, viewport,
         estilo_pressionado.text, frame_incremental.graphics, verdadeiro
