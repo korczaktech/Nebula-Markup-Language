@@ -58,10 +58,11 @@ O hit testing percorre os filhos em ordem inversa de composição, retornando o 
 
 - `pointer_down` → `pressionar`;
 - `pointer_up` ou `click` → `clique`;
+- `pointer_move` → `mover`;
 - `tecla` → evento de teclado no elemento de destino informado;
 - `foco` e `desfoco` → transições de foco.
 
-A NML não lê hardware diretamente. O sistema hospedeiro ou os drivers do kernel fornecem os eventos já normalizados. A fila, o foco por processo, o ABI de polling e o adaptador NML estão implementados. O kernel inicializa o controlador PS/2 i8042, normaliza scancodes Set 1, acumula movimento relativo do mouse em coordenadas limitadas e publica PointerMove, PointerDown e PointerUp. USB HID, movimento contínuo do ponteiro, layout de teclado/Unicode e hotplug não fazem parte do suporte inicial.
+A NML não lê hardware diretamente. O sistema hospedeiro ou os drivers do kernel fornecem os eventos já normalizados. A fila, o foco por processo, o ABI de polling e o adaptador NML estão implementados. O kernel inicializa o controlador PS/2 i8042, normaliza scancodes Set 1, acumula movimento relativo do mouse em coordenadas limitadas e publica PointerMove, PointerDown e PointerUp. USB HID, multitouch, key-up, layout de teclado/Unicode e hotplug não fazem parte do suporte inicial.
 
 ## Backend ZenithOS
 
@@ -88,7 +89,11 @@ No backend C da Nebula, `graphics_info()` retorna uma lista com status, largura,
 
 O serviço aceita GOP RGB/BGR de 32 bits. GOP com bitmasks arbitrárias, aceleração GPU, múltiplas janelas, composição entre processos e gerenciamento de display hotplug permanecem fora deste contrato inicial.
 
-## Aplicação demonstrativa\n\nA aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot do ZenithOS também gera um ELF freestanding e o executa como processo de user space, com evento de teclado sintético para validar a atualização.\n\n## APIs NML
+## Aplicação demonstrativa
+
+A aplicação `source/zenith_demo.nbx` compila a fixture de interface, cria runtime e layout, rasteriza a janela no framebuffer, apresenta o primeiro frame, recebe um evento de teclado ou ponteiro, atualiza um Signal e apresenta o frame incremental. O documento visual correspondente está em `examples/zenith_demo.nml`. O CI compila a aplicação para C e verifica o bridge de syscalls no alvo x86_64 ZenithOS. O workflow de boot gera um ELF freestanding e o executa como processo de user space, com um evento de teclado sintético. A demo é finita: apresenta o frame inicial, processa uma interação, apresenta o frame reativo e termina para que o teste de boot possa verificar o resultado. A aplicação de produção pode manter o mesmo pipeline em um loop contínuo. O demo limita a tela a 1.048.576 pixels para respeitar o orçamento de memória do processo de teste; o motor NML mantém seu limite independente de até 16.777.216 pixels.
+
+## APIs NML
 
 - `nml_graphics_superficie_criar`
 - `nml_graphics_superficie_clonar`
@@ -114,7 +119,7 @@ O repositório ZenithOS tem testes host-side para o serviço de framebuffer e pa
 - NML: os testes de superfície, renderização, eventos e atualização incremental rodam no executor host. A validação da integração usa o ABI e os helpers nativos.
 - ZenithOS: os testes host-side exercitam o serviço de framebuffer, `GraphicsGetInfo` e `GraphicsPresent`.
 
-A compilação completa do kernel e o boot QEMU são necessários para validar a apresentação física fim a fim. O workflow gráfico isolado não substitui essa validação.
+A compilação completa do kernel e o boot QEMU validam a apresentação física fim a fim; o workflow gráfico isolado permanece como teste unitário do serviço e do ABI.
 
 ## Limites explícitos
 
