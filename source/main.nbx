@@ -1628,22 +1628,10 @@ funcao nml_validacao_buscar(nos: lista_NmlNode, nome: texto) -> NmlLookup: {
     retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrado);
 };
 
-funcao nml_import_alias_buscar(nome: texto, arquivo: texto) -> NmlLookup: {
-    var quantidade: u64 = 0;
-    var encontrado: NmlNode = nml_node_empty();
-    para (alias_atual em nml_import_aliases): {
-        se (alias_atual.name == nome e alias_atual.file == arquivo): {
-            quantidade = quantidade + 1;
-            encontrado = alias_atual;
-        };
-    };
-    retornar NmlLookup(found = quantidade > 0, matches = quantidade, node = encontrado);
-};
-
 funcao nml_validacao_membros(no: NmlNode) -> lista_NmlNode: {
     se (no.kind == "import_alias"): { retornar no.children; };
     se (no.kind == "element" e no.value == "importar"): {
-        var alias_modulo: NmlLookup = nml_import_alias_buscar(no.name, no.file);
+        var alias_modulo: NmlLookup = nml_validacao_buscar(nml_import_aliases, no.name);
         se (alias_modulo.found e alias_modulo.matches == 1): {
             retornar alias_modulo.node.children;
         };
@@ -1717,7 +1705,7 @@ funcao nml_validacao_referencia(
                             };
                         };
                         se (nao busca.found): {
-                            busca = nml_import_alias_buscar(segmento, no.file);
+                            busca = nml_validacao_buscar(nml_import_aliases, segmento);
                         };
                     };
                 };
