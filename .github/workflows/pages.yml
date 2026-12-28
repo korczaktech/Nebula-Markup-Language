@@ -19,10 +19,21 @@ jobs:
       - name: Baixar NML
         uses: actions/checkout@v4
 
-      - name: Instalar Nebula
+      - name: Construir Nebula em revisao fixa
+        shell: bash
         run: |
-          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p external/NebulaCompiler
+          git -C external/NebulaCompiler init
+          git -C external/NebulaCompiler remote add origin https://github.com/korczaktech/Nebula.git
+          git -C external/NebulaCompiler fetch --depth 1 origin 964659927c43cde1b3763342b61701e72dc70bf9
+          git -C external/NebulaCompiler checkout --detach FETCH_HEAD
+          cd external/NebulaCompiler
+          test -x build/nebula-stage2
+          build/nebula-stage2 check source/main.nbx
+          build/nebula-stage2 emit-c source/main.nbx -o "$RUNNER_TEMP/nebula.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/nebula.c" -o "$RUNNER_TEMP/nebula" -lm
+          chmod 0755 "$RUNNER_TEMP/nebula"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Validar gerador e documento
         run: |
