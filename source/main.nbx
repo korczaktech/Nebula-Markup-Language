@@ -366,6 +366,7 @@ funcao nml_lex_falhar(codigo: texto, mensagem: texto, linha: u64, coluna: u64) -
     se (nao nml_lex_falhou): {
         nml_lex_falhou = verdadeiro;
         nml_lex_diagnostico = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
+        nml_lex_diagnostico.phase = "lexico";
     };
 };
 
@@ -665,6 +666,7 @@ funcao nml_parser_falhar(codigo: texto, mensagem: texto) -> vazio: {
         var token: NmlToken = nml_parser_atual();
         nml_parser_falhou = verdadeiro;
         nml_parser_diagnostico = nml_diagnostic(codigo, "erro", mensagem, token.line, token.column);
+        nml_parser_diagnostico.phase = "sintatico";
     };
 };
 
@@ -1101,9 +1103,12 @@ funcao nml_validacao_adicionar(
     mensagem: texto,
     no: NmlNode
 ) -> vazio: {
-    nml_validacao_diagnosticos = nml_validacao_diagnosticos + [
-        nml_diagnostic(codigo, "erro", mensagem, no.line, no.column)
-    ];
+    var diagnostico_validacao: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, no.line, no.column);
+    diagnostico_validacao.phase = "semantico";
+    diagnostico_validacao.file = no.file;
+    diagnostico_validacao.end_line = no.end_line;
+    diagnostico_validacao.end_column = no.end_column;
+    nml_validacao_diagnosticos = nml_validacao_diagnosticos + [diagnostico_validacao];
 };
 
 funcao nml_validacao_coletar_nomes(no: NmlNode) -> vazio: {
@@ -1604,6 +1609,24 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
 };
 
 
+publico funcao nml_lexer_analisar(codigo: texto) -> NmlLexResult: {
+    var valido: booleano = nml_lexer_tokenizar(codigo);
+    retornar NmlLexResult(
+        ok = valido,
+        tokens = nml_lex_tokens,
+        diagnostic = nml_lex_diagnostico
+    );
+};
+
+publico funcao nml_parser_resultado(codigo: texto) -> NmlParseResult: {
+    var raiz: NmlNode = nml_parser_analisar(codigo);
+    retornar NmlParseResult(
+        ok = nao nml_parser_falhou,
+        root = raiz,
+        diagnostic = nml_parser_diagnostico
+    );
+};
+
 publico funcao nml_analisar_sintaxe(codigo: texto) -> NmlNode: {
     retornar nml_parser_analisar(codigo);
 };
@@ -1623,9 +1646,9 @@ publico funcao nml_documento_valido(codigo: texto) -> booleano: {
 };
 
 funcao nml_import_adicionar(codigo: texto, mensagem: texto) -> vazio: {
-    nml_import_diagnosticos = nml_import_diagnosticos + [
-        nml_diagnostic(codigo, "erro", mensagem, 1, 1)
-    ];
+    var diagnostico_importacao: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, 1, 1);
+    diagnostico_importacao.phase = "resolucao";
+    nml_import_diagnosticos = nml_import_diagnosticos + [diagnostico_importacao];
 };
 
 funcao nml_import_propriedade(bloco: NmlNode, nome: texto) -> NmlLookup: {
