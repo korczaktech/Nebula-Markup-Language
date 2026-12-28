@@ -127,3 +127,6 @@ Entregas em módulos Nebula separados:
 - `examples/site_web.nml`: exemplo de documento preparado para GitHub Pages.
 
 A documentação completa está em [Biblioteca padrão e web](Biblioteca-Padrao-e-Web-NML.md). O workflow manual [pages.yml](.github/workflows/pages.yml) gera e publica o exemplo no GitHub Pages após habilitar a fonte **GitHub Actions** em Settings → Pages. O conversor exige `importar(web): { biblioteca: "nml.web"; };` e uma declaração `conversao(... destino: "html" ...)`. Expressões e recursos sem equivalência estática são rejeitados; o renderer nativo não chama o conversor.
+
+
+Integração com sistema operacional freestanding: [ZenithOS](docs/ZENITHOS-FREESTANDING.md).
