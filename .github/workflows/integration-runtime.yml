@@ -1,0 +1,53 @@
+name: NML - Runtime integrado Nebula + NML + NSL
+
+on:
+  push:
+    paths:
+      - "source/**"
+      - "examples/integrated/**"
+      - ".github/workflows/integration-runtime.yml"
+  pull_request:
+    paths:
+      - "source/**"
+      - "examples/integrated/**"
+      - ".github/workflows/integration-runtime.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integrated-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout Nebula
+        uses: actions/checkout@v4
+        with:
+          repository: korczaktech/Nebula
+          path: external/Nebula
+      - name: Checkout NSL
+        uses: actions/checkout@v4
+        with:
+          repository: korczaktech/Nebula-Stylish-Language
+          path: external/NSL
+      - name: Instalar Nebula
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/korczaktech/Nebula/main/scripts/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Disponibilizar módulos NSL para o compilador de módulos Nebula
+        run: cp external/NSL/source/*.nbx source/
+      - name: Validar módulos de runtime
+        run: |
+          nebula check source/nsl_runtime.nbx
+          nebula check source/nml_integrated_runtime.nbx
+          nebula check source/integrated_demo.nbx
+      - name: Compilar aplicação integrada como executável único
+        run: |
+          mkdir -p build
+          nebula emit-c source/integrated_demo.nbx -o build/integrated_demo.c
+          cc -std=c11 -O2 build/integrated_demo.c -o build/integrated_demo -lm
+      - name: Executar teste ponta a ponta de runtime, eventos, Signals e estilos dinâmicos
+        run: |
+          ./build/integrated_demo | tee /tmp/integrated-runtime.log
+          grep -q '^NML-INTEGRATED-RUNTIME-PASS$' /tmp/integrated-runtime.log
