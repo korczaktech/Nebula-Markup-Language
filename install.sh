@@ -37,7 +37,7 @@ case "${1:-}" in
   nsl) shift; exec "$NML_HOME/bin/nsl" "$@" ;;
   uninstall)
     rm -rf "$NML_HOME"
-    rm -f -- "$0" "${NML_BIN_DIR:-$HOME/.local/bin}/nsl"
+    rm -f -- "$0" "@BIN_DIR@/nsl"
     echo "[NML] desinstalação concluída."
     exit 0
     ;;
@@ -59,7 +59,7 @@ case "${1:-}" in
 esac
 exec "$NML_HOME/bin/nml" "$@"
 LAUNCHER
-sed -i "s|@INSTALL_DIR@|$DEST|g" "$BIN_DIR/nml"
+sed -i -e "s|@INSTALL_DIR@|$DEST|g" -e "s|@BIN_DIR@|$BIN_DIR|g" "$BIN_DIR/nml"
 chmod 0755 "$BIN_DIR/nml"
 ln -sf "$DEST/bin/nsl" "$BIN_DIR/nsl"
 echo "[NML] NML e NSL instaladas em $DEST"
