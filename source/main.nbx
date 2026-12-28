@@ -5518,6 +5518,7 @@ publico funcao nml_graphics_backend_entrada_zenithos(
     se (tipo == 4): { kind = "foco"; };
     se (tipo == 5): { kind = "desfoco"; };
     se (tipo == 6): { kind = "tecla"; };
+    se (tipo == 7): { kind = "pointer_move"; };
     se (kind == ""): {
         retornar NmlGraphicsInputResult(ok = falso,
             target_element_id = elemento_focado, event_kind = kind, context = reatividade,
@@ -5543,7 +5544,7 @@ publico funcao nml_graphics_entrada_processar(
     var alvo: u64 = entrada.element_id;
     var evento: texto = entrada.kind;
     se (entrada.kind == "pointer_down" ou entrada.kind == "pointer_up" ou
-        entrada.kind == "click"): {
+        entrada.kind == "pointer_move" ou entrada.kind == "click"): {
         var hit: NmlGraphicsHitResult = nml_graphics_hit_test(
             layout, contexto, entrada.x, entrada.y
         );
@@ -5554,8 +5555,9 @@ publico funcao nml_graphics_entrada_processar(
         alvo = hit.element_id;
         se (entrada.kind == "pointer_down"): { evento = "pressionar"; };
         se (entrada.kind == "pointer_up" ou entrada.kind == "click"): { evento = "clique"; };
+        se (entrada.kind == "pointer_move"): { evento = "mover"; };
     };
-    se (evento != "pressionar" e evento != "clique" e
+    se (evento != "pressionar" e evento != "clique" e evento != "mover" e
         evento != "tecla" e evento != "foco" e evento != "desfoco"): {
         retornar NmlGraphicsInputResult(ok = falso, target_element_id = alvo, event_kind = evento,
             context = reatividade,
