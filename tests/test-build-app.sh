@@ -30,7 +30,12 @@ assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
 mkdir -p "$TMP/project"
-{ printf 'importar("components.nml");\\n'; cat "$ROOT/tests/integration/fixtures/cli.nml"; } > "$TMP/project/app.nml"
+{
+  cat <<'IMPORT'
+importar("components.nml");
+IMPORT
+  cat "$ROOT/tests/integration/fixtures/cli.nml"
+} > "$TMP/project/app.nml"
 cat > "$TMP/project/components.nml" <<'NML'
 nml raiz(componentes): {
     texto(exportado): "Modulo importado";
