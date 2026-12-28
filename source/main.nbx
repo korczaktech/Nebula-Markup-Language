@@ -1839,11 +1839,11 @@ funcao principal() -> i32: {
         retornar 6;
     };
 
-    var documento_escopos_irmãos: texto = "nml raiz(t): {" +
+    var documento_escopos_irmaos: texto = "nml raiz(t): {" +
         "painel(a): { texto(nome): \"A\"; };" +
         "painel(b): { texto(nome): \"B\"; };" +
         "};";
-    se (nao nml_documento_valido(documento_escopos_irmãos)): {
+    se (nao nml_documento_valido(documento_escopos_irmaos)): {
         exibir_linha("FALHA: identificadores locais em escopos diferentes.");
         retornar 7;
     };
