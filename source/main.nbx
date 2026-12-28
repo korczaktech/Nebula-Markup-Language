@@ -438,7 +438,9 @@ funcao nml_lex_simbolo() -> vazio: {
 publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
     exibir_linha("LEXER_INICIO");
     nml_lex_codigo = codigo;
+    exibir_linha("LEXER_ANTES_TAMANHO");
     nml_lex_total = nml_tamanho_bytes(codigo);
+    exibir_linha("LEXER_DEPOIS_TAMANHO");
     nml_lex_posicao = 0;
     nml_lex_linha = 1;
     nml_lex_coluna = 1;
