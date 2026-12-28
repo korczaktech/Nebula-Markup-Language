@@ -2504,7 +2504,9 @@ funcao principal() -> i32: {
         se (nao resultado_exemplo.ok): {
             exibir_linha("FALHA: exemplo normativo " + caminho_exemplo);
             para (diagnostico_exemplo em resultado_exemplo.diagnostics): {
-                exibir_linha(diagnostico_exemplo.code + ": " + diagnostico_exemplo.message);
+                exibir_linha(diagnostico_exemplo.code + ": " + diagnostico_exemplo.message +
+                    " linha " + texto_de_u64(diagnostico_exemplo.line) +
+                    " coluna " + texto_de_u64(diagnostico_exemplo.column));
             };
             retornar 49;
         };
