@@ -100,7 +100,7 @@ Para o ZenithOS, a API nml_zenithos_renderizar_arquivo carrega um documento NML 
 - [Aplicação Nebula que executa a NML no ZenithOS](source/zenith_demo.nbx)
 - [Documento de interface da demonstração](examples/zenith_demo.nml)
 
-O workflow do ZenithOS compila essa aplicação com o compilador Nebula, gera um ELF freestanding, incorpora o executável ao kernel e o executa como processo de user space. A aplicação apresenta um frame, recebe uma interação de teclado ou clique, verifica a alteração do Signal, redesenha a região invalidada e apresenta o frame atualizado.
+O workflow do ZenithOS compila essa aplicação com o compilador Nebula, gera um ELF freestanding, incorpora o executável ao kernel e o executa como processo de user space. A demonstração atual valida a apresentação de um frame estático no framebuffer. A integração de eventos, Signals e estados dinâmicos é exercitada separadamente em `source/integrated_demo.nbx` sobre a superfície CPU; a captura de entrada e o event loop do ZenithOS ainda precisam ser conectados a esse ciclo.
 
 O renderer, parser, IR, layout e reatividade continuam implementados em Nebula. O pequeno runtime C do executável é somente uma camada freestanding de ABI/memória para o código C gerado pelo compilador; não é um renderer nem um backend C da linguagem NML.
 
