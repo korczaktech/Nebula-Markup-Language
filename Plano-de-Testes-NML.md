@@ -149,3 +149,5 @@ O workflow instala Nebula pelo instalador oficial e compila o executor de testes
 Os testes também verificam esquemas fechados (propriedade desconhecida como erro) e extensíveis (propriedade desconhecida como aviso sem invalidar o documento).
 
 A suíte também valida tipos de propriedades registrados pelo esquema do elemento, rejeitando valores incompatíveis com o contrato do hospedeiro.
+
+A suíte também verifica o modo de esquema fechado (elemento não registrado como erro) e o modo extensível (elementos customizados aceitos).
