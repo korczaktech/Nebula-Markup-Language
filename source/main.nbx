@@ -3085,7 +3085,7 @@ publico funcao nml_layout_no_vazio() -> NmlLayoutNode: {
         min_width = "0dp", max_width = "maximo",
         min_height = "0dp", max_height = "maximo",
         margin = "0dp", padding = "0dp", spacing = "0dp",
-        direction = "vertical", alignment = "inicio",
+        direction = "vertical", alignment = "",
         distribution = "", aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
     );
 };
@@ -4627,7 +4627,7 @@ funcao principal() -> i32: {
         min_height = "0dp", max_height = "maximo",
         margin = "0dp", padding = "0dp", spacing = "0dp",
         direction = "vertical", alignment = "inicio",
-        distribution = "inicio", children = []
+        distribution = "inicio", aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
     );
     var layout_tag_rejeitada: NmlLayoutResult = nml_layout_calcular(
         layout_tag_invalida, viewport_layout
