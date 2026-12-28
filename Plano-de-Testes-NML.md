@@ -149,8 +149,7 @@ GFX-017 erros de syscall são preservados no resultado de apresentação NML.
 GFX-018 polling de eventos do ZenithOS converte PointerDown/Up, PointerMove, KeyDown, Focus, Blur e TextInput para eventos NML.
 GFX-019 fila vazia é tratada como ausência de evento, sem bloquear a aplicação; falhas de host geram diagnóstico.
 GFX-020 superfície 320×200 e frame direto preservam 64.000 pixels sem concatenação quadrática.
-GFX-021 movimento relativo do mouse gera PointerMove com coordenadas limitadas; o adaptador NML preserva o tipo `mover` e o hit testing resolve o elemento sob a nova posição.
-GFX-021 evento PointerMove executa hit testing e é encaminhado como evento reativo mover.
+GFX-021 movimento relativo do mouse gera PointerMove com coordenadas limitadas; o adaptador NML preserva o tipo `mover`, executa hit testing e encaminha o evento ao runtime reativo.
 
 ### ZenithOS framebuffer ABI
 ZEN-001 inicializa o serviço a partir de BootInfo.framebuffer válido.
