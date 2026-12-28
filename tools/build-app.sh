@@ -114,13 +114,13 @@ else
   mkdir -p "$tmp/package"
   cp "$app" "$tmp/package/$app_entry"
   printf '%s\n' "$app_entry" >> "$tmp/application-files.txt"
+  copy_project_file "$style_input" visual
   "$NSL_BIN" dependencies "$style_input" > "$tmp/dependencies.txt"
   mapfile -t dependency_paths < <(sed -n 's/^NSL-DEPENDENCY|//p' "$tmp/dependencies.txt")
   for source in "${dependency_paths[@]}"; do
     [[ "$source" == /* ]] || source="$project_root/$source"
     copy_project_file "$source" module
   done
-  copy_project_file "$style_input" visual
   nsl_entry="$(realpath --relative-to="$project_root" "$style_input")"
   project_entry=""
 fi
