@@ -153,3 +153,21 @@ Nesta versão, o parser é fail-fast: registra o primeiro erro sintático fatal 
 ## 11. Severidade e segurança
 
 Erros impedem execução ou geração de artefatos. Avisos permitem continuar. Modo estrito pode elevar avisos selecionados a erros sem alterar seus códigos. Diagnósticos não incluem segredos, tokens ou conteúdo sensível.
+
+
+## Reatividade e eventos
+
+| Código | Significado |
+|---|---|
+| NML-SIG-001 | Contexto reativo exige instância de runtime preparada. |
+| NML-SIG-002 | Signal inexistente, inativo ou com identidade/nome inválidos. |
+| NML-SIG-003 | Propriedade observada ou dependência inválida, inexistente ou duplicada. |
+| NML-SIG-004 | Dependência circular entre Signals. |
+| NML-SIG-005 | Mutação bloqueada em contexto somente leitura. |
+| NML-SIG-006 | Operação sobre contexto reativo encerrado. |
+| NML-EVT-001 | Evento inválido ou fila de eventos acima do limite. |
+| NML-EVT-002 | Handler inválido ou associado a elemento indisponível. |
+| NML-EVT-003 | Ação ou Signal de destino inválido no handler. |
+| NML-EVT-004 | Tentativa de processar eventos em contexto encerrado. |
+
+Os diagnósticos de reatividade pertencem à fase `reactivity`. O código de evento identifica a operação rejeitada; a mensagem descreve o contexto específico.
