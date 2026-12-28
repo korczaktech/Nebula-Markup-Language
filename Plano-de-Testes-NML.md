@@ -78,12 +78,17 @@ Critério: todos os exemplos normativos são analisados e validados; testes nega
 ## 4. Fase 2 — Motor nativo
 
 ### IR e runtime
-RUN-001 IR preserva hierarquia e ordem.
-RUN-002 escopos são criados e descartados.
-RUN-003 componente expande com parâmetros.
-RUN-004 componente recursivo é rejeitado.
-RUN-005 condicional reage à mudança de dependência.
-RUN-006 coleção vazia, unitária e múltipla.
+RUN-001 conversão AST → IR preserva hierarquia e ordem.
+RUN-002 IDs determinísticos em pré-ordem, sem duplicidade, com parent_id correto.
+RUN-003 arquivo, localização, intervalos, valores e tipos declarado/inferido são preservados.
+RUN-004 validador rejeita raiz inválida, tipo de nó desconhecido, forma inválida e relações pai-filho inconsistentes.
+RUN-005 consultas encontram nós por ID e propriedades por nome.
+RUN-006 resultados semanticamente inválidos não geram IR.
+RUN-007 instâncias são criadas com contextos independentes.
+RUN-008 ciclo de vida created → prepared → disposed e bloqueio de consultas fora de prepared.
+RUN-009 descartar uma instância não altera outra instância.
+
+A suíte automatizada atual executa RUN-001 a RUN-009. Expansão de componentes, condicionais reativos e reconciliação de coleções permanecem para as etapas correspondentes da Fase 2.
 
 ### Signals
 SIG-001 leitura registra dependência.
