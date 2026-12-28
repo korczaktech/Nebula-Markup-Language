@@ -11,6 +11,8 @@ bash "$ROOT/tools/build-app.sh" \
   cartao "$TMP/demo.nmlapp" - 800 600 paisagem 1000
 tar -tzf "$TMP/demo.nmlapp" > "$TMP/contents"
 grep -Fq './app.nml' "$TMP/contents"
+grep -Fq './components.nml' "$TMP/contents"
+grep -Fq './assets/logo.svg' "$TMP/contents"
 grep -Fq './app.nslir' "$TMP/contents"
 grep -Fq './app.nsl' "$TMP/contents"
 grep -Fq './base.nsl' "$TMP/contents"
@@ -60,6 +62,8 @@ if grep -q '|importar|' "$TMP/project/elements.txt"; then
   exit 1
 fi
 cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
+mkdir -p "$TMP/project/assets"
+cp "$ROOT/tests/integration/fixtures/assets/logo.svg" "$TMP/project/assets/logo.svg"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
     regra(titulo-principal, @texto.titulo): {
@@ -97,6 +101,7 @@ assert set(manifest["nml_files"]) == {"app.nml", "components.nml"}
 assert manifest["project_manifest"] == "project.nsl"
 assert set(manifest["visual_files"]) == {"theme.nsl", "alt.nsl", "rules.nsl"}
 assert manifest["style_ir_version"] == 2
+assert manifest["resources"] == ["assets/logo.svg"]
 assert manifest["styled_elements"] == 1
 PY
 grep -Fq '#3157D5' "$TMP/manifest-unpacked/app.nslir"
