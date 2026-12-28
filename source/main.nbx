@@ -7757,6 +7757,14 @@ funcao principal() -> i32: {
             element_id = 0, payload = "FEITO"
         )
     );
+    var demo_poll_host: NmlGraphicsInputResult = nml_graphics_backend_entrada_zenithos(
+        demo_layout, demo_render.context, demo_entrada.context, demo_botao.id
+    );
+    se (demo_poll_host.ok ou
+        demo_poll_host.diagnostics[0].code != "NML-GFX-019"): {
+        exibir_linha("FALHA: polling de entrada deve rejeitar hosts fora do ZenithOS.");
+        retornar 188;
+    };
     var demo_estado_atualizado: NmlReactiveResult = nml_reactive_atualizar(
         demo_entrada.context
     );
