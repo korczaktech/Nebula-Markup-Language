@@ -5651,6 +5651,9 @@ funcao principal() -> i32: {
     );
     se (nao documento_todas_propriedades_layout.ok): {
         exibir_linha("FALHA: documento de propriedades visuais foi rejeitado.");
+        para (diagnostico_propriedade_layout em documento_todas_propriedades_layout.diagnostics): {
+            exibir_linha(diagnostico_propriedade_layout.code + ": " + diagnostico_propriedade_layout.message);
+        };
         retornar 134;
     };
     var ir_todas_propriedades_layout: NmlIRDocument = nml_ir_compilar_resultado(
