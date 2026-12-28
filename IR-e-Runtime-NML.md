@@ -13,12 +13,13 @@ Cada NmlIRNode contém:
 - id: identidade numérica determinística, iniciada em 1;
 - parent_id: identidade do nó pai, ou zero na raiz;
 - kind: categoria do nó preservada da AST;
+- opcode: operação normalizada da IR, distinta da categoria sintática de origem;
 - name, value, declared_type e inferred_type;
 - source_file, line, column, end_line e end_column;
 - start e finish, intervalos de origem em bytes;
 - children, lista ordenada de nós filhos.
 
-A conversão percorre a AST em pré-ordem. IDs são sequenciais e determinísticos para uma mesma AST. A ordem dos filhos é preservada. Nenhum campo depende de DOM, HTML, CSS, janela ou API de uma plataforma.
+A conversão percorre a AST em pré-ordem. IDs são sequenciais e determinísticos para uma mesma AST. A ordem dos filhos é preservada. Cada categoria recebe um opcode próprio: document_root, create_element, set_property, document_metadata, child_scope, object_value, list_value, constant, symbol_value, resolve_reference, evaluate_expression, instruction_block, binary_operation, unary_operation, identifier_value, member_access, registered_call, grouped_expression, conditional_block, else_branch ou iterate_collection. O validador confirma a correspondência entre kind e opcode. Nenhum campo depende de DOM, HTML, CSS, janela ou API de uma plataforma.
 
 ## Conversão e validação
 
