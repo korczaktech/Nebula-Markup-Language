@@ -1630,6 +1630,12 @@ funcao nml_validacao_buscar(nos: lista_NmlNode, nome: texto) -> NmlLookup: {
 
 funcao nml_validacao_membros(no: NmlNode) -> lista_NmlNode: {
     se (no.kind == "import_alias"): { retornar no.children; };
+    se (no.kind == "element" e no.value == "importar"): {
+        var alias_modulo: NmlLookup = nml_validacao_buscar(nml_import_aliases, no.name);
+        se (alias_modulo.found e alias_modulo.matches == 1): {
+            retornar alias_modulo.node.children;
+        };
+    };
     se (no.kind == "block" ou no.kind == "object" ou no.kind == "scope"): {
         retornar no.children;
     };
