@@ -698,7 +698,8 @@ funcao nml_parser_esperar(valor: texto) -> NmlToken: {
 };
 
 funcao nml_parser_nome_esperado() -> texto: {
-    se (nml_parser_atual().kind == "identificador" ou nml_parser_proximo().value == ":"): {
+    se (nml_parser_atual().kind == "identificador" ou
+        (nml_parser_atual().kind == "palavra" e nml_parser_proximo().value == ":")): {
         retornar nml_parser_avancar().value;
     };
     nml_parser_falhar("NML-SYN-003", "Identificador esperado.");
