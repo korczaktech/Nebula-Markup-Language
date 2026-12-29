@@ -1,0 +1,688 @@
+// Modulo reactive da implementacao NML.
+importar ast(nml_diagnostic);
+importar ast(NmlDiagnostic);
+importar ir(NmlRuntimeInstance);
+
+publico estrutura NmlReactiveSignal: {
+    id: u64,
+    name: texto,
+    value: texto,
+    version: u64,
+    lifecycle: texto;
+};
+
+publico estrutura NmlReactiveDependency: {
+    source_signal_id: u64,
+    target_signal_id: u64,
+    target_element_id: u64,
+    property_name: texto,
+    lifecycle: texto;
+};
+
+publico estrutura NmlReactiveProperty: {
+    element_id: u64,
+    name: texto,
+    value: texto,
+    pending_value: texto,
+    version: u64,
+    dirty: booleano;
+};
+
+publico estrutura NmlReactiveHandler: {
+    element_id: u64,
+    event_name: texto,
+    action: texto,
+    signal_id: u64,
+    value: texto,
+    lifecycle: texto;
+};
+
+publico estrutura NmlReactiveEvent: {
+    sequence: u64,
+    element_id: u64,
+    event_name: texto,
+    payload: texto,
+    lifecycle: texto;
+};
+
+publico estrutura NmlReactiveContext: {
+    context_id: texto,
+    generation: u64,
+    lifecycle: texto,
+    read_only: booleano,
+    runtime_elements: lista_NmlRuntimeElement,
+    signals: lista_NmlReactiveSignal,
+    dependencies: lista_NmlReactiveDependency,
+    properties: lista_NmlReactiveProperty,
+    handlers: lista_NmlReactiveHandler,
+    events: lista_NmlReactiveEvent,
+    dirty_signals: lista_texto,
+    dirty_elements: lista_texto,
+    updated_elements: lista_texto,
+    processed_events: u64;
+};
+
+publico estrutura NmlReactiveSignalLookup: {
+    found: booleano,
+    signal: NmlReactiveSignal;
+};
+publico estrutura NmlReactiveReadResult: {
+    ok: booleano,
+    value: texto,
+    version: u64,
+    context: NmlReactiveContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+
+publico estrutura NmlReactivePropertyLookup: {
+    found: booleano,
+    property: NmlReactiveProperty;
+};
+
+publico estrutura NmlReactiveResult: {
+    ok: booleano,
+    context: NmlReactiveContext,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico funcao nml_reactive_contexto_vazio() -> NmlReactiveContext: {
+    retornar NmlReactiveContext(
+        context_id = "", generation = 0, lifecycle = "invalid", read_only = falso,
+        runtime_elements = [], signals = [], dependencies = [], properties = [],
+        handlers = [], events = [], dirty_signals = [], dirty_elements = [],
+        updated_elements = [], processed_events = 0
+    );
+};
+
+publico funcao nml_reactive_diagnostico(codigo: texto, mensagem: texto) -> NmlDiagnostic: {
+    var diagnostico: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, 1, 1);
+    diagnostico.phase = "reactivity";
+    retornar diagnostico;
+};
+
+
+publico funcao nml_reactive_contar_textos(valores: lista_texto) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_reactive_contar_eventos(valores: lista_NmlReactiveEvent) -> u64: {
+    var total: u64 = 0;
+    para (evento em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_reactive_contem(valores: lista_texto, valor: texto) -> booleano: {
+    para (item em valores): {
+        se (item == valor): { retornar verdadeiro; };
+    };
+    retornar falso;
+};
+publico funcao nml_reactive_remover_texto(valores: lista_texto, valor: texto) -> lista_texto: {
+    var resultado: lista_texto = [];
+    para (item em valores): {
+        se (item != valor): { resultado = resultado + [item]; };
+    };
+    retornar resultado;
+};
+
+publico funcao nml_reactive_tem_elemento(elementos: lista_NmlRuntimeElement, id: u64) -> booleano: {
+    para (elemento em elementos): {
+        se (elemento.id == id e elemento.lifecycle == "prepared"): { retornar verdadeiro; };
+    };
+    retornar falso;
+};
+
+publico funcao nml_reactive_buscar_sinal(
+    contexto: NmlReactiveContext,
+    id: u64
+) -> NmlReactiveSignalLookup: {
+    para (sinal em contexto.signals): {
+        se (sinal.id == id): {
+            retornar NmlReactiveSignalLookup(found = verdadeiro, signal = sinal);
+        };
+    };
+    retornar NmlReactiveSignalLookup(
+        found = falso,
+        signal = NmlReactiveSignal(id = 0, name = "", value = "", version = 0, lifecycle = "invalid")
+    );
+};
+
+publico funcao nml_reactive_buscar_propriedade(
+    contexto: NmlReactiveContext,
+    elemento_id: u64,
+    nome: texto
+) -> NmlReactivePropertyLookup: {
+    para (propriedade em contexto.properties): {
+        se (propriedade.element_id == elemento_id e propriedade.name == nome): {
+            retornar NmlReactivePropertyLookup(found = verdadeiro, property = propriedade);
+        };
+    };
+    retornar NmlReactivePropertyLookup(
+        found = falso,
+        property = NmlReactiveProperty(
+            element_id = 0, name = "", value = "", pending_value = "",
+            version = 0, dirty = falso
+        )
+    );
+};
+
+publico funcao nml_reactive_sinal_substituir(
+    contexto: NmlReactiveContext,
+    atualizado: NmlReactiveSignal
+) -> NmlReactiveContext: {
+    var resultado: NmlReactiveContext = contexto;
+    var sinais: lista_NmlReactiveSignal = [];
+    para (sinal em contexto.signals): {
+        se (sinal.id == atualizado.id): {
+            sinais = sinais + [atualizado];
+        }; senao: {
+            sinais = sinais + [sinal];
+        };
+    };
+    resultado.signals = sinais;
+    retornar resultado;
+};
+
+publico funcao nml_reactive_propriedade_substituir(
+    contexto: NmlReactiveContext,
+    atualizada: NmlReactiveProperty
+) -> NmlReactiveContext: {
+    var resultado: NmlReactiveContext = contexto;
+    var propriedades: lista_NmlReactiveProperty = [];
+    para (propriedade em contexto.properties): {
+        se (propriedade.element_id == atualizada.element_id e propriedade.name == atualizada.name): {
+            propriedades = propriedades + [atualizada];
+        }; senao: {
+            propriedades = propriedades + [propriedade];
+        };
+    };
+    resultado.properties = propriedades;
+    retornar resultado;
+};
+
+publico funcao nml_reactive_contexto_criar(instancia: NmlRuntimeInstance) -> NmlReactiveResult: {
+    se (instancia.lifecycle != "prepared"): {
+        retornar NmlReactiveResult(
+            ok = falso, context = nml_reactive_contexto_vazio(),
+            diagnostics = [nml_reactive_diagnostico(
+                "NML-SIG-001", "Signals exigem uma instancia de runtime preparada."
+            )]
+        );
+    };
+    retornar NmlReactiveResult(
+        ok = verdadeiro,
+        context = NmlReactiveContext(
+            context_id = instancia.context_id, generation = 1, lifecycle = "active",
+            read_only = falso, runtime_elements = instancia.elements,
+            signals = [], dependencies = [], properties = [], handlers = [], events = [],
+            dirty_signals = [], dirty_elements = [], updated_elements = [], processed_events = 0
+        ),
+        diagnostics = []
+    );
+};
+
+publico funcao nml_reactive_sinal_criar(
+    contexto: NmlReactiveContext,
+    id: u64,
+    nome: texto,
+    valor_inicial: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Contexto reativo nao esta ativo.")]);
+    };
+    se (contexto.read_only): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-005", "Contexto somente leitura nao permite criar Signals.")]);
+    };
+    se (id == 0 ou nome == "" ou nml_reactive_buscar_sinal(contexto, id).found): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal exige ID unico e nome nao vazio.")]);
+    };
+    para (existente em contexto.signals): {
+        se (existente.name == nome e existente.lifecycle == "active"): {
+            retornar NmlReactiveResult(ok = falso, context = contexto,
+                diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Nome de Signal duplicado.")]);
+        };
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    atualizado.signals = atualizado.signals + [NmlReactiveSignal(
+        id = id, name = nome, value = valor_inicial, version = 1, lifecycle = "active"
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_propriedade_registrar(
+    contexto: NmlReactiveContext,
+    elemento_id: u64,
+    nome: texto,
+    valor_inicial: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active" ou contexto.read_only ou
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Propriedade exige elemento ativo no runtime.")]);
+    };
+    se (nome == "" ou nml_reactive_buscar_propriedade(contexto, elemento_id, nome).found): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Propriedade reativa exige nome unico e nao vazio.")]);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    atualizado.properties = atualizado.properties + [NmlReactiveProperty(
+        element_id = elemento_id, name = nome, value = valor_inicial,
+        pending_value = valor_inicial, version = 1, dirty = falso
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_caminho_existe(
+    dependencias: lista_NmlReactiveDependency,
+    origem: u64,
+    destino: u64,
+    visitados: lista_texto,
+    profundidade: u64
+) -> booleano: {
+    se (origem == destino): { retornar verdadeiro; };
+    se (profundidade > 512): { retornar falso; };
+    var chave: texto = nml_texto_de_u64(origem);
+    se (nml_reactive_contem(visitados, chave)): { retornar falso; };
+    var novos_visitados: lista_texto = visitados + [chave];
+    para (dependencia em dependencias): {
+        se (dependencia.lifecycle == "active" e dependencia.source_signal_id == origem e
+            dependencia.target_signal_id != 0): {
+            se (nml_reactive_caminho_existe(
+                dependencias, dependencia.target_signal_id, destino,
+                novos_visitados, profundidade + 1
+            )): { retornar verdadeiro; };
+        };
+    };
+    retornar falso;
+};
+
+publico funcao nml_reactive_dependencia_adicionar(
+    contexto: NmlReactiveContext,
+    sinal_origem: u64,
+    sinal_destino: u64,
+    elemento_destino: u64,
+    propriedade_destino: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active" ou contexto.read_only): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-005", "Contexto nao permite alterar dependencias.")]);
+    };
+    se (nao nml_reactive_buscar_sinal(contexto, sinal_origem).found): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Signal de origem inexistente.")]);
+    };
+    se ((sinal_destino == 0 e (elemento_destino == 0 ou propriedade_destino == "")) ou
+        (sinal_destino != 0 e (elemento_destino != 0 ou propriedade_destino != ""))): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Dependencia deve apontar para outro Signal ou para uma propriedade.")]);
+    };
+    se (sinal_destino != 0): {
+        se (nao nml_reactive_buscar_sinal(contexto, sinal_destino).found): {
+            retornar NmlReactiveResult(ok = falso, context = contexto,
+                diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Signal de destino inexistente.")]);
+        };
+        se (nml_reactive_caminho_existe(
+            contexto.dependencies, sinal_destino, sinal_origem, [], 0
+        )): {
+            retornar NmlReactiveResult(ok = falso, context = contexto,
+                diagnostics = [nml_reactive_diagnostico("NML-SIG-004", "Dependencia circular entre Signals foi rejeitada.")]);
+        };
+    }; senao: {
+        se (nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_destino) ou
+            nao nml_reactive_buscar_propriedade(contexto, elemento_destino, propriedade_destino).found): {
+            retornar NmlReactiveResult(ok = falso, context = contexto,
+                diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Propriedade de destino nao foi registrada.")]);
+        };
+    };
+    para (existente em contexto.dependencies): {
+        se (existente.lifecycle == "active" e existente.source_signal_id == sinal_origem e
+            existente.target_signal_id == sinal_destino e
+            existente.target_element_id == elemento_destino e
+            existente.property_name == propriedade_destino): {
+            retornar NmlReactiveResult(ok = falso, context = contexto,
+                diagnostics = [nml_reactive_diagnostico("NML-SIG-003", "Dependencia duplicada.")]);
+        };
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    atualizado.dependencies = atualizado.dependencies + [NmlReactiveDependency(
+        source_signal_id = sinal_origem, target_signal_id = sinal_destino,
+        target_element_id = elemento_destino, property_name = propriedade_destino,
+        lifecycle = "active"
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_propagar(
+    contexto: NmlReactiveContext,
+    sinal_origem: u64,
+    valor: texto,
+    profundidade: u64
+) -> NmlReactiveContext: {
+    se (profundidade > 512): { retornar contexto; };
+    var atualizado: NmlReactiveContext = contexto;
+    para (dependencia em contexto.dependencies): {
+        se (dependencia.lifecycle == "active" e dependencia.source_signal_id == sinal_origem): {
+            se (dependencia.target_signal_id != 0): {
+                var busca_sinal: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
+                    atualizado, dependencia.target_signal_id
+                );
+                se (busca_sinal.found e busca_sinal.signal.value != valor e
+                    busca_sinal.signal.lifecycle == "active"): {
+                    var sinal_alterado: NmlReactiveSignal = busca_sinal.signal;
+                    sinal_alterado.value = valor;
+                    sinal_alterado.version = sinal_alterado.version + 1;
+                    atualizado = nml_reactive_sinal_substituir(atualizado, sinal_alterado);
+                    var chave_sinal: texto = nml_texto_de_u64(sinal_alterado.id);
+                    se (nao nml_reactive_contem(atualizado.dirty_signals, chave_sinal)): {
+                        atualizado.dirty_signals = atualizado.dirty_signals + [chave_sinal];
+                    };
+                    atualizado = nml_reactive_propagar(
+                        atualizado, sinal_alterado.id, valor, profundidade + 1
+                    );
+                };
+            }; senao: {
+                var busca_propriedade: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+                    atualizado, dependencia.target_element_id, dependencia.property_name
+                );
+                se (busca_propriedade.found): {
+                    var propriedade_alterada: NmlReactiveProperty = busca_propriedade.property;
+                    se (propriedade_alterada.pending_value != valor): {
+                        propriedade_alterada.pending_value = valor;
+                        propriedade_alterada.dirty = valor != propriedade_alterada.value;
+                        atualizado = nml_reactive_propriedade_substituir(
+                            atualizado, propriedade_alterada
+                        );
+                        var chave_elemento: texto = nml_texto_de_u64(propriedade_alterada.element_id);
+                        se (propriedade_alterada.dirty): {
+                            se (nao nml_reactive_contem(atualizado.dirty_elements, chave_elemento)): {
+                                atualizado.dirty_elements = atualizado.dirty_elements + [chave_elemento];
+                            };
+                        }; senao: {
+                            atualizado.dirty_elements = nml_reactive_remover_texto(
+                                atualizado.dirty_elements, chave_elemento
+                            );
+                        };
+                    };
+                };
+            };
+        };
+    };
+    retornar atualizado;
+};
+
+publico funcao nml_reactive_sinal_ler(
+    contexto: NmlReactiveContext,
+    id: u64,
+    elemento_observador: u64,
+    propriedade_observada: texto
+) -> NmlReactiveReadResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Leitura exige contexto reativo ativo.")]
+        );
+    };
+    var busca: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(contexto, id);
+    se (nao busca.found ou busca.signal.lifecycle != "active"): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal inexistente ou inativo.")]
+        );
+    };
+    se (elemento_observador == 0 e propriedade_observada == ""): {
+        retornar NmlReactiveReadResult(
+            ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+            context = contexto, diagnostics = []
+        );
+    };
+    para (existente em contexto.dependencies): {
+        se (existente.lifecycle == "active" e existente.source_signal_id == id e
+            existente.target_element_id == elemento_observador e
+            existente.property_name == propriedade_observada): {
+            retornar NmlReactiveReadResult(
+                ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+                context = contexto, diagnostics = []
+            );
+        };
+    };
+    var dependencia: NmlReactiveResult = nml_reactive_dependencia_adicionar(
+        contexto, id, 0, elemento_observador, propriedade_observada
+    );
+    se (nao dependencia.ok): {
+        retornar NmlReactiveReadResult(
+            ok = falso, value = "", version = 0, context = contexto,
+            diagnostics = dependencia.diagnostics
+        );
+    };
+    retornar NmlReactiveReadResult(
+        ok = verdadeiro, value = busca.signal.value, version = busca.signal.version,
+        context = dependencia.context, diagnostics = []
+    );
+};
+
+publico funcao nml_reactive_sinal_definir(
+    contexto: NmlReactiveContext,
+    id: u64,
+    novo_valor: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Signal pertence a um contexto encerrado.")]);
+    };
+    se (contexto.read_only): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-005", "Escrita rejeitada em contexto somente leitura.")]);
+    };
+    var busca: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(contexto, id);
+    se (nao busca.found ou busca.signal.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-002", "Signal inexistente ou inativo.")]);
+    };
+    se (busca.signal.value == novo_valor): {
+        retornar NmlReactiveResult(ok = verdadeiro, context = contexto, diagnostics = []);
+    };
+    var sinal_alterado: NmlReactiveSignal = busca.signal;
+    sinal_alterado.value = novo_valor;
+    sinal_alterado.version = sinal_alterado.version + 1;
+    var atualizado: NmlReactiveContext = nml_reactive_sinal_substituir(contexto, sinal_alterado);
+    var chave: texto = nml_texto_de_u64(id);
+    se (nao nml_reactive_contem(atualizado.dirty_signals, chave)): {
+        atualizado.dirty_signals = atualizado.dirty_signals + [chave];
+    };
+    atualizado = nml_reactive_propagar(atualizado, id, novo_valor, 0);
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_definir_somente_leitura(
+    contexto: NmlReactiveContext,
+    ativo: booleano
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Contexto reativo encerrado.")]);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    atualizado.read_only = ativo;
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_handler_registrar(
+    contexto: NmlReactiveContext,
+    elemento_id: u64,
+    evento: texto,
+    acao: texto,
+    sinal_id: u64,
+    valor: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active" ou contexto.read_only ou
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id) ou evento == ""): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-EVT-002", "Handler exige contexto gravavel, elemento ativo e evento nomeado.")]);
+    };
+    se ((acao != "definir_sinal" e acao != "usar_payload") ou
+        nao nml_reactive_buscar_sinal(contexto, sinal_id).found): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-EVT-003", "Acao de handler ou Signal de destino invalido.")]);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    atualizado.handlers = atualizado.handlers + [NmlReactiveHandler(
+        element_id = elemento_id, event_name = evento, action = acao,
+        signal_id = sinal_id, value = valor, lifecycle = "active"
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_evento_emitir(
+    contexto: NmlReactiveContext,
+    elemento_id: u64,
+    nome: texto,
+    payload: texto
+) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active" ou contexto.read_only ou nome == "" ou
+        nao nml_reactive_tem_elemento(contexto.runtime_elements, elemento_id)): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-EVT-001", "Evento exige elemento ativo e contexto gravavel.")]);
+    };
+    se (nml_reactive_contar_eventos(contexto.events) >= 4096): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-EVT-001", "Limite de eventos excedido.")]);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    var sequencia: u64 = contexto.processed_events + 1;
+    para (pendente em contexto.events): { sequencia = sequencia + 1; };
+    atualizado.events = atualizado.events + [NmlReactiveEvent(
+        sequence = sequencia, element_id = elemento_id,
+        event_name = nome, payload = payload, lifecycle = "queued"
+    )];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_pai_elemento(
+    elementos: lista_NmlRuntimeElement,
+    id: u64
+) -> u64: {
+    para (elemento em elementos): {
+        se (elemento.id == id): { retornar elemento.parent_id; };
+    };
+    retornar 0;
+};
+
+publico funcao nml_reactive_evento_borbulhar(
+    contexto: NmlReactiveContext,
+    evento: NmlReactiveEvent,
+    elemento_atual: u64,
+    profundidade: u64
+) -> NmlReactiveContext: {
+    se (profundidade > 512 ou elemento_atual == 0): { retornar contexto; };
+    var atualizado: NmlReactiveContext = contexto;
+    para (handler em contexto.handlers): {
+        se (handler.lifecycle == "active" e handler.element_id == elemento_atual e
+            handler.event_name == evento.event_name): {
+            var valor_aplicado: texto = handler.value;
+            se (handler.action == "usar_payload"): { valor_aplicado = evento.payload; };
+            var resultado_sinal: NmlReactiveResult = nml_reactive_sinal_definir(
+                atualizado, handler.signal_id, valor_aplicado
+            );
+            se (resultado_sinal.ok): { atualizado = resultado_sinal.context; };
+        };
+    };
+    var pai: u64 = nml_reactive_pai_elemento(contexto.runtime_elements, elemento_atual);
+    se (pai != 0): {
+        atualizado = nml_reactive_evento_borbulhar(
+            atualizado, evento, pai, profundidade + 1
+        );
+    };
+    retornar atualizado;
+};
+
+publico funcao nml_reactive_eventos_processar(contexto: NmlReactiveContext) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-EVT-004", "Nao e possivel processar eventos em contexto encerrado.")]);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    para (evento em contexto.events): {
+        atualizado = nml_reactive_evento_borbulhar(
+            atualizado, evento, evento.element_id, 0
+        );
+        atualizado.processed_events = atualizado.processed_events + 1;
+    };
+    atualizado.events = [];
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_atualizar(contexto: NmlReactiveContext) -> NmlReactiveResult: {
+    se (contexto.lifecycle != "active"): {
+        retornar NmlReactiveResult(ok = falso, context = contexto,
+            diagnostics = [nml_reactive_diagnostico("NML-SIG-006", "Ciclo de atualizacao exige contexto ativo.")]);
+    };
+    var processamento: NmlReactiveResult = nml_reactive_eventos_processar(contexto);
+    se (nao processamento.ok): { retornar processamento; };
+    var atualizado: NmlReactiveContext = processamento.context;
+    var propriedades: lista_NmlReactiveProperty = [];
+    var elementos_atualizados: lista_texto = [];
+    para (propriedade em atualizado.properties): {
+        se (propriedade.dirty): {
+            var aplicada: NmlReactiveProperty = propriedade;
+            aplicada.value = propriedade.pending_value;
+            aplicada.version = aplicada.version + 1;
+            aplicada.dirty = falso;
+            propriedades = propriedades + [aplicada];
+            var chave_elemento: texto = nml_texto_de_u64(aplicada.element_id);
+            se (nao nml_reactive_contem(elementos_atualizados, chave_elemento)): {
+                elementos_atualizados = elementos_atualizados + [chave_elemento];
+            };
+        }; senao: {
+            propriedades = propriedades + [propriedade];
+        };
+    };
+    atualizado.properties = propriedades;
+    atualizado.updated_elements = elementos_atualizados;
+    atualizado.dirty_elements = [];
+    atualizado.dirty_signals = [];
+    atualizado.generation = atualizado.generation + 1;
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+publico funcao nml_reactive_descartar(contexto: NmlReactiveContext) -> NmlReactiveResult: {
+    se (contexto.lifecycle == "disposed"): {
+        retornar NmlReactiveResult(ok = verdadeiro, context = contexto, diagnostics = []);
+    };
+    var atualizado: NmlReactiveContext = contexto;
+    var sinais: lista_NmlReactiveSignal = [];
+    para (sinal em contexto.signals): {
+        var encerrado: NmlReactiveSignal = sinal;
+        encerrado.lifecycle = "disposed";
+        sinais = sinais + [encerrado];
+    };
+    atualizado.signals = sinais;
+    atualizado.lifecycle = "disposed";
+    atualizado.generation = atualizado.generation + 1;
+    atualizado.dependencies = [];
+    atualizado.handlers = [];
+    atualizado.events = [];
+    atualizado.dirty_signals = [];
+    atualizado.dirty_elements = [];
+    atualizado.updated_elements = [];
+    retornar NmlReactiveResult(ok = verdadeiro, context = atualizado, diagnostics = []);
+};
+
+
+// ============================================================================
+// FASE 2 — ETAPA 2: MODELO VISUAL, MEDICAO E LAYOUT DETERMINISTICO
+// Coordenadas e medidas em milipontos logicos (1 unidade = 1/1000 dp).
+// Esta camada calcula geometria; nao desenha pixels nem processa eventos.
+// ============================================================================
