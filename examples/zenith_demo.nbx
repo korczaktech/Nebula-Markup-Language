@@ -1,0 +1,5 @@
+importar main(nml_zenith_demo_executar);
+
+publico funcao principal() -> i64: {
+    retornar nml_zenith_demo_executar();
+};
