@@ -130,12 +130,13 @@ publico funcao nml_graphics_diagnostico(codigo: texto, mensagem: texto) -> NmlDi
 };
 
 publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
+    var zero_u64: u64 = 0;
     var cor_vazia: u32 = 0;
     var pixels_vazios: lista_u32 = [cor_vazia];
     pixels_vazios = [];
     retornar NmlGraphicsSurface(
-        width = 0, height = 0, logical_width = 0, logical_height = 0,
-        clear_color = cor_vazia, pixels = pixels_vazios, generation = 0, lifecycle = "invalid"
+        width = zero_u64, height = zero_u64, logical_width = zero_u64, logical_height = zero_u64,
+        clear_color = cor_vazia, pixels = pixels_vazios, generation = zero_u64, lifecycle = "invalid"
     );
 };
 
@@ -429,10 +430,11 @@ publico funcao nml_graphics_recurso_buscar(
     para (recurso em recursos): {
         se (recurso.id == id e recurso.lifecycle == "active"): { retornar recurso; };
     };
+    var zero_u64: u64 = 0;
     var pixel_vazio: u32 = 0;
     var pixels_vazios: lista_u32 = [pixel_vazio];
     pixels_vazios = [];
-    retornar NmlGraphicsResource(id = "", width = 0, height = 0, pixels = pixels_vazios, lifecycle = "invalid");
+    retornar NmlGraphicsResource(id = "", width = zero_u64, height = zero_u64, pixels = pixels_vazios, lifecycle = "invalid");
 };
 
 publico funcao nml_graphics_mapear_x(valor: u64, superficie: NmlGraphicsSurface) -> u64: {
