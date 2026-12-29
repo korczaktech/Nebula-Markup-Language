@@ -6,7 +6,7 @@ publico funcao nml_teste_u32_retorno(valor: u32) -> u32: {
 };
 
 publico funcao nml_teste_u32_para_u64(valor: u32) -> u64: {
-    var alargado: u64 = valor;
+    var alargado: u64 = converter_u64(valor);
     retornar alargado;
 };
 
