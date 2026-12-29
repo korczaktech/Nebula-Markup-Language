@@ -22,8 +22,8 @@ publico estrutura NmlGraphicsSurface: {
     height: u64,
     logical_width: u64,
     logical_height: u64,
-    clear_color: u64,
-    pixels: lista_u64,
+    clear_color: u32,
+    pixels: lista_u32,
     generation: u64,
     lifecycle: texto;
 };
@@ -32,7 +32,7 @@ publico estrutura NmlGraphicsResource: {
     id: texto,
     width: u64,
     height: u64,
-    pixels: lista_u64,
+    pixels: lista_u32,
     lifecycle: texto;
 };
 
@@ -124,13 +124,13 @@ publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     );
 };
 
-publico funcao nml_graphics_contar_pixels(valores: lista_u64) -> u64: {
+publico funcao nml_graphics_contar_pixels(valores: lista_u32) -> u64: {
     var total: u64 = 0;
     para (valor em valores): { total = total + 1; };
     retornar total;
 };
 
-publico funcao nml_graphics_hex(c: car) -> u64: {
+publico funcao nml_graphics_hex(c: car) -> u32: {
     se (c == '0'): { retornar 0; };
     se (c == '1'): { retornar 1; };
     se (c == '2'): { retornar 2; };
@@ -150,16 +150,57 @@ publico funcao nml_graphics_hex(c: car) -> u64: {
     retornar 99;
 };
 
-publico funcao nml_graphics_cor(valor: texto, cor_padrao: u64) -> u64: {
+publico funcao nml_graphics_contar_valores_u64(valores: lista_u64) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_graphics_opacidade_milli(valor: texto) -> u32: {
+    var i: u64 = 0;
+    var inteiro: u32 = 0;
+    var fracao: u32 = 0;
+    var casas: u32 = 0;
+    var decimal: booleano = falso;
+    enquanto (i < nml_tamanho_bytes(valor)): {
+        var c: car = nml_caractere_em_byte(valor, i);
+        se (c == '.'): { decimal = verdadeiro; };
+        senao: {
+            var digito: u32 = nml_graphics_hex(c);
+            se (digito <= 9): {
+                se (nao decimal): {
+                    inteiro = inteiro * 10 + digito;
+                    se (inteiro > 1): { retornar 1000; };
+                };
+                senao: {
+                    se (casas < 3): {
+                        fracao = fracao * 10 + digito;
+                        casas = casas + 1;
+                    };
+                };
+            };
+        };
+        i = i + 1;
+    };
+    enquanto (casas < 3): {
+        fracao = fracao * 10;
+        casas = casas + 1;
+    };
+    var resultado: u32 = inteiro * 1000 + fracao;
+    se (resultado > 1000): { retornar 1000; };
+    retornar resultado;
+};
+
+publico funcao nml_graphics_cor(valor: texto, cor_padrao: u32) -> u32: {
     se (nml_tamanho_bytes(valor) != 7 ou nml_caractere_em_byte(valor, 0) != '#'): {
         retornar cor_padrao;
     };
-    var r1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 1));
-    var r2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 2));
-    var g1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 3));
-    var g2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 4));
-    var b1: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 5));
-    var b2: u64 = nml_graphics_hex(nml_caractere_em_byte(valor, 6));
+    var r1: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 1));
+    var r2: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 2));
+    var g1: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 3));
+    var g2: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 4));
+    var b1: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 5));
+    var b2: u32 = nml_graphics_hex(nml_caractere_em_byte(valor, 6));
     se (r1 > 15 ou r2 > 15 ou g1 > 15 ou g2 > 15 ou b1 > 15 ou b2 > 15): {
         retornar cor_padrao;
     };
@@ -167,21 +208,21 @@ publico funcao nml_graphics_cor(valor: texto, cor_padrao: u64) -> u64: {
         (g1 * 16 + g2) * 256 + (b1 * 16 + b2);
 };
 
-publico funcao nml_graphics_canal(cor: u64, canal: u64) -> u64: {
+publico funcao nml_graphics_canal(cor: u32, canal: u32) -> u32: {
     se (canal == 0): { retornar (cor / 65536) % 256; };
     se (canal == 1): { retornar (cor / 256) % 256; };
     retornar cor % 256;
 };
 
-publico funcao nml_graphics_blend(origem: u64, destino: u64, alpha: u64) -> u64: {
+publico funcao nml_graphics_blend(origem: u32, destino: u32, alpha: u32) -> u32: {
     se (alpha == 0): { retornar destino; };
     se (alpha >= 255): { retornar origem; };
-    var inverso: u64 = 255 - alpha;
-    var r: u64 = (nml_graphics_canal(origem, 0) * alpha +
+    var inverso: u32 = 255 - alpha;
+    var r: u32 = (nml_graphics_canal(origem, 0) * alpha +
         nml_graphics_canal(destino, 0) * inverso) / 255;
-    var g: u64 = (nml_graphics_canal(origem, 1) * alpha +
+    var g: u32 = (nml_graphics_canal(origem, 1) * alpha +
         nml_graphics_canal(destino, 1) * inverso) / 255;
-    var b: u64 = (nml_graphics_canal(origem, 2) * alpha +
+    var b: u32 = (nml_graphics_canal(origem, 2) * alpha +
         nml_graphics_canal(destino, 2) * inverso) / 255;
     retornar 4278190080 + r * 65536 + g * 256 + b;
 };
@@ -191,6 +232,13 @@ publico funcao anexar_valor_lista_u64(
     valor: u64
 ) -> lista_u64: {
     retornar anexar_valor_lista_u64(destino, valor);
+};
+
+publico funcao anexar_valor_lista_u32(
+    destino: lista_u32,
+    valor: u32
+) -> lista_u32: {
+    retornar anexar_valor_lista_u32(destino, valor);
 };
 
 publico funcao nml_graphics_superficie_criar(
@@ -209,12 +257,12 @@ publico funcao nml_graphics_superficie_criar(
             )]
         );
     };
-    var fundo: u64 = nml_graphics_cor(cor_limpeza, 4278190080);
-    var pixels: lista_u64 = [];
+    var fundo: u32 = nml_graphics_cor(cor_limpeza, 4278190080);
+    var pixels: lista_u32 = [];
     var total: u64 = largura * altura;
     var indice: u64 = 0;
     enquanto (indice < total): {
-        pixels = anexar_valor_lista_u64(pixels, fundo);
+        pixels = anexar_valor_lista_u32(pixels, fundo);
         indice = indice + 1;
     };
     var superficie: NmlGraphicsSurface = NmlGraphicsSurface(
@@ -239,7 +287,7 @@ publico funcao nml_graphics_recurso_registrar(
     id: texto,
     largura: u64,
     altura: u64,
-    pixels: lista_u64
+    pixels: lista_u32
 ) -> NmlGraphicsResult: {
     se (contexto.lifecycle != "active" ou id == "" ou largura == 0 ou altura == 0 ou
         largura > 4096 ou altura > 4096 ou largura * altura > 4194304 ou
@@ -283,8 +331,8 @@ publico funcao nml_graphics_pixel(
     superficie: NmlGraphicsSurface,
     x: u64,
     y: u64,
-    cor: u64,
-    opacidade: u64
+    cor: u32,
+    opacidade: u32
 ) -> NmlGraphicsSurface: {
     var atualizado: NmlGraphicsSurface = superficie;
     se (x >= superficie.width ou y >= superficie.height ou opacidade == 0): {
@@ -292,7 +340,7 @@ publico funcao nml_graphics_pixel(
     };
     var indice: u64 = y * superficie.width + x;
     se (indice >= nml_graphics_contar_pixels(superficie.pixels)): { retornar atualizado; };
-    var alpha: u64 = opacidade;
+    var alpha: u32 = opacidade;
     se (alpha > 1000): { alpha = 1000; };
     alpha = alpha * 255 / 1000;
     atualizado.pixels[indice] = nml_graphics_blend(
@@ -307,8 +355,8 @@ publico funcao nml_graphics_retangulo(
     y: u64,
     largura: u64,
     altura: u64,
-    cor: u64,
-    opacidade: u64,
+    cor: u32,
+    opacidade: u32,
     clip_x: u64,
     clip_y: u64,
     clip_largura: u64,
@@ -395,8 +443,8 @@ publico funcao nml_graphics_texto(
     y: u64,
     largura_maxima: u64,
     altura_maxima: u64,
-    cor: u64,
-    opacidade: u64,
+    cor: u32,
+    opacidade: u32,
     clip_x: u64,
     clip_y: u64,
     clip_largura: u64,
@@ -452,7 +500,7 @@ publico funcao nml_graphics_imagem(
     y: u64,
     largura: u64,
     altura: u64,
-    opacidade: u64,
+    opacidade: u32,
     clip_x: u64,
     clip_y: u64,
     clip_largura: u64,
@@ -510,10 +558,10 @@ publico funcao nml_graphics_render_no(
     var y: u64 = nml_graphics_mapear_y(caixa.y, superficie);
     var largura: u64 = nml_graphics_mapear_x(caixa.width, superficie);
     var altura: u64 = nml_graphics_mapear_y(caixa.height, superficie);
-    var opacidade: u64 = 1000;
-    se (caixa.opacity != ""): { opacidade = nml_layout_numero_milli(caixa.opacity); };
+    var opacidade: u32 = 1000;
+    se (caixa.opacity != ""): { opacidade = nml_graphics_opacidade_milli(caixa.opacity); };
     se (opacidade > 1000): { opacidade = 1000; };
-    var fundo: u64 = 0;
+    var fundo: u32 = 0;
     se (caixa.background_color != ""): {
         fundo = nml_graphics_cor(caixa.background_color, 0);
     }; senao: {
@@ -528,7 +576,7 @@ publico funcao nml_graphics_render_no(
             clip_x, clip_y, clip_largura, clip_altura
         );
     };
-    var borda: u64 = 0;
+    var borda: u32 = 0;
     se (caixa.border_color != ""): { borda = nml_graphics_cor(caixa.border_color, 0); };
     se (caixa.tag == "botao" e borda == 0): { borda = 4286611584; };
     se (caixa.tag == "campo" e borda == 0): { borda = 4286611584; };
@@ -551,7 +599,7 @@ publico funcao nml_graphics_render_no(
             largura_borda, altura, borda, opacidade, clip_x, clip_y, clip_largura, clip_altura);
     };
     se (caixa.tag == "separador"): {
-        var cor_separador: u64 = nml_graphics_cor(caixa.foreground_color, 4286611584);
+        var cor_separador: u32 = nml_graphics_cor(caixa.foreground_color, 4286611584);
         atualizado = nml_graphics_retangulo(
             atualizado, x, y, largura, altura, cor_separador, opacidade,
             clip_x, clip_y, clip_largura, clip_altura
@@ -567,7 +615,7 @@ publico funcao nml_graphics_render_no(
         );
     };
     se (caixa.text_content != ""): {
-        var cor_texto: u64 = nml_graphics_cor(caixa.foreground_color, 4279900698);
+        var cor_texto: u32 = nml_graphics_cor(caixa.foreground_color, 4279900698);
         var tx: u64 = nml_graphics_mapear_x(caixa.content_x, superficie);
         var ty: u64 = nml_graphics_mapear_y(caixa.content_y, superficie);
         var tw: u64 = nml_graphics_mapear_x(caixa.content_width, superficie);
@@ -724,7 +772,7 @@ publico funcao nml_graphics_backend_entrada_zenithos(
     elemento_focado: u64
 ) -> NmlGraphicsInputResult: {
     var evento_os: lista_u64 = graphics_input_poll();
-    se (nml_graphics_contar_pixels(evento_os) != 8 ou evento_os[0] == 2): {
+    se (nml_graphics_contar_valores_u64(evento_os) != 8 ou evento_os[0] == 2): {
         retornar NmlGraphicsInputResult(ok = falso,
             target_element_id = elemento_focado, event_kind = "", context = reatividade,
             diagnostics = [nml_graphics_diagnostico(
@@ -815,32 +863,18 @@ publico funcao nml_zenithos_frame_preparar(
             )]
         );
     };
-    se (formato_pixel == 1 e stride == superficie.width): {
-        retornar NmlZenithOSFrameResult(
-            ok = verdadeiro,
-            frame = NmlZenithOSFrame(
-                abi_size = 40, abi_version = 1,
-                width = superficie.width, height = superficie.height,
-                stride = stride, pixel_format = formato_pixel,
-                pixel_count = stride * superficie.height,
-                generation = superficie.generation,
-                pixels = superficie.pixels, lifecycle = "ready"
-            ),
-            diagnostics = []
-        );
-    };
     var pixels: lista_u64 = [];
     var y: u64 = 0;
     enquanto (y < superficie.height): {
         var x: u64 = 0;
         enquanto (x < stride): {
-            var pixel: u64 = 4278190080;
+            var pixel: u32 = 4278190080;
             se (x < superficie.width): {
                 pixel = superficie.pixels[y * superficie.width + x];
                 se (formato_pixel == 0): {
-                    var r: u64 = nml_graphics_canal(pixel, 0);
-                    var g: u64 = nml_graphics_canal(pixel, 1);
-                    var b: u64 = nml_graphics_canal(pixel, 2);
+                    var r: u32 = nml_graphics_canal(pixel, 0);
+                    var g: u32 = nml_graphics_canal(pixel, 1);
+                    var b: u32 = nml_graphics_canal(pixel, 2);
                     pixel = 4278190080 + b * 65536 + g * 256 + r;
                 };
             };
@@ -1101,14 +1135,14 @@ publico funcao nml_graphics_superficie_clonar(
     var copia: NmlGraphicsSurface = superficie;
     copia.pixels = [];
     para (pixel em superficie.pixels): {
-        copia.pixels = anexar_valor_lista_u64(copia.pixels, pixel);
+        copia.pixels = anexar_valor_lista_u32(copia.pixels, pixel);
     };
     retornar copia;
 };
 
 publico funcao nml_graphics_contar_cor(
     superficie: NmlGraphicsSurface,
-    cor: u64
+    cor: u32
 ) -> u64: {
     var total: u64 = 0;
     para (pixel em superficie.pixels): {
