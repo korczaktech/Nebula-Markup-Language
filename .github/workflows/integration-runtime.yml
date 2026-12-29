@@ -39,7 +39,6 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - name: Disponibilizar módulos de runtime externos
         run: |
-          cp source/main.nbx source/nml_main.nbx
           cp external/NSL/source/nsl_*.nbx source/
           test -f source/nsl_runtime.nbx
           test -f source/nsl_style_runtime.nbx
