@@ -1,0 +1,334 @@
+// Modulo ast da implementacao NML.
+importar runtime_texto(car_para_texto);
+importar runtime_texto(caractere_em_byte);
+importar runtime_texto(eh_digito_ascii);
+importar runtime_texto(tamanho_bytes_car);
+importar runtime_texto(tamanho_bytes_texto);
+
+// Implementacao do analisador e validador da Nebula Markup Language.
+
+publico funcao nml_tamanho_bytes(valor: texto) -> u64: {
+    retornar tamanho_bytes_texto(valor);
+};
+
+publico funcao nml_caractere_em_byte(valor: texto, indice: u64) -> car: {
+    retornar caractere_em_byte(valor, indice);
+};
+
+publico funcao nml_tamanho_bytes_car(valor: car) -> u64: {
+    retornar tamanho_bytes_car(valor);
+};
+
+publico funcao nml_car_para_texto(valor: car) -> texto: {
+    retornar car_para_texto(valor);
+};
+
+publico funcao nml_espaco(valor: car) -> booleano: {
+    retornar valor == ' ' ou valor == '\t' ou valor == '\n' ou valor == '\r';
+};
+
+publico funcao nml_digito(valor: car) -> booleano: {
+    retornar eh_digito_ascii(valor);
+};
+
+publico funcao nml_letra(valor: car) -> booleano: {
+    retornar valor == 'a' ou
+        valor == 'b' ou
+        valor == 'c' ou
+        valor == 'd' ou
+        valor == 'e' ou
+        valor == 'f' ou
+        valor == 'g' ou
+        valor == 'h' ou
+        valor == 'i' ou
+        valor == 'j' ou
+        valor == 'k' ou
+        valor == 'l' ou
+        valor == 'm' ou
+        valor == 'n' ou
+        valor == 'o' ou
+        valor == 'p' ou
+        valor == 'q' ou
+        valor == 'r' ou
+        valor == 's' ou
+        valor == 't' ou
+        valor == 'u' ou
+        valor == 'v' ou
+        valor == 'w' ou
+        valor == 'x' ou
+        valor == 'y' ou
+        valor == 'z' ou
+        valor == 'A' ou
+        valor == 'B' ou
+        valor == 'C' ou
+        valor == 'D' ou
+        valor == 'E' ou
+        valor == 'F' ou
+        valor == 'G' ou
+        valor == 'H' ou
+        valor == 'I' ou
+        valor == 'J' ou
+        valor == 'K' ou
+        valor == 'L' ou
+        valor == 'M' ou
+        valor == 'N' ou
+        valor == 'O' ou
+        valor == 'P' ou
+        valor == 'Q' ou
+        valor == 'R' ou
+        valor == 'S' ou
+        valor == 'T' ou
+        valor == 'U' ou
+        valor == 'V' ou
+        valor == 'W' ou
+        valor == 'X' ou
+        valor == 'Y' ou
+        valor == 'Z' ou valor == '_';
+};
+
+publico funcao nml_alfabetico(valor: car) -> booleano: {
+    retornar valor == 'a' ou
+        valor == 'b' ou
+        valor == 'c' ou
+        valor == 'd' ou
+        valor == 'e' ou
+        valor == 'f' ou
+        valor == 'g' ou
+        valor == 'h' ou
+        valor == 'i' ou
+        valor == 'j' ou
+        valor == 'k' ou
+        valor == 'l' ou
+        valor == 'm' ou
+        valor == 'n' ou
+        valor == 'o' ou
+        valor == 'p' ou
+        valor == 'q' ou
+        valor == 'r' ou
+        valor == 's' ou
+        valor == 't' ou
+        valor == 'u' ou
+        valor == 'v' ou
+        valor == 'w' ou
+        valor == 'x' ou
+        valor == 'y' ou
+        valor == 'z' ou
+        valor == 'A' ou
+        valor == 'B' ou
+        valor == 'C' ou
+        valor == 'D' ou
+        valor == 'E' ou
+        valor == 'F' ou
+        valor == 'G' ou
+        valor == 'H' ou
+        valor == 'I' ou
+        valor == 'J' ou
+        valor == 'K' ou
+        valor == 'L' ou
+        valor == 'M' ou
+        valor == 'N' ou
+        valor == 'O' ou
+        valor == 'P' ou
+        valor == 'Q' ou
+        valor == 'R' ou
+        valor == 'S' ou
+        valor == 'T' ou
+        valor == 'U' ou
+        valor == 'V' ou
+        valor == 'W' ou
+        valor == 'X' ou
+        valor == 'Y' ou
+        valor == 'Z';
+};
+
+publico funcao nml_identificador_continuacao(valor: car) -> booleano: {
+    retornar nml_letra(valor) ou nml_digito(valor) ou valor == '-';
+};
+
+publico estrutura NmlDiagnostic: {
+    code: texto,
+    severity: texto,
+    phase: texto,
+    message: texto,
+    file: texto,
+    line: u64,
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    note: texto,
+    suggestion: texto;
+};
+
+publico estrutura NmlNode: {
+    kind: texto,
+    name: texto,
+    declared_type: texto,
+    inferred_type: texto,
+    value: texto,
+    file: texto,
+    children: lista_NmlNode,
+    line: u64,
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    start: u64,
+    finish: u64;
+};
+
+publico estrutura NmlToken: {
+    kind: texto,
+    value: texto,
+    line: u64,
+    column: u64,
+    start: u64,
+    finish: u64;
+};
+
+publico estrutura NmlLexResult: {
+    ok: booleano,
+    tokens: lista_NmlToken,
+    diagnostic: NmlDiagnostic;
+};
+
+publico estrutura NmlParseResult: {
+    ok: booleano,
+    root: NmlNode,
+    diagnostic: NmlDiagnostic;
+};
+
+publico estrutura NmlResult: {
+    ok: booleano,
+    root: NmlNode,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlPropertySchema: {
+    name: texto,
+    type: texto;
+};
+
+publico estrutura NmlElementSchema: {
+    name: texto,
+    properties: lista_texto,
+    property_types: lista_NmlPropertySchema,
+    closed: booleano;
+};
+
+publico estrutura NmlSchemaLookup: {
+    found: booleano,
+    schema: NmlElementSchema;
+};
+
+publico estrutura NmlLookup: {
+    found: booleano,
+    matches: u64,
+    node: NmlNode;
+};
+
+publico funcao nml_diagnostic(
+    code: texto,
+    severity: texto,
+    message: texto,
+    line: u64,
+    column: u64
+) -> NmlDiagnostic: {
+    retornar NmlDiagnostic(
+        code = code,
+        severity = severity,
+        phase = "analise",
+        message = message,
+        file = "",
+        line = line,
+        column = column,
+        end_line = line,
+        end_column = column,
+        note = "",
+        suggestion = ""
+    );
+};
+
+publico funcao nml_node(
+    kind: texto,
+    name: texto,
+    declared_type: texto,
+    value: texto,
+    children: lista_NmlNode,
+    line: u64,
+    column: u64
+) -> NmlNode: {
+    retornar NmlNode(
+        kind = kind,
+        name = name,
+        declared_type = declared_type,
+        inferred_type = "",
+        value = value,
+        file = "",
+        children = children,
+        line = line,
+        column = column,
+        end_line = line,
+        end_column = column,
+        start = 0,
+        finish = 0
+    );
+};
+
+publico funcao nml_node_empty() -> NmlNode: {
+    retornar nml_node("invalid", "", "", "", [], 1, 1);
+};
+
+publico funcao nml_token(
+    kind: texto,
+    value: texto,
+    line: u64,
+    column: u64,
+    start: u64,
+    finish: u64
+) -> NmlToken: {
+    retornar NmlToken(
+        kind = kind,
+        value = value,
+        line = line,
+        column = column,
+        start = start,
+        finish = finish
+    );
+};
+
+publico funcao nml_contar_tokens(valores: lista_NmlToken) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_nos(valores: lista_NmlNode) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_contar_diagnosticos(valores: lista_NmlDiagnostic) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+
+
+
+
+
+publico funcao nml_texto_de_u64(valor: u64) -> texto: {
+    se (valor == 0): {
+        retornar "0";
+    };
+    var restante: u64 = valor;
+    var resultado: texto = "";
+    var digitos: lista_texto = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+    enquanto (restante > 0): {
+        var digito: u64 = restante % 10;
+        resultado = digitos[digito] + resultado;
+        restante = restante / 10;
+    };
+    retornar resultado;
+};
