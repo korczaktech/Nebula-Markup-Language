@@ -245,6 +245,14 @@ publico funcao nml_graphics_contar_pixels(superficie: NmlGraphicsSurface) -> u64
     retornar superficie.pixel_count;
 };
 
+publico funcao nml_graphics_superficie_pixel_ler(
+    superficie: NmlGraphicsSurface,
+    indice: u64
+) -> u32: {
+    se (indice >= superficie.pixel_count): { retornar 0; };
+    retornar nml_graphics_buffer_pixel_ler(superficie.buffer_id, indice);
+};
+
 publico funcao nml_graphics_hex(c: car) -> u32: {
     var resultado: u32 = 99;
     se (c == '0'): { resultado = 0; };
@@ -469,10 +477,13 @@ publico funcao nml_graphics_superficie_criar(
         pixels = pixels + [fundo];
         indice = indice + 1;
     };
+    var buffer_id: u64 = nml_graphics_buffer_criar(pixels);
+    var geracao_inicial: u64 = 1;
     var superficie: NmlGraphicsSurface = NmlGraphicsSurface(
         width = largura, height = altura,
         logical_width = largura_logica, logical_height = altura_logica,
-        clear_color = fundo, pixels = pixels, generation = 1, lifecycle = "active"
+        clear_color = fundo, buffer_id = buffer_id, pixel_count = total,
+        generation = geracao_inicial, lifecycle = "active"
     );
     retornar NmlGraphicsResult(
         ok = verdadeiro,
