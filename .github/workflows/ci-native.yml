@@ -42,14 +42,14 @@ jobs:
           mkdir -p external/NSL/source/Nebula/source
           cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
           (cd external/NSL && NEBULA="$RUNNER_TEMP/nebula" bash tools/build-native-cli.sh "$RUNNER_TEMP/nsl")
-          (cd external/NSL && NSL_BIN="$RUNNER_TEMP/nsl" bash tests/test-native-cli.sh)
+          (cd external/NSL && NSL_BIN="$RUNNER_TEMP/nsl" bash testes/test-native-cli.sh)
       - name: Build standalone NML compiler
         run: |
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
-          env -i "$RUNNER_TEMP/nml" check tests/integration/fixtures/cli.nml
-          "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
-          env -i "$RUNNER_TEMP/nml" style-check tests/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
-          NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/tests/fixtures/app.nsl" bash tests/test-build-app.sh
+          env -i "$RUNNER_TEMP/nml" check testes/integration/fixtures/cli.nml
+          "$RUNNER_TEMP/nsl" compile external/NSL/testes/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
+          env -i "$RUNNER_TEMP/nml" style-check testes/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
+          NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/testes/fixtures/app.nsl" bash testes/test-build-app.sh
           cp source/main.nbx source/nml_main.nbx
           cp -a external/NSL/source/nsl_*.nbx source/
           nebula check source/nml_integrated_runtime.nbx
@@ -74,9 +74,9 @@ jobs:
           if [[ "$integrated_demo_status" -ne 0 ]]; then exit "$integrated_demo_status"; fi
           echo "$integrated_demo_output" | grep -q "NML-INTEGRATED-RUNTIME-PASS"
           python3 -m py_compile tools/merge-style-ir.py
-          bash -n tools/build-app.sh tests/test-build-app.sh tests/test-merge-style-ir.sh
-          bash tests/test-merge-style-ir.sh
+          bash -n tools/build-app.sh testes/test-build-app.sh testes/test-merge-style-ir.sh
+          bash testes/test-merge-style-ir.sh
       - name: Test independent installers
         run: |
-          bash -n install.sh tests/test-installer.sh tools/build-cli.sh
-          bash tests/test-installer.sh
+          bash -n install.sh testes/test-installer.sh tools/build-cli.sh
+          bash testes/test-installer.sh
