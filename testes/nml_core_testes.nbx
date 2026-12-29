@@ -2011,7 +2011,7 @@ publico funcao principal() -> i32: {
     se (nao superficie_grande.ok ou
         nml_graphics_contar_pixels(superficie_grande.context.surface) != 64000 ou
         nao frame_grande.ok ou frame_grande.frame.pixel_count != 64000 ou
-        frame_grande.frame.pixels[0] != nml_graphics_superficie_pixel_ler(superficie_grande.context.surface, 0)): {
+        frame_grande.frame.pixels[0] != converter_u64(nml_graphics_superficie_pixel_ler(superficie_grande.context.surface, 0))): {
         exibir_linha("FALHA: superficie de alta resolucao e frame devem preservar pixels.");
         retornar 189;
     };
