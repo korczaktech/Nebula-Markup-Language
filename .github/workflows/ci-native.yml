@@ -42,17 +42,24 @@ jobs:
           mkdir -p external/NSL/source/Nebula/source
           cp -a external/NebulaCompiler/source/. external/NSL/source/Nebula/source/
           (cd external/NSL && NEBULA="$RUNNER_TEMP/nebula" bash tools/build-native-cli.sh "$RUNNER_TEMP/nsl")
-          (cd external/NSL && NSL_BIN="$RUNNER_TEMP/nsl" bash testes/test-native-cli.sh)
+          (cd external/NSL && NSL_BIN="$RUNNER_TEMP/nsl" bash tests/test-native-cli.sh)
       - name: Build standalone NML compiler
         run: |
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
           env -i "$RUNNER_TEMP/nml" check testes/integration/fixtures/cli.nml
-          "$RUNNER_TEMP/nsl" compile external/NSL/testes/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
+          "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
           env -i "$RUNNER_TEMP/nml" style-check testes/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
           NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/testes/fixtures/app.nsl" bash testes/test-build-app.sh
-          cp source/main.nbx source/nml_main.nbx
           cp -a external/NSL/source/nsl_*.nbx source/
           nebula check source/nml_integrated_runtime.nbx
+          nebula check testes/nml_core_testes.nbx
+          core_output="$(nebula run testes/nml_core_testes.nbx 2>&1)"
+          echo "$core_output"
+          echo "$core_output" | grep -q "NML_TESTES_OK"
+          nebula check testes/fase3_testes.nbx
+          fase3_output="$(nebula run testes/fase3_testes.nbx 2>&1)"
+          echo "$fase3_output"
+          echo "$fase3_output" | grep -q "NML_FASE3_TESTES_OK"
           nebula check testes/nml_integrated_runtime_test.nbx
           set +e
           integrated_output="$(nebula run testes/nml_integrated_runtime_test.nbx 2>&1)"
