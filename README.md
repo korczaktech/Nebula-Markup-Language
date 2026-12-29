@@ -58,6 +58,21 @@ A pasta `source/` contém somente implementação. Exemplos executáveis ficam e
 
 A implementação fornece lexer, parser, AST, validação semântica, resolução de módulos, IR, runtime declarativo, Signals, layout, rasterização por software, recursos gráficos, hit testing e integração com o framebuffer do ZenithOS. As capacidades e limitações específicas de cada subsistema estão descritas nos documentos técnicos.
 
+## Renderização e níveis de hardware
+
+O armazenamento interno de pixels ARGB32 usa `u32`, reduzindo pela metade o espaço bruto em relação a um pixel armazenado em `u64`. A fronteira atual de apresentação do ZenithOS ainda usa valores de 64 bits; a conversão ocorre somente nessa fronteira, por compatibilidade com a ABI existente.
+
+A API de seleção prevê quatro modos:
+
+- `cpu`: rasterizador por software, disponível como base e fallback.
+- `gpu_integrada`: GPU integrada usando backend Vulkan.
+- `gpu_dedicada`: GPU dedicada usando backend Vulkan.
+- `auto`: prioridade para GPU dedicada, depois integrada e, por último, CPU.
+
+A política de seleção e fallback já está definida no runtime. **Neste estágio, somente o renderer CPU está operacional**: a descoberta de dispositivos Vulkan e os adaptadores de renderização GPU ainda precisam ser integrados. Solicitar um nível GPU sem fallback deve retornar diagnóstico; com fallback, a aplicação pode continuar em CPU.
+
+Vulkan é uma API gráfica, não uma placa de vídeo. Quando o backend estiver integrado, poderá usar uma GPU integrada compatível; uma placa dedicada não será requisito. Em hardware sem suporte Vulkan, a NML continuará funcionando pelo renderer CPU.
+
 ## Instalação independente
 
 A release Linux x86_64 empacota os executáveis nativos `nml` e `nsl` juntos. Nebula é usado no processo de build dos compiladores, mas não é necessário para executar as CLIs instaladas.
