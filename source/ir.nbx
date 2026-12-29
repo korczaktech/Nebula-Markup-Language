@@ -1,0 +1,448 @@
+// Modulo ir da implementacao NML.
+importar ast(nml_contar_diagnosticos);
+importar ast(nml_diagnostic);
+importar ast(NmlDiagnostic);
+importar ast(NmlNode);
+importar ast(NmlResult);
+importar validator(nml_validacao_contem);
+
+publico estrutura NmlIRNode: {
+    id: u64,
+    parent_id: u64,
+    kind: texto,
+    opcode: texto,
+    name: texto,
+    declared_type: texto,
+    inferred_type: texto,
+    value: texto,
+    source_file: texto,
+    line: u64,
+    column: u64,
+    end_line: u64,
+    end_column: u64,
+    start: u64,
+    finish: u64,
+    children: lista_NmlIRNode;
+};
+
+publico estrutura NmlIRDocument: {
+    ok: booleano,
+    root: NmlIRNode,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRBuildResult: {
+    ok: booleano,
+    node: NmlIRNode,
+    next_id: u64,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRValidationResult: {
+    ok: booleano,
+    node_count: u64,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRValidationWalk: {
+    ok: booleano,
+    node_count: u64,
+    seen_ids: lista_texto,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico estrutura NmlIRLookup: {
+    found: booleano,
+    node: NmlIRNode;
+};
+
+publico estrutura NmlRuntimeElement: {
+    id: u64,
+    parent_id: u64,
+    name: texto,
+    tag: texto,
+    lifecycle: texto;
+};
+
+publico estrutura NmlRuntimeElementLookup: {
+    found: booleano,
+    element: NmlRuntimeElement;
+};
+
+publico estrutura NmlRuntimeInstance: {
+    context_id: texto,
+    generation: u64,
+    lifecycle: texto,
+    source_file: texto,
+    node_count: u64,
+    root: NmlIRNode,
+    elements: lista_NmlRuntimeElement;
+};
+
+publico estrutura NmlRuntimeResult: {
+    ok: booleano,
+    instance: NmlRuntimeInstance,
+    diagnostics: lista_NmlDiagnostic;
+};
+
+publico funcao nml_ir_no_vazio() -> NmlIRNode: {
+    retornar NmlIRNode(
+        id = 0, parent_id = 0, kind = "invalid", opcode = "invalid", name = "",
+        declared_type = "", inferred_type = "", value = "",
+        source_file = "", line = 1, column = 1, end_line = 1,
+        end_column = 1, start = 0, finish = 0, children = []
+    );
+};
+
+publico funcao nml_ir_diagnostico(codigo: texto, mensagem: texto, linha: u64, coluna: u64) -> NmlDiagnostic: {
+    var diagnostico: NmlDiagnostic = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
+    diagnostico.phase = "ir";
+    retornar diagnostico;
+};
+
+publico funcao nml_ir_tipo_conhecido(tipo: texto) -> booleano: {
+    retornar tipo == "document" ou tipo == "element" ou tipo == "property" ou
+        tipo == "metadata" ou tipo == "block" ou tipo == "object" ou
+        tipo == "list" ou tipo == "literal" ou tipo == "symbol" ou
+        tipo == "reference" ou tipo == "expression" ou tipo == "code_block" ou
+        tipo == "binary" ou tipo == "unary" ou tipo == "identifier" ou
+        tipo == "member" ou tipo == "call" ou tipo == "group" ou
+        tipo == "conditional" ou tipo == "else" ou tipo == "for";
+};
+
+
+publico funcao nml_ir_opcode_para_ast(tipo: texto) -> texto: {
+    combinar tipo: {
+        caso "document": { retornar "document_root"; };
+        caso "element": { retornar "create_element"; };
+        caso "property": { retornar "set_property"; };
+        caso "metadata": { retornar "document_metadata"; };
+        caso "block": { retornar "child_scope"; };
+        caso "object": { retornar "object_value"; };
+        caso "list": { retornar "list_value"; };
+        caso "literal": { retornar "constant"; };
+        caso "symbol": { retornar "symbol_value"; };
+        caso "reference": { retornar "resolve_reference"; };
+        caso "expression": { retornar "evaluate_expression"; };
+        caso "code_block": { retornar "instruction_block"; };
+        caso "binary": { retornar "binary_operation"; };
+        caso "unary": { retornar "unary_operation"; };
+        caso "identifier": { retornar "identifier_value"; };
+        caso "member": { retornar "member_access"; };
+        caso "call": { retornar "registered_call"; };
+        caso "group": { retornar "grouped_expression"; };
+        caso "conditional": { retornar "conditional_block"; };
+        caso "else": { retornar "else_branch"; };
+        caso "for": { retornar "iterate_collection"; };
+        padrao: { retornar ""; };
+    };
+};
+
+publico funcao nml_ir_compilar_no(
+    origem: NmlNode,
+    id_pai: u64,
+    proximo_id: u64,
+    profundidade: u64
+) -> NmlIRBuildResult: {
+    se (profundidade > 512): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Profundidade maxima da IR excedida.", origem.line, origem.column
+            )]
+        );
+    };
+    se (proximo_id > 250000): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Limite de 250000 nos da IR excedido.", origem.line, origem.column
+            )]
+        );
+    };
+    se (nao nml_ir_tipo_conhecido(origem.kind)): {
+        retornar NmlIRBuildResult(
+            ok = falso, node = nml_ir_no_vazio(), next_id = proximo_id,
+            node_count = 0, diagnostics = [nml_ir_diagnostico(
+                "NML-IR-002", "Tipo de no AST nao suportado pela IR: " + origem.kind + ".",
+                origem.line, origem.column
+            )]
+        );
+    };
+
+    var filhos_ir: lista_NmlIRNode = [];
+    var id_seguinte: u64 = proximo_id + 1;
+    var total_nos: u64 = 1;
+    var diagnosticos: lista_NmlDiagnostic = [];
+    para (filho_origem em origem.children): {
+        var filho_compilado: NmlIRBuildResult = nml_ir_compilar_no(
+            filho_origem, proximo_id, id_seguinte, profundidade + 1
+        );
+        se (nao filho_compilado.ok): {
+            retornar NmlIRBuildResult(
+                ok = falso, node = nml_ir_no_vazio(),
+                next_id = filho_compilado.next_id,
+                node_count = total_nos + filho_compilado.node_count,
+                diagnostics = diagnosticos + filho_compilado.diagnostics
+            );
+        };
+        filhos_ir = filhos_ir + [filho_compilado.node];
+        id_seguinte = filho_compilado.next_id;
+        total_nos = total_nos + filho_compilado.node_count;
+        diagnosticos = diagnosticos + filho_compilado.diagnostics;
+    };
+
+    var convertido: NmlIRNode = NmlIRNode(
+        id = proximo_id, parent_id = id_pai, kind = origem.kind,
+        opcode = nml_ir_opcode_para_ast(origem.kind),
+        name = origem.name, declared_type = origem.declared_type,
+        inferred_type = origem.inferred_type, value = origem.value,
+        source_file = origem.file, line = origem.line, column = origem.column,
+        end_line = origem.end_line, end_column = origem.end_column,
+        start = origem.start, finish = origem.finish, children = filhos_ir
+    );
+    retornar NmlIRBuildResult(
+        ok = verdadeiro, node = convertido, next_id = id_seguinte,
+        node_count = total_nos, diagnostics = diagnosticos
+    );
+};
+
+
+publico funcao nml_ir_contar_filhos(valores: lista_NmlIRNode) -> u64: {
+    var total: u64 = 0;
+    para (valor em valores): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_ir_validar_forma(no: NmlIRNode) -> booleano: {
+    var total: u64 = nml_ir_contar_filhos(no.children);
+    se (no.kind == "document"): { retornar no.parent_id == 0; };
+    se (no.kind == "element" ou no.kind == "property" ou no.kind == "metadata" ou
+        no.kind == "expression" ou no.kind == "group" ou no.kind == "unary" ou
+        no.kind == "member" ou no.kind == "else"): { retornar total == 1; };
+    se (no.kind == "binary" ou no.kind == "for"): { retornar total == 2; };
+    se (no.kind == "conditional"): { retornar total == 2 ou total == 3; };
+    se (no.kind == "call"): { retornar total >= 1; };
+    se (no.kind == "literal" ou no.kind == "symbol" ou no.kind == "reference" ou
+        no.kind == "identifier"): { retornar total == 0; };
+    retornar verdadeiro;
+};
+
+publico funcao nml_ir_validar_no(
+    no: NmlIRNode,
+    id_pai: u64,
+    profundidade: u64,
+    vistos: lista_texto
+) -> NmlIRValidationWalk: {
+    var diagnosticos: lista_NmlDiagnostic = [];
+    var ids: lista_texto = vistos;
+    var quantidade: u64 = 1;
+    se (profundidade > 512): {
+        retornar NmlIRValidationWalk(
+            ok = falso, node_count = 0, seen_ids = vistos,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-006", "Profundidade maxima da IR excedida.", no.line, no.column
+            )]
+        );
+    };
+    se (no.id == 0): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-003", "Identidade de no IR nao pode ser zero.", no.line, no.column
+        )];
+    };
+    se (no.parent_id != id_pai): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-004", "Relacao pai-filho inconsistente na IR.", no.line, no.column
+        )];
+    };
+    var id_texto: texto = nml_texto_de_u64(no.id);
+    se (nml_validacao_contem(ids, id_texto)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-003", "Identidade duplicada na IR: " + id_texto + ".", no.line, no.column
+        )];
+    };
+    senao: {
+        ids = ids + [id_texto];
+    };
+    se (nao nml_ir_tipo_conhecido(no.kind)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-002", "Tipo de no IR desconhecido: " + no.kind + ".", no.line, no.column
+        )];
+    };
+    se (no.opcode != nml_ir_opcode_para_ast(no.kind)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Opcode da IR nao corresponde ao tipo do no.", no.line, no.column
+        )];
+    };
+    se (nao nml_ir_validar_forma(no)): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Estrutura invalida para o tipo de no IR: " + no.kind + ".",
+            no.line, no.column
+        )];
+    };
+    se (no.line == 0 ou no.column == 0 ou no.end_line < no.line ou no.start > no.finish): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-005", "Intervalo de origem invalido na IR.", no.line, no.column
+        )];
+    };
+
+    para (filho_ir em no.children): {
+        var validacao_filho: NmlIRValidationWalk = nml_ir_validar_no(
+            filho_ir, no.id, profundidade + 1, ids
+        );
+        ids = validacao_filho.seen_ids;
+        quantidade = quantidade + validacao_filho.node_count;
+        diagnosticos = diagnosticos + validacao_filho.diagnostics;
+    };
+    se (quantidade > 250000): {
+        diagnosticos = diagnosticos + [nml_ir_diagnostico(
+            "NML-IR-006", "Limite de 250000 nos da IR excedido.", no.line, no.column
+        )];
+    };
+    retornar NmlIRValidationWalk(
+        ok = nml_contar_diagnosticos(diagnosticos) == 0,
+        node_count = quantidade,
+        seen_ids = ids,
+        diagnostics = diagnosticos
+    );
+};
+
+publico funcao nml_ir_validar(raiz: NmlIRNode) -> NmlIRValidationResult: {
+    se (raiz.kind != "document"): {
+        retornar NmlIRValidationResult(
+            ok = falso, node_count = 0,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-001", "A raiz da IR deve ser um documento NML.", raiz.line, raiz.column
+            )]
+        );
+    };
+    var caminhada: NmlIRValidationWalk = nml_ir_validar_no(raiz, 0, 0, []);
+    retornar NmlIRValidationResult(
+        ok = caminhada.ok,
+        node_count = caminhada.node_count,
+        diagnostics = caminhada.diagnostics
+    );
+};
+
+publico funcao nml_ir_compilar(ast: NmlNode) -> NmlIRDocument: {
+    se (ast.kind != "document"): {
+        retornar NmlIRDocument(
+            ok = falso, root = nml_ir_no_vazio(), node_count = 0,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-001", "A AST de entrada deve possuir raiz document.", ast.line, ast.column
+            )]
+        );
+    };
+    var compilacao: NmlIRBuildResult = nml_ir_compilar_no(ast, 0, 1, 0);
+    se (nao compilacao.ok): {
+        retornar NmlIRDocument(
+            ok = falso, root = nml_ir_no_vazio(),
+            node_count = compilacao.node_count, diagnostics = compilacao.diagnostics
+        );
+    };
+    var validacao: NmlIRValidationResult = nml_ir_validar(compilacao.node);
+    retornar NmlIRDocument(
+        ok = validacao.ok, root = compilacao.node,
+        node_count = compilacao.node_count,
+        diagnostics = compilacao.diagnostics + validacao.diagnostics
+    );
+};
+
+
+
+publico funcao nml_ir_compilar_resultado(resultado: NmlResult) -> NmlIRDocument: {
+    se (nao resultado.ok): {
+        retornar NmlIRDocument(
+            ok = falso,
+            root = nml_ir_no_vazio(),
+            node_count = 0,
+            diagnostics = resultado.diagnostics
+        );
+    };
+    retornar nml_ir_compilar(resultado.root);
+};
+
+publico funcao nml_ir_buscar_no_rec(raiz: NmlIRNode, id: u64) -> NmlIRLookup: {
+    se (raiz.id == id): {
+        retornar NmlIRLookup(found = verdadeiro, node = raiz);
+    };
+    para (filho em raiz.children): {
+        var busca: NmlIRLookup = nml_ir_buscar_no_rec(filho, id);
+        se (busca.found): { retornar busca; };
+    };
+    retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+};
+
+publico funcao nml_ir_buscar_no(raiz: NmlIRNode, id: u64) -> NmlIRLookup: {
+    se (id == 0): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_no_rec(raiz, id);
+};
+
+publico funcao nml_ir_buscar_propriedade(
+    raiz: NmlIRNode,
+    id_elemento: u64,
+    nome: texto
+) -> NmlIRLookup: {
+    var elemento: NmlIRLookup = nml_ir_buscar_no(raiz, id_elemento);
+    se (nao elemento.found ou elemento.node.kind != "element" ou
+        nml_ir_contar_filhos(elemento.node.children) != 1): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    var conteudo: NmlIRNode = elemento.node.children[0];
+    se (conteudo.kind != "block" e conteudo.kind != "object"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    para (propriedade em conteudo.children): {
+        se (propriedade.kind == "property" e propriedade.name == nome): {
+            retornar NmlIRLookup(found = verdadeiro, node = propriedade);
+        };
+    };
+    retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+};
+
+
+publico funcao nml_runtime_coletar_elementos_com_pai(
+    raiz: NmlIRNode,
+    pai_visual: u64
+) -> lista_NmlRuntimeElement: {
+    var resultado: lista_NmlRuntimeElement = [];
+    var proximo_pai: u64 = pai_visual;
+    se (raiz.kind == "element"): {
+        resultado = resultado + [NmlRuntimeElement(
+            id = raiz.id, parent_id = pai_visual, name = raiz.name,
+            tag = raiz.value, lifecycle = "created"
+        )];
+        proximo_pai = raiz.id;
+    };
+    para (filho_runtime em raiz.children): {
+        resultado = resultado + nml_runtime_coletar_elementos_com_pai(
+            filho_runtime, proximo_pai
+        );
+    };
+    retornar resultado;
+};
+
+publico funcao nml_runtime_coletar_elementos(raiz: NmlIRNode) -> lista_NmlRuntimeElement: {
+    retornar nml_runtime_coletar_elementos_com_pai(raiz, 0);
+};
+
+publico funcao nml_runtime_elementos_com_estado(
+    elementos: lista_NmlRuntimeElement,
+    estado: texto
+) -> lista_NmlRuntimeElement: {
+    var resultado: lista_NmlRuntimeElement = [];
+    para (elemento_runtime em elementos): {
+        resultado = resultado + [NmlRuntimeElement(
+            id = elemento_runtime.id,
+            parent_id = elemento_runtime.parent_id,
+            name = elemento_runtime.name,
+            tag = elemento_runtime.tag,
+            lifecycle = estado
+        )];
+    };
+    retornar resultado;
+};
