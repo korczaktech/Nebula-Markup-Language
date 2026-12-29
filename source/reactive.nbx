@@ -1,4 +1,5 @@
 // Modulo reactive da implementacao NML.
+importar ast(nml_texto_de_u64);
 importar ast(nml_diagnostic);
 importar ast(NmlDiagnostic);
 importar ir(NmlRuntimeInstance);
