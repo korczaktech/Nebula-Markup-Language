@@ -11,5 +11,5 @@ trap 'rm -f "$c_file"' EXIT
 (cd "$root" && "$NEBULA_BIN" check source/main.nbx)
 (cd "$root" && "$NEBULA_BIN" emit-c source/main.nbx -o "$c_file" --no-opt)
 cc -std=c11 -O2 "$c_file" -o "$output"
-"$output" check "$root/tests/integration/fixtures/cli.nml" >/dev/null
+"$output" check "$root/testes/integration/fixtures/cli.nml" >/dev/null
 printf 'NML CLI compilada: %s\n' "$output"
