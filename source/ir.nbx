@@ -1,4 +1,5 @@
 // Modulo ir da implementacao NML.
+importar ast(nml_texto_de_u64);
 importar ast(nml_contar_diagnosticos);
 importar ast(nml_diagnostic);
 importar ast(NmlDiagnostic);
