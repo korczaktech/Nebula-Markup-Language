@@ -8326,7 +8326,7 @@ funcao principal() -> i32: {
         retornar 161;
     };
     var style_ir_demo: texto = substituir_texto(
-        ler_arquivo("tests/fixtures/estilo_nsl.ir"),
+        ler_arquivo("testes/fixtures/estilo_nsl.ir"),
         "|42|",
         "|" + nml_texto_de_u64(demo_botao.id) + "|"
     );
@@ -8352,7 +8352,7 @@ funcao principal() -> i32: {
         retornar 192;
     };
     var style_ir_v2: texto = substituir_texto(
-        ler_arquivo("tests/fixtures/estilo_nsl_v2.ir"),
+        ler_arquivo("testes/fixtures/estilo_nsl_v2.ir"),
         "|42|",
         "|" + nml_texto_de_u64(demo_botao.id) + "|"
     );
