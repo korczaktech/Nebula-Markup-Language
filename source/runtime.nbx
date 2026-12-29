@@ -1,0 +1,175 @@
+// Modulo runtime da implementacao NML.
+importar ir(nml_ir_buscar_no);
+importar ir(nml_ir_buscar_propriedade);
+importar ir(nml_ir_diagnostico);
+importar ir(nml_ir_no_vazio);
+importar ir(nml_ir_validar);
+importar ir(nml_runtime_coletar_elementos);
+importar ir(nml_runtime_elementos_com_estado);
+importar ir(NmlIRDocument);
+importar ir(NmlIRLookup);
+importar ir(NmlIRValidationResult);
+importar ir(NmlRuntimeElement);
+importar ir(NmlRuntimeElementLookup);
+importar ir(NmlRuntimeInstance);
+importar ir(NmlRuntimeResult);
+
+publico funcao nml_runtime_buscar_elemento(
+    instancia: NmlRuntimeInstance,
+    id: u64
+) -> NmlRuntimeElementLookup: {
+    para (elemento_runtime em instancia.elements): {
+        se (elemento_runtime.id == id): {
+            retornar NmlRuntimeElementLookup(found = verdadeiro, element = elemento_runtime);
+        };
+    };
+    retornar NmlRuntimeElementLookup(
+        found = falso,
+        element = NmlRuntimeElement(id = 0, parent_id = 0, name = "", tag = "", lifecycle = "invalid")
+    );
+};
+
+publico funcao nml_runtime_criar(
+    documento: NmlIRDocument,
+    identificador_contexto: texto
+) -> NmlRuntimeResult: {
+    se (identificador_contexto == ""): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = "", generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
+            ),
+            diagnostics = [nml_ir_diagnostico(
+                "NML-RT-001", "Contexto de runtime exige identificador nao vazio.", 1, 1
+            )]
+        );
+    };
+    se (nao documento.ok): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
+            ),
+            diagnostics = documento.diagnostics
+        );
+    };
+    var validacao: NmlIRValidationResult = nml_ir_validar(documento.root);
+    se (nao validacao.ok): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
+            ),
+            diagnostics = validacao.diagnostics
+        );
+    };
+    se (validacao.node_count != documento.node_count): {
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = NmlRuntimeInstance(
+                context_id = identificador_contexto, generation = 0, lifecycle = "invalid",
+                source_file = "", node_count = 0, root = nml_ir_no_vazio(), elements = []
+            ),
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-005", "Contagem declarada de nos diverge da arvore IR.", 1, 1
+            )]
+        );
+    };
+    retornar NmlRuntimeResult(
+        ok = verdadeiro,
+        instance = NmlRuntimeInstance(
+            context_id = identificador_contexto, generation = 1, lifecycle = "created",
+            source_file = documento.root.source_file,
+            node_count = documento.node_count, root = documento.root,
+            elements = nml_runtime_coletar_elementos(documento.root)
+        ),
+        diagnostics = []
+    );
+};
+
+publico funcao nml_runtime_preparar(instancia: NmlRuntimeInstance) -> NmlRuntimeResult: {
+    se (instancia.lifecycle != "created"): {
+        retornar NmlRuntimeResult(
+            ok = falso, instance = instancia,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-RT-002",
+                "Somente instancias no estado created podem ser preparadas.",
+                instancia.root.line, instancia.root.column
+            )]
+        );
+    };
+    var validacao: NmlIRValidationResult = nml_ir_validar(instancia.root);
+    se (nao validacao.ok ou validacao.node_count != instancia.node_count): {
+        se (nao validacao.ok): {
+            retornar NmlRuntimeResult(ok = falso, instance = instancia, diagnostics = validacao.diagnostics);
+        };
+        retornar NmlRuntimeResult(
+            ok = falso,
+            instance = instancia,
+            diagnostics = [nml_ir_diagnostico(
+                "NML-IR-005", "Contagem declarada de nos diverge da arvore IR.", 1, 1
+            )]
+        );
+    };
+    var preparada: NmlRuntimeInstance = instancia;
+    preparada.lifecycle = "prepared";
+    preparada.elements = nml_runtime_elementos_com_estado(instancia.elements, "prepared");
+    preparada.generation = preparada.generation + 1;
+    retornar NmlRuntimeResult(ok = verdadeiro, instance = preparada, diagnostics = []);
+};
+
+publico funcao nml_runtime_descartar(instancia: NmlRuntimeInstance) -> NmlRuntimeResult: {
+    se (instancia.lifecycle == "disposed"): {
+        retornar NmlRuntimeResult(ok = verdadeiro, instance = instancia, diagnostics = []);
+    };
+    var descartada: NmlRuntimeInstance = instancia;
+    descartada.lifecycle = "disposed";
+    descartada.generation = descartada.generation + 1;
+    descartada.elements = nml_runtime_elementos_com_estado(instancia.elements, "disposed");
+    descartada.node_count = 0;
+    descartada.root = nml_ir_no_vazio();
+    retornar NmlRuntimeResult(ok = verdadeiro, instance = descartada, diagnostics = []);
+};
+
+publico funcao nml_runtime_buscar_no(
+    instancia: NmlRuntimeInstance,
+    id: u64
+) -> NmlIRLookup: {
+    se (instancia.lifecycle != "prepared"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_no(instancia.root, id);
+};
+
+publico funcao nml_runtime_buscar_propriedade(
+    instancia: NmlRuntimeInstance,
+    id_elemento: u64,
+    nome: texto
+) -> NmlIRLookup: {
+    se (instancia.lifecycle != "prepared"): {
+        retornar NmlIRLookup(found = falso, node = nml_ir_no_vazio());
+    };
+    retornar nml_ir_buscar_propriedade(instancia.root, id_elemento, nome);
+};
+
+publico funcao nml_runtime_contar_elementos(instancia: NmlRuntimeInstance) -> u64: {
+    var total: u64 = 0;
+    para (elemento_runtime em instancia.elements): { total = total + 1; };
+    retornar total;
+};
+
+publico funcao nml_runtime_contar_nos(instancia: NmlRuntimeInstance) -> u64: {
+    se (instancia.lifecycle == "disposed"): { retornar 0; };
+    retornar instancia.node_count;
+};
+
+
+
+
+// ============================================================================
+// FASE 2 — ETAPA 3: SIGNALS, ESTADOS REATIVOS, EVENTOS E ATUALIZACAO
+// O runtime agenda alteracoes; a aplicacao efetiva ocorre no ciclo de atualizacao.
+// Esta camada nao desenha, rasteriza ou depende de backend grafico.
