@@ -1,0 +1,211 @@
+// Modulo zenith da implementacao NML.
+importar ast(NmlResult);
+importar graphics(nml_graphics_backend_apresentar);
+importar graphics(nml_graphics_backend_iniciar_zenithos);
+importar graphics(nml_graphics_buscar_caixa);
+importar graphics(nml_graphics_contar_cor);
+importar graphics(nml_graphics_renderizar);
+importar graphics(nml_graphics_superficie_criar);
+importar graphics(NmlGraphicsPresentResult);
+importar graphics(NmlGraphicsResult);
+importar ir(nml_ir_compilar_resultado);
+importar ir(NmlIRDocument);
+importar ir(NmlRuntimeResult);
+importar layout(nml_layout_buscar_id_por_texto);
+importar layout(nml_layout_calcular_ir);
+importar layout(NmlLayoutBox);
+importar layout(NmlLayoutResult);
+importar layout(NmlLayoutViewport);
+importar modules(nml_analisar);
+importar modules(nml_analisar_arquivo);
+importar runtime(nml_runtime_criar);
+importar runtime(nml_runtime_preparar);
+importar sistema(arquivo_existe_no_sistema);
+importar sistema(ler_arquivo);
+importar styles(nml_layout_calcular_ir_com_estilos);
+importar zenith_graphics(graphics_info);
+
+publico funcao nml_zenith_demo_executar() -> i64: {
+    var informacoes: lista_u64 = graphics_info();
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 ou
+        informacoes[1] * informacoes[2] > 1048576): {
+        retornar -1;
+    };
+
+    var documento: texto =
+        "nml raiz(login): {\n" +
+        "  janela(principal): {\n" +
+        "    largura: \"100%\";\n" +
+        "    altura: \"100%\";\n" +
+        "    direcao: \"vertical\";\n" +
+        "    alinhamento: \"centro\";\n" +
+        "    distribuicao: \"centro\";\n" +
+        "    cor_fundo: \"#0B1020\";\n" +
+        "    painel(cartao): {\n" +
+        "      largura: 340dp;\n" +
+        "      altura: 260dp;\n" +
+        "      preenchimento: 20dp;\n" +
+        "      direcao: \"vertical\";\n" +
+        "      espacamento: 6dp;\n" +
+        "      cor_fundo: \"#17243A\";\n" +
+        "      alinhamento: \"inicio\";\n" +
+        "      texto(marca): {\n" +
+        "        cor_texto: \"#57D6FF\";\n" +
+        "        texto: \"ZENITHOS\";\n" +
+        "      };\n" +
+        "      texto(titulo): {\n" +
+        "        cor_texto: \"#FFFFFF\";\n" +
+        "        texto: \"BEM-VINDO\";\n" +
+        "      };\n" +
+        "      texto(subtitulo): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"ENTRE PARA CONTINUAR\";\n" +
+        "      };\n" +
+        "      texto(rotulo_usuario): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"USUARIO\";\n" +
+        "      };\n" +
+        "      painel(campo_usuario): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 32dp;\n" +
+        "        preenchimento: 8dp;\n" +
+        "        cor_fundo: \"#0B1020\";\n" +
+        "        texto(placeholder_usuario): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"DIGITE SEU USUARIO\";\n" +
+        "        };\n" +
+        "      };\n" +
+        "      texto(rotulo_senha): {\n" +
+        "        cor_texto: \"#AAB7CC\";\n" +
+        "        texto: \"SENHA\";\n" +
+        "      };\n" +
+        "      painel(campo_senha): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 32dp;\n" +
+        "        preenchimento: 8dp;\n" +
+        "        cor_fundo: \"#0B1020\";\n" +
+        "        texto(placeholder_senha): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"********\";\n" +
+        "        };\n" +
+        "      };\n" +
+        "      botao(entrar): {\n" +
+        "        largura: \"100%\";\n" +
+        "        altura: 36dp;\n" +
+        "        cor_fundo: \"#2F80ED\";\n" +
+        "        alinhamento: \"centro\";\n" +
+        "        texto(rotulo_entrar): {\n" +
+        "          cor_texto: \"#FFFFFF\";\n" +
+        "          texto: \"ENTRAR\";\n" +
+        "        };\n" +
+        "      };\n" +
+        "    };\n" +
+        "  };\n" +
+        "};";
+
+    var analise: NmlResult = nml_analisar(documento);
+    se (nao analise.ok): { retornar -2; };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(analise);
+    se (nao ir.ok): { retornar -3; };
+
+    var runtime: NmlRuntimeResult = nml_runtime_criar(ir, "zenith-nml-static");
+    se (nao runtime.ok): { retornar -4; };
+    var runtime_pronto: NmlRuntimeResult = nml_runtime_preparar(runtime.instance);
+    se (nao runtime_pronto.ok): { retornar -5; };
+
+    // Render at 2x logical scale so the 5x7 NML glyphs are readable on screen.
+    // Layout coordinates use milli-dp; keep the surface logical viewport
+    // in the same unit while rendering at 2 physical pixels per logical dp.
+    var largura_logica: u64 = informacoes[1] * 1000 / 2;
+    var altura_logica: u64 = informacoes[2] * 1000 / 2;
+    se (largura_logica == 0 ou altura_logica == 0): { retornar -6; };
+
+    var layout: NmlLayoutResult = nml_layout_calcular_ir(
+        ir, NmlLayoutViewport(
+            width = largura_logica, height = altura_logica, density_milli = 1000
+        )
+    );
+    se (nao layout.ok): { retornar -6; };
+
+    // Refuse to present a blank frame if the title was not measured.
+    var titulo_id: u64 = nml_layout_buscar_id_por_texto(
+        layout.root, "texto", "BEM-VINDO"
+    );
+    se (titulo_id == 0): { retornar -11; };
+    var titulo_caixa: NmlLayoutBox = nml_graphics_buscar_caixa(
+        layout.root, titulo_id
+    );
+    se (titulo_caixa.width == 0 ou titulo_caixa.height == 0): {
+        retornar -12;
+    };
+
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        informacoes[1], informacoes[2], largura_logica, altura_logica,
+        "#0B1020"
+    );
+    se (nao superficie.ok): { retornar -7; };
+    var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        superficie.context
+    );
+    se (nao backend.ok): { retornar -8; };
+    var render: NmlGraphicsResult = nml_graphics_renderizar(layout, backend.context);
+    se (nao render.ok): { retornar -9; };
+    se (nml_graphics_contar_cor(render.context.surface, 4294967295) == 0): {
+        retornar -13;
+    };
+    var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
+        render.context
+    );
+    se (nao apresentacao.ok): { retornar -10; };
+
+    retornar 0;
+};
+
+
+publico funcao nml_zenithos_renderizar_arquivo(
+    caminho_nml: texto,
+    caminho_style_ir: texto
+) -> i64: {
+    se (nao arquivo_existe_no_sistema(caminho_nml)): { retornar -20; };
+    se (caminho_style_ir != "-" e nao arquivo_existe_no_sistema(caminho_style_ir)): {
+        retornar -21;
+    };
+    var informacoes: lista_u64 = graphics_info();
+    se (informacoes[0] != 0 ou informacoes[1] == 0 ou informacoes[2] == 0 ou
+        informacoes[1] * informacoes[2] > 1048576): {
+        retornar -22;
+    };
+    var documento: NmlResult = nml_analisar_arquivo(caminho_nml, ".");
+    se (nao documento.ok): { retornar -23; };
+    var ir: NmlIRDocument = nml_ir_compilar_resultado(documento);
+    se (nao ir.ok): { retornar -24; };
+    var style_ir: texto = "";
+    se (caminho_style_ir != "-"): { style_ir = ler_arquivo(caminho_style_ir); };
+    var largura_logica: u64 = informacoes[1] * 1000 / 2;
+    var altura_logica: u64 = informacoes[2] * 1000 / 2;
+    se (largura_logica == 0 ou altura_logica == 0): { retornar -25; };
+    var viewport: NmlLayoutViewport = NmlLayoutViewport(
+        width = largura_logica, height = altura_logica, density_milli = 1000
+    );
+    var layout: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
+        ir, viewport, style_ir
+    );
+    se (nao layout.ok): { retornar -26; };
+    var superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        informacoes[1], informacoes[2], largura_logica, altura_logica, "#000000"
+    );
+    se (nao superficie.ok): { retornar -27; };
+    var backend: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        superficie.context
+    );
+    se (nao backend.ok): { retornar -28; };
+    var renderizado: NmlGraphicsResult = nml_graphics_renderizar(
+        layout, backend.context
+    );
+    se (nao renderizado.ok): { retornar -29; };
+    var apresentacao: NmlGraphicsPresentResult = nml_graphics_backend_apresentar(
+        renderizado.context
+    );
+    se (nao apresentacao.ok): { retornar -30; };
+    retornar 0;
+};
