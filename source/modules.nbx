@@ -18,11 +18,13 @@ importar validator(nml_diagnosticos_tem_erros);
 importar validator(nml_validacao_caminho_seguro);
 importar validator(nml_validacao_contem);
 importar validator(nml_validar);
+importar validator(nml_validacao_aliases_adicionar);
+importar validator(nml_validacao_aliases_limpar);
+importar parser(nml_parser_resultado);
 
 global variavel nml_import_diagnosticos: lista_NmlDiagnostic = [];
 global variavel nml_import_ativos: lista_texto = [];
 global variavel nml_import_visitados: lista_texto = [];
-global variavel nml_import_aliases: lista_NmlNode = [];
 global variavel nml_import_documentos: lista_NmlNode = [];
 
 publico funcao nml_analisar(codigo: texto) -> NmlResult: {
@@ -117,7 +119,7 @@ publico funcao nml_import_processar(no: NmlNode, caminho_atual: texto, raiz_perm
                                             no.column
                                         );
                                         novo_alias_importacao.file = caminho_atual;
-                                        nml_import_aliases = nml_import_aliases + [novo_alias_importacao];
+                                        nml_validacao_aliases_adicionar(novo_alias_importacao);
                                     };
                                     nml_import_processar(documento_importado, caminho_resolvido, raiz_permitida);
                                     var diagnosticos_importados: lista_NmlDiagnostic = nml_diagnosticos_com_arquivo(
@@ -199,7 +201,7 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
 
     documento = nml_arquivo_com_fonte(documento, arquivo_canonico);
     nml_import_diagnosticos = [];
-    nml_import_aliases = [];
+    nml_validacao_aliases_limpar();
     nml_import_documentos = [];
     nml_import_ativos = [arquivo_canonico];
     nml_import_visitados = [arquivo_canonico];
