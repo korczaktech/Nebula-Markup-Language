@@ -252,7 +252,7 @@ publico funcao nml_graphics_blend(origem: u32, destino: u32, alpha: u32) -> u32:
 };
 
 publico funcao nml_graphics_u32_para_u64(valor: u32) -> u64: {
-    var convertido: u64 = valor;
+    var convertido: u64 = converter_u64(valor);
     retornar convertido;
 };
 
