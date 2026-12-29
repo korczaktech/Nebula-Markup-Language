@@ -429,7 +429,10 @@ publico funcao nml_graphics_recurso_buscar(
     para (recurso em recursos): {
         se (recurso.id == id e recurso.lifecycle == "active"): { retornar recurso; };
     };
-    retornar NmlGraphicsResource(id = "", width = 0, height = 0, pixels = [], lifecycle = "invalid");
+    var pixel_vazio: u32 = 0;
+    var pixels_vazios: lista_u32 = [pixel_vazio];
+    pixels_vazios = [];
+    retornar NmlGraphicsResource(id = "", width = 0, height = 0, pixels = pixels_vazios, lifecycle = "invalid");
 };
 
 publico funcao nml_graphics_mapear_x(valor: u64, superficie: NmlGraphicsSurface) -> u64: {
