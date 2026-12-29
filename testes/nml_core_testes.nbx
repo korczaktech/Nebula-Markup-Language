@@ -1,0 +1,2369 @@
+// Suíte de testes unitários e de integração do núcleo NML.
+importar ast(nml_caractere_em_byte);
+importar ast(nml_node_empty);
+importar ast(nml_tamanho_bytes);
+importar ast(nml_texto_de_u64);
+importar ast(NmlLexResult);
+importar ast(NmlNode);
+importar ast(NmlParseResult);
+importar ast(NmlResult);
+importar cli(nml_cli_contar_argumentos);
+importar cli(nml_cli_executar);
+importar graphics(nml_graphics_backend_configurar_zenithos);
+importar graphics(nml_graphics_backend_definir_zenithos);
+importar graphics(nml_graphics_backend_entrada_zenithos);
+importar graphics(nml_graphics_backend_frame);
+importar graphics(nml_graphics_backend_iniciar_zenithos);
+importar graphics(nml_graphics_blend);
+importar graphics(nml_graphics_contar_cor);
+importar graphics(nml_graphics_contar_diferencas);
+importar graphics(nml_graphics_contar_pixels);
+importar graphics(nml_graphics_cor);
+importar graphics(nml_graphics_descartar);
+importar graphics(nml_graphics_entrada_processar);
+importar graphics(nml_graphics_glyph);
+importar graphics(nml_graphics_hit_test);
+importar graphics(nml_graphics_layout_reativo);
+importar graphics(nml_graphics_limitar_borda);
+importar graphics(nml_graphics_mapear_x);
+importar graphics(nml_graphics_mapear_y);
+importar graphics(nml_graphics_pixel);
+importar graphics(nml_graphics_recurso_descartar);
+importar graphics(nml_graphics_recurso_registrar);
+importar graphics(nml_graphics_renderizar);
+importar graphics(nml_graphics_renderizar_reativo);
+importar graphics(nml_graphics_retangulo);
+importar graphics(nml_graphics_superficie_clonar);
+importar graphics(nml_graphics_superficie_criar);
+importar graphics(nml_graphics_texto);
+importar graphics(nml_zenithos_frame_preparar);
+importar graphics(NmlGraphicsHitResult);
+importar graphics(NmlGraphicsInput);
+importar graphics(NmlGraphicsInputResult);
+importar graphics(NmlGraphicsResource);
+importar graphics(NmlGraphicsResult);
+importar graphics(NmlGraphicsSurface);
+importar graphics(NmlZenithOSFrameResult);
+importar ir(nml_ir_buscar_no);
+importar ir(nml_ir_buscar_propriedade);
+importar ir(nml_ir_compilar);
+importar ir(nml_ir_compilar_resultado);
+importar ir(nml_ir_contar_filhos);
+importar ir(nml_ir_validar);
+importar ir(NmlIRDocument);
+importar ir(NmlIRLookup);
+importar ir(NmlIRNode);
+importar ir(NmlIRValidationResult);
+importar ir(NmlRuntimeElementLookup);
+importar ir(NmlRuntimeInstance);
+importar ir(NmlRuntimeResult);
+importar layout(nml_layout_aplicar_heranca);
+importar layout(nml_layout_calcular);
+importar layout(nml_layout_calcular_ir);
+importar layout(nml_layout_contar_caixas);
+importar layout(nml_layout_converter_ir);
+importar layout(nml_layout_elemento_visual);
+importar layout(nml_layout_medida_intrinseca);
+importar layout(nml_layout_no_vazio);
+importar layout(NmlLayoutBox);
+importar layout(NmlLayoutMeasure);
+importar layout(NmlLayoutNode);
+importar layout(NmlLayoutResult);
+importar layout(NmlLayoutViewport);
+importar lexer(nml_lexer_analisar);
+importar modules(nml_analisar);
+importar modules(nml_analisar_arquivo);
+importar modules(nml_documento_valido);
+importar parser(nml_analisar_sintaxe);
+importar parser(nml_parser_resultado);
+importar reactive(nml_reactive_atualizar);
+importar reactive(nml_reactive_buscar_propriedade);
+importar reactive(nml_reactive_buscar_sinal);
+importar reactive(nml_reactive_contar_textos);
+importar reactive(nml_reactive_contexto_criar);
+importar reactive(nml_reactive_definir_somente_leitura);
+importar reactive(nml_reactive_dependencia_adicionar);
+importar reactive(nml_reactive_descartar);
+importar reactive(nml_reactive_evento_emitir);
+importar reactive(nml_reactive_handler_registrar);
+importar reactive(nml_reactive_propriedade_registrar);
+importar reactive(nml_reactive_sinal_criar);
+importar reactive(nml_reactive_sinal_definir);
+importar reactive(nml_reactive_sinal_ler);
+importar reactive(NmlReactiveContext);
+importar reactive(NmlReactivePropertyLookup);
+importar reactive(NmlReactiveReadResult);
+importar reactive(NmlReactiveResult);
+importar reactive(NmlReactiveSignalLookup);
+importar runtime(nml_runtime_buscar_elemento);
+importar runtime(nml_runtime_buscar_no);
+importar runtime(nml_runtime_buscar_propriedade);
+importar runtime(nml_runtime_contar_elementos);
+importar runtime(nml_runtime_contar_nos);
+importar runtime(nml_runtime_criar);
+importar runtime(nml_runtime_descartar);
+importar runtime(nml_runtime_preparar);
+importar runtime_texto(substituir_texto);
+importar sistema(exibir_linha);
+importar sistema(ler_arquivo);
+importar styles(nml_external_style_desserializar);
+importar styles(nml_layout_calcular_ir_com_estilos);
+importar styles(NmlExternalStyleParseResult);
+importar validator(nml_definir_esquemas_fechados);
+importar validator(nml_limpar_bibliotecas_registradas);
+importar validator(nml_limpar_esquemas_elementos);
+importar validator(nml_limpar_funcoes_registradas);
+importar validator(nml_registrar_biblioteca);
+importar validator(nml_registrar_esquema_elemento);
+importar validator(nml_registrar_funcao);
+importar validator(nml_registrar_tipo_propriedade_esquema);
+importar sistema(exibir_linha);
+
+publico funcao principal() -> i32: {
+    var argumentos: lista_texto = obter_argumentos_cli();
+    se (nml_cli_contar_argumentos(argumentos) > 0): { retornar nml_cli_executar(argumentos); };
+    var documento_valido: texto = "nml raiz(aplicacao): {" +
+        "arquivo(unico): \"aplicacao.nml\";" +
+        "versao(unico): \"1.0.0\";" +
+        "janela(principal): {" +
+        "titulo: \"Exemplo\";" +
+        "largura: 800dp;" +
+        "texto(titulo, texto): \"Nebula Markup Language\";" +
+        "texto(resultado, expressao): { usuario.nome + \" - \" + usuario.id };" +
+        "lista(produtos, lista): [\"teclado\", \"mouse\"];" +
+        "painel(configuracao, objeto): { alinhamento: \"centro\"; visivel: verdadeiro; };" +
+        "se(verdadeiro): { texto(ativo): \"Ativo\"; }; " +
+        "senao: { texto(inativo): \"Inativo\"; };" +
+        "para((produto, indice) em produtos): { texto(nome): { produto.nome }; };" +
+        "};" +
+        "};";
+    var resultado_valido: booleano = nml_documento_valido(documento_valido);
+    se (nao resultado_valido): {
+        exibir_linha("FALHA: documento valido foi rejeitado.");
+        retornar 1;
+    };
+
+    var documento_duplicado: texto = "nml raiz(aplicacao): {" +
+        "texto(mensagem): \"A\";" +
+        "texto(mensagem): \"B\";" +
+        "};";
+    var resultado_duplicado: booleano = nml_documento_valido(documento_duplicado);
+    se (resultado_duplicado): {
+        exibir_linha("FALHA: identificador duplicado foi aceito.");
+        retornar 2;
+    };
+
+    var documento_tipo_invalido: texto = "nml raiz(aplicacao): {" +
+        "texto(mensagem, inteiro): \"nao e inteiro\";" +
+        "};";
+    var resultado_tipo: booleano = nml_documento_valido(documento_tipo_invalido);
+    se (resultado_tipo): {
+        exibir_linha("FALHA: tipo incompatível foi aceito.");
+        retornar 3;
+    };
+
+    var documento_sintaxe_invalida: texto = "nml raiz(aplicacao) { };";
+    var resultado_sintaxe: booleano = nml_documento_valido(documento_sintaxe_invalida);
+    se (resultado_sintaxe): {
+        exibir_linha("FALHA: sintaxe invalida foi aceita.");
+        retornar 4;
+    };
+
+    var documento_tipos_completos: texto = "nml raiz(tipos): {" +
+        "texto(t, texto): \"valor\";" +
+        "inteiro_valor(i, inteiro): 7;" +
+        "decimal_valor(d, decimal): 1.5;" +
+        "booleano_valor(b, booleano): verdadeiro;" +
+        "conteudo_nulo(n, nulo): nulo;" +
+        "cor_valor(c, cor): \"#AABBCC\";" +
+        "dimensao_valor(w, dimensao): 10dp;" +
+        "duracao_valor(dt, duracao): 250ms;" +
+        "lista_valor(l, lista): [1, \"x\", falso];" +
+        "objeto_valor(o, objeto): { chave: \"valor\"; };" +
+        "calculo(resultado_expr, expressao): { 1 + 2 * 3 };" +
+        "referencia_valor(r, referencia): @texto1;" +
+        "texto(texto1): \"alvo\";" +
+        "};";
+    var resultado_tipos: NmlResult = nml_analisar(documento_tipos_completos);
+    se (nao resultado_tipos.ok): {
+        exibir_linha("FALHA: categorias de tipos declarados.");
+        para (diagnostico_tipo em resultado_tipos.diagnostics): {
+            exibir_linha(diagnostico_tipo.code + ": " + diagnostico_tipo.message);
+        };
+        retornar 5;
+    };
+
+    var documento_cor_invalida: texto = "nml raiz(t): { cor(c, cor): \"#GGGGGG\"; };";
+    se (nml_documento_valido(documento_cor_invalida)): {
+        exibir_linha("FALHA: cor invalida foi aceita.");
+        retornar 6;
+    };
+
+    var documento_escopos_irmaos: texto = "nml raiz(t): {" +
+        "painel(a): { texto(nome): \"A\"; };" +
+        "painel(b): { texto(nome): \"B\"; };" +
+        "};";
+    se (nao nml_documento_valido(documento_escopos_irmaos)): {
+        exibir_linha("FALHA: identificadores locais em escopos diferentes.");
+        retornar 7;
+    };
+
+    var documento_referencia_local: texto = "nml raiz(t): {" +
+        "painel(p): {" +
+        "texto(origem): \"ok\";" +
+        "texto(destino, expressao): { @origem };" +
+        "};" +
+        "};";
+    se (nao nml_documento_valido(documento_referencia_local)): {
+        exibir_linha("FALHA: referencia no escopo local.");
+        retornar 8;
+    };
+
+    var documento_referencia_fora_escopo: texto = "nml raiz(t): {" +
+        "painel(a): { texto(origem): \"ok\"; };" +
+        "painel(b): { texto(destino, expressao): { @origem }; };" +
+        "};";
+    var resultado_referencia: NmlResult = nml_analisar(documento_referencia_fora_escopo);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia, "NML-REF-003")): {
+        exibir_linha("FALHA: referencia fora do escopo nao foi diagnosticada.");
+        retornar 9;
+    };
+
+    var documento_referencia_caminho: texto = "nml raiz(t): {" +
+        "painel(p): { texto(origem): \"ok\"; };" +
+        "texto(destino, expressao): { @p.origem };" +
+        "};";
+    var resultado_referencia_caminho: NmlResult = nml_analisar(documento_referencia_caminho);
+    se (nao resultado_referencia_caminho.ok): {
+        exibir_linha("FALHA: referencia por caminho.");
+        para (diagnostico_caminho em resultado_referencia_caminho.diagnostics): {
+            exibir_linha(diagnostico_caminho.code + ": " + diagnostico_caminho.message);
+        };
+        retornar 10;
+    };
+
+    var documento_referencia_ausente: texto = "nml raiz(t): {" +
+        "texto(destino, expressao): { @inexistente };" +
+        "};";
+    var resultado_referencia_ausente: NmlResult = nml_analisar(documento_referencia_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia_ausente, "NML-REF-001")): {
+        exibir_linha("FALHA: referencia ausente.");
+        retornar 26;
+    };
+
+    var documento_membro_ausente: texto = "nml raiz(t): {" +
+        "painel(p): { texto(origem): \"ok\"; };" +
+        "texto(destino, expressao): { @p.nao_existe };" +
+        "};";
+    var resultado_membro_ausente: NmlResult = nml_analisar(documento_membro_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_membro_ausente, "NML-REF-004")): {
+        exibir_linha("FALHA: membro de referencia inexistente.");
+        retornar 27;
+    };
+
+    var documento_referencia_ambigua: texto = "nml raiz(t): {" +
+        "texto(alvo): \"A\";" +
+        "texto(alvo): \"B\";" +
+        "texto(destino, expressao): { @alvo };" +
+        "};";
+    var resultado_referencia_ambigua: NmlResult = nml_analisar(documento_referencia_ambigua);
+    se (nao nml_teste_tem_diagnostico(resultado_referencia_ambigua, "NML-REF-002")): {
+        exibir_linha("FALHA: referencia ambigua.");
+        retornar 28;
+    };
+
+    var documento_referencia_raiz: texto = "nml raiz(aplicacao): {" +
+        "texto(destino, expressao): { @aplicacao.destino };" +
+        "};";
+    se (nao nml_documento_valido(documento_referencia_raiz)): {
+        exibir_linha("FALHA: referencia a raiz do documento.");
+        retornar 33;
+    };
+
+    var documento_precedencia: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 + 2 * 3 };" +
+        "};";
+    var arvore_precedencia: NmlNode = nml_analisar_sintaxe(documento_precedencia);
+    var elemento_precedencia: NmlNode = arvore_precedencia.children[0];
+    var raiz_precedencia: NmlNode = elemento_precedencia.children[0].children[0];
+    se (elemento_precedencia.inferred_type != "expressao" ou
+        raiz_precedencia.kind != "binary" ou raiz_precedencia.name != "+" ou
+        raiz_precedencia.children[1].kind != "binary" ou raiz_precedencia.children[1].name != "*"): {
+        exibir_linha("FALHA: precedencia aritmetica.");
+        retornar 11;
+    };
+
+    var resultado_lexer: NmlLexResult = nml_lexer_analisar("nml raiz(t): {};");
+    se (nao resultado_lexer.ok ou resultado_lexer.tokens[0].value != "nml"): {
+        exibir_linha("FALHA: API publica do lexer.");
+        retornar 29;
+    };
+
+    var resultado_parser_publico: NmlParseResult = nml_parser_resultado("nml raiz(t): {};");
+    se (nao resultado_parser_publico.ok ou resultado_parser_publico.root.kind != "document"): {
+        exibir_linha("FALHA: API publica do parser.");
+        retornar 30;
+    };
+
+    var documento_atribuicao: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { a = b = 1 };" +
+        "};";
+    var arvore_atribuicao: NmlNode = nml_analisar_sintaxe(documento_atribuicao);
+    var raiz_atribuicao: NmlNode = arvore_atribuicao.children[0].children[0].children[0];
+    se (raiz_atribuicao.name != "=" ou raiz_atribuicao.children[1].kind != "binary" ou
+        raiz_atribuicao.children[1].name != "="): {
+        exibir_linha("FALHA: associatividade da atribuicao.");
+        retornar 12;
+    };
+
+    var documento_comparacao_encadeada: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 < 2 < 3 };" +
+        "};";
+    var resultado_comparacao: NmlResult = nml_analisar(documento_comparacao_encadeada);
+    se (nao nml_teste_tem_diagnostico(resultado_comparacao, "NML-SYN-005")): {
+        exibir_linha("FALHA: comparacao encadeada.");
+        retornar 13;
+    };
+
+    var documento_operacao_invalida: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 1 + \"texto\" };" +
+        "};";
+    var resultado_operacao: NmlResult = nml_analisar(documento_operacao_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_operacao, "NML-TYP-002")): {
+        exibir_linha("FALHA: operacao entre tipos incompativeis.");
+        retornar 14;
+    };
+
+    var documento_divisao_zero: texto = "nml raiz(t): {" +
+        "expressao(valor, expressao): { 10 / 0 };" +
+        "};";
+    var resultado_divisao: NmlResult = nml_analisar(documento_divisao_zero);
+    se (nao nml_teste_tem_diagnostico(resultado_divisao, "NML-RUN-002")): {
+        exibir_linha("FALHA: divisao por zero.");
+        retornar 15;
+    };
+
+    var documento_chamada_nao_registrada: texto = "nml raiz(t): {" +
+        "botao(b): { ao_clicar: { confirmar() }; };" +
+        "};";
+    nml_limpar_funcoes_registradas();
+    var resultado_chamada: NmlResult = nml_analisar(documento_chamada_nao_registrada);
+    se (nao nml_teste_tem_diagnostico(resultado_chamada, "NML-RUN-004")): {
+        exibir_linha("FALHA: chamada nao registrada foi aceita.");
+        retornar 20;
+    };
+    nml_registrar_funcao("confirmar");
+    se (nao nml_documento_valido(documento_chamada_nao_registrada)): {
+        exibir_linha("FALHA: funcao registrada foi rejeitada.");
+        retornar 21;
+    };
+    nml_limpar_funcoes_registradas();
+
+    var documento_handler_multiplas: texto = "nml raiz(t): {" +
+        "botao(b): { ao_clicar: { valor = 1; confirmar(); }; };" +
+        "};";
+    nml_registrar_funcao("confirmar");
+    se (nao nml_documento_valido(documento_handler_multiplas)): {
+        exibir_linha("FALHA: bloco de handler com multiplas instrucoes.");
+        retornar 56;
+    };
+    nml_limpar_funcoes_registradas();
+
+    var documento_condicao_nao_booleana: NmlResult = nml_analisar(
+        "nml raiz(t): { se(1): { texto(x): \"x\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_condicao_nao_booleana, "NML-TYP-002")): {
+        exibir_linha("FALHA: condicao nao booleana.");
+        retornar 57;
+    };
+
+    var documento_iteravel_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { para(item em 1): { texto(x): \"x\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_iteravel_invalido, "NML-TYP-002")): {
+        exibir_linha("FALHA: iteravel invalido.");
+        retornar 58;
+    };
+
+    var documento_versao_invalida: texto = "nml raiz(t): { versao(unico): \"2.0.0\"; };";
+    var resultado_versao: NmlResult = nml_analisar(documento_versao_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_versao, "NML-RUN-006")): {
+        exibir_linha("FALHA: versao incompativel.");
+        retornar 16;
+    };
+
+    var documento_metadado_duplicado: texto = "nml raiz(t): {" +
+        "arquivo(unico): \"a.nml\";" +
+        "arq(unico): \"b.nml\";" +
+        "};";
+    var resultado_metadado: NmlResult = nml_analisar(documento_metadado_duplicado);
+    se (nao nml_teste_tem_diagnostico(resultado_metadado, "NML-STR-006")): {
+        exibir_linha("FALHA: metadados equivalentes duplicados.");
+        retornar 17;
+    };
+
+    var resultado_arquivo_importado: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_importacao.nml",
+        "testes/fixtures"
+    );
+    se (nao resultado_arquivo_importado.ok): {
+        exibir_linha("FALHA: resolucao de importacao valida.");
+        para (diagnostico_importacao_teste em resultado_arquivo_importado.diagnostics): {
+            exibir_linha(diagnostico_importacao_teste.code + ": " + diagnostico_importacao_teste.message);
+        };
+        retornar 18;
+    };
+
+    var resultado_ciclo_importacao: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/ciclo_a.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_ciclo_importacao, "NML-IMP-002")): {
+        exibir_linha("FALHA: ciclo de importacao nao detectado.");
+        retornar 19;
+    };
+
+    var resultado_importacao_ausente: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_ausente.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_ausente, "NML-IMP-001")): {
+        exibir_linha("FALHA: arquivo importado ausente.");
+        para (diagnostico_ausente em resultado_importacao_ausente.diagnostics): {
+            exibir_linha(diagnostico_ausente.code + ": " + diagnostico_ausente.message);
+        };
+        retornar 22;
+    };
+
+    var resultado_importacao_fora_raiz: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/principal_fora_raiz.nml",
+        "testes/fixtures"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_fora_raiz, "NML-IMP-003")): {
+        exibir_linha("FALHA: importacao fora da raiz autorizada.");
+        retornar 23;
+    };
+
+    var documento_recurso_valido: texto = "nml raiz(t): {" +
+        "recurso(logo): { caminho: \"assets/logo.svg\"; };" +
+        "};";
+    se (nao nml_documento_valido(documento_recurso_valido)): {
+        exibir_linha("FALHA: caminho relativo de recurso.");
+        retornar 31;
+    };
+
+    var documento_recurso_inseguro: texto = "nml raiz(t): {" +
+        "recurso(logo): { caminho: \"../../segredo.svg\"; };" +
+        "};";
+    var resultado_recurso_inseguro: NmlResult = nml_analisar(documento_recurso_inseguro);
+    se (nao nml_teste_tem_diagnostico(resultado_recurso_inseguro, "NML-RES-001")): {
+        exibir_linha("FALHA: caminho inseguro de recurso.");
+        retornar 32;
+    };
+
+    var documento_biblioteca: texto = "nml raiz(t): {" +
+        "importar(web): { biblioteca: \"nml.web\"; };" +
+        "};";
+    nml_limpar_bibliotecas_registradas();
+    var resultado_biblioteca_ausente: NmlResult = nml_analisar(documento_biblioteca);
+    se (nao nml_teste_tem_diagnostico(resultado_biblioteca_ausente, "NML-IMP-004")): {
+        exibir_linha("FALHA: biblioteca nao registrada.");
+        retornar 24;
+    };
+    nml_registrar_biblioteca("nml.web");
+    se (nao nml_documento_valido(documento_biblioteca)): {
+        exibir_linha("FALHA: biblioteca registrada foi rejeitada.");
+        retornar 25;
+    };
+    nml_limpar_bibliotecas_registradas();
+
+    var documento_comentarios: texto = "// cabecalho\nnml raiz(t): { /* bloco */ texto(x): \"ok\"; };";
+    se (nao nml_documento_valido(documento_comentarios)): {
+        exibir_linha("FALHA: comentarios de linha e bloco.");
+        retornar 34;
+    };
+
+    var documento_escape_valido: texto = "nml raiz(t): { texto(x): \"texto com \\\"aspas\\\"\"; };";
+    se (nao nml_documento_valido(documento_escape_valido)): {
+        exibir_linha("FALHA: escape de aspas.");
+        retornar 35;
+    };
+
+    var documento_escape_invalido: texto = "nml raiz(t): { texto(x): \"\\q\"; };";
+    var resultado_escape: NmlResult = nml_analisar(documento_escape_invalido);
+    se (nao nml_teste_tem_diagnostico(resultado_escape, "NML-LEX-003")): {
+        exibir_linha("FALHA: escape desconhecido.");
+        retornar 36;
+    };
+
+    var documento_unidade_invalida: texto = "nml raiz(t): { dimensao_valor(x, dimensao): 10em; };";
+    var resultado_unidade: NmlResult = nml_analisar(documento_unidade_invalida);
+    se (nao nml_teste_tem_diagnostico(resultado_unidade, "NML-LEX-006")): {
+        exibir_linha("FALHA: unidade numerica desconhecida.");
+        retornar 37;
+    };
+
+    var documento_sem_raiz: NmlResult = nml_analisar("");
+    se (nao nml_teste_tem_diagnostico(documento_sem_raiz, "NML-STR-001")): {
+        exibir_linha("FALHA: documento vazio.");
+        retornar 38;
+    };
+
+    var documento_conteudo_antes: NmlResult = nml_analisar("texto(x): \"fora\"; nml raiz(t): {};");
+    se (nao nml_teste_tem_diagnostico(documento_conteudo_antes, "NML-STR-003")): {
+        exibir_linha("FALHA: conteudo antes da raiz.");
+        retornar 39;
+    };
+
+    var documento_raiz_duplicada: NmlResult = nml_analisar("nml raiz(a): {}; nml raiz(b): {};");
+    se (nao nml_teste_tem_diagnostico(documento_raiz_duplicada, "NML-STR-002")): {
+        exibir_linha("FALHA: raiz duplicada.");
+        retornar 40;
+    };
+
+    var documento_senao_orfao: NmlResult = nml_analisar("nml raiz(t): { senao: {}; };");
+    se (nao nml_teste_tem_diagnostico(documento_senao_orfao, "NML-STR-005")): {
+        exibir_linha("FALHA: senao sem se.");
+        retornar 41;
+    };
+
+    var documento_sem_identificador: NmlResult = nml_analisar("nml raiz(): {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_identificador, "NML-SYN-003")): {
+        exibir_linha("FALHA: identificador obrigatorio.");
+        para (diagnostico_identificador em documento_sem_identificador.diagnostics): {
+            exibir_linha(diagnostico_identificador.code + ": " + diagnostico_identificador.message);
+        };
+        retornar 51;
+    };
+
+    var documento_sem_tipo: NmlResult = nml_analisar(
+        "nml raiz(t): { texto(x,): \"valor\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_sem_tipo, "NML-SYN-004")): {
+        exibir_linha("FALHA: declaracao de tipo incompleta.");
+        retornar 52;
+    };
+
+    var documento_sem_parentese: NmlResult = nml_analisar("nml raiz(t: {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_parentese, "NML-SYN-006")): {
+        exibir_linha("FALHA: fechamento de parametros.");
+        retornar 53;
+    };
+
+    var documento_sem_dois_pontos: NmlResult = nml_analisar("nml raiz(t) {};");
+    se (nao nml_teste_tem_diagnostico(documento_sem_dois_pontos, "NML-SYN-009")): {
+        exibir_linha("FALHA: separador da raiz.");
+        retornar 54;
+    };
+
+    var documento_expressao_incompleta: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { 1 + }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_expressao_incompleta, "NML-SYN-005")): {
+        exibir_linha("FALHA: expressao incompleta.");
+        retornar 55;
+    };
+
+    var documento_sem_ponto_virgula: NmlResult = nml_analisar("nml raiz(t): { texto(x): \"sem terminador\" };");
+    se (nao nml_teste_tem_diagnostico(documento_sem_ponto_virgula, "NML-SYN-007")): {
+        exibir_linha("FALHA: terminador obrigatorio.");
+        retornar 42;
+    };
+
+    var documento_sem_fechamento: NmlResult = nml_analisar("nml raiz(t): { texto(x): \"aberto\";");
+    se (nao nml_teste_tem_diagnostico(documento_sem_fechamento, "NML-SYN-008")): {
+        exibir_linha("FALHA: bloco sem fechamento.");
+        retornar 43;
+    };
+
+    var documento_propriedade_duplicada: texto = "nml raiz(t): {" +
+        "objeto(o, objeto): { chave: \"A\"; chave: \"B\"; };" +
+        "};";
+    var resultado_propriedade: NmlResult = nml_analisar(documento_propriedade_duplicada);
+    se (nao nml_teste_tem_diagnostico(resultado_propriedade, "NML-SEM-003")): {
+        exibir_linha("FALHA: propriedade duplicada.");
+        retornar 44;
+    };
+
+    var documento_tipo_desconhecido: NmlResult = nml_analisar(
+        "nml raiz(t): { texto(x, tipo_inexistente): \"valor\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_tipo_desconhecido, "NML-TYP-005")): {
+        exibir_linha("FALHA: tipo desconhecido.");
+        retornar 45;
+    };
+
+    var documento_parametro_ausente: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: {}; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_ausente, "NML-SEM-009")): {
+        exibir_linha("FALHA: parametro obrigatorio ausente.");
+        para (diagnostico_parametro em documento_parametro_ausente.diagnostics): {
+            exibir_linha(diagnostico_parametro.code + ": " + diagnostico_parametro.message);
+        };
+        retornar 67;
+    };
+
+    var documento_parametro_extra: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: { titulo: \"A\"; extra: 1; }; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_extra, "NML-SEM-010")): {
+        exibir_linha("FALHA: parametro extra.");
+        retornar 68;
+    };
+
+    var documento_parametro_tipo: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: { titulo: 123; }; };" +
+        "};"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_parametro_tipo, "NML-SEM-011")): {
+        exibir_linha("FALHA: tipo de parametro incompatível.");
+        retornar 69;
+    };
+
+    var documento_parametro_opcional: texto = "nml raiz(app): {" +
+        "componentes(grupo): { componente(c): { parametro(titulo): { tipo: texto; obrigatorio: falso; }; }; };" +
+        "instancia(i): { componente: @componente.c; parametros: {}; };" +
+        "};";
+    se (nao nml_documento_valido(documento_parametro_opcional)): {
+        exibir_linha("FALHA: parametro opcional.");
+        retornar 70;
+    };
+
+    var documento_componentes_validos: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.b; }; };" +
+        "componente(b): { texto(rotulo): \"B\"; };" +
+        "};" +
+        "};";
+    se (nao nml_documento_valido(documento_componentes_validos)): {
+        exibir_linha("FALHA: dependencia aciclica de componentes.");
+        retornar 46;
+    };
+
+    var documento_componentes_ciclo: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.b; }; };" +
+        "componente(b): { instancia(a): { componente: @grupo.a; }; };" +
+        "};" +
+        "};";
+    var resultado_componentes_ciclo: NmlResult = nml_analisar(documento_componentes_ciclo);
+    se (nao nml_teste_tem_diagnostico(resultado_componentes_ciclo, "NML-SEM-007")): {
+        exibir_linha("FALHA: ciclo de componentes nao detectado.");
+        retornar 47;
+    };
+
+    var documento_componente_ausente: texto = "nml raiz(app): {" +
+        "componentes(grupo): {" +
+        "componente(a): { instancia(b): { componente: @grupo.inexistente; }; };" +
+        "};" +
+        "};";
+    var resultado_componente_ausente: NmlResult = nml_analisar(documento_componente_ausente);
+    se (nao nml_teste_tem_diagnostico(resultado_componente_ausente, "NML-SEM-006")): {
+        exibir_linha("FALHA: componente nao registrado.");
+        retornar 48;
+    };
+
+    nml_registrar_funcao("confirmar");
+    nml_registrar_funcao("atualizar_nome");
+    nml_registrar_funcao("destacar_campo");
+    nml_registrar_funcao("validar_nome");
+    nml_registrar_funcao("validar_email");
+    nml_registrar_funcao("registrar_usuario");
+    nml_registrar_funcao("cadastrar");
+    nml_registrar_biblioteca("nml.ui");
+    nml_registrar_biblioteca("nml.web");
+    nml_registrar_biblioteca("nml.controles");
+
+    var exemplos_normativos: lista_texto = [
+        "testes/fixtures/normativo_00.nml",
+        "testes/fixtures/normativo_01.nml",
+        "testes/fixtures/normativo_03.nml",
+        "testes/fixtures/normativo_04.nml",
+        "testes/fixtures/normativo_05.nml",
+        "testes/fixtures/normativo_06.nml",
+        "testes/fixtures/normativo_07.nml",
+        "testes/fixtures/normativo_08.nml",
+        "testes/fixtures/normativo_09.nml",
+        "testes/fixtures/normativo_10.nml",
+        "testes/fixtures/normativo_11.nml",
+        "testes/fixtures/normativo_12.nml",
+        "testes/fixtures/normativo_13.nml",
+        "testes/fixtures/normativo_15.nml",
+        "testes/fixtures/normativo_16.nml",
+        "testes/fixtures/normativo_17.nml",
+        "testes/fixtures/normativo_18.nml",
+        "testes/fixtures/normativo_19.nml"
+    ];
+    para (caminho_exemplo em exemplos_normativos): {
+        var resultado_exemplo: NmlResult = nml_analisar_arquivo(
+            caminho_exemplo,
+            "testes/fixtures"
+        );
+        se (nao resultado_exemplo.ok): {
+            exibir_linha("FALHA: exemplo normativo " + caminho_exemplo);
+            para (diagnostico_exemplo em resultado_exemplo.diagnostics): {
+                exibir_linha(diagnostico_exemplo.code + ": " + diagnostico_exemplo.message +
+                    " linha " + nml_texto_de_u64(diagnostico_exemplo.line) +
+                    " coluna " + nml_texto_de_u64(diagnostico_exemplo.column));
+            };
+            retornar 49;
+        };
+    };
+
+    var resultado_exemplo_importacao: NmlResult = nml_analisar(
+        ler_arquivo("testes/fixtures/normativo_14.nml")
+    );
+    se (nao resultado_exemplo_importacao.ok): {
+        exibir_linha("FALHA: exemplo normativo de importacoes.");
+        para (diagnostico_exemplo_importacao em resultado_exemplo_importacao.diagnostics): {
+            exibir_linha(diagnostico_exemplo_importacao.code + ": " + diagnostico_exemplo_importacao.message);
+        };
+        retornar 50;
+    };
+
+    nml_limpar_funcoes_registradas();
+    nml_limpar_bibliotecas_registradas();
+
+    var documento_dimensao_mesma_unidade: texto = "nml raiz(t): {" +
+        "calculo(resultado, expressao): { 10dp < 20dp };" +
+        "};";
+    se (nao nml_documento_valido(documento_dimensao_mesma_unidade)): {
+        exibir_linha("FALHA: comparacao de dimensoes com unidade igual.");
+        retornar 61;
+    };
+
+    var documento_dimensao_unidade_diferente: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { 10px < 20dp }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_dimensao_unidade_diferente, "NML-TYP-002")): {
+        exibir_linha("FALHA: comparacao de dimensoes com unidades diferentes.");
+        retornar 62;
+    };
+
+    var documento_lista_igualdade: NmlResult = nml_analisar(
+        "nml raiz(t): { calculo(resultado, expressao): { [1] == [2] }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_lista_igualdade, "NML-TYP-002")): {
+        exibir_linha("FALHA: lista nao comparavel por igualdade.");
+        para (diagnostico_lista em documento_lista_igualdade.diagnostics): {
+            exibir_linha(diagnostico_lista.code + ": " + diagnostico_lista.message);
+        };
+        retornar 66;
+    };
+
+    nml_registrar_esquema_elemento("botao", ["texto", "estilo"], verdadeiro);
+    var documento_esquema_fechado: NmlResult = nml_analisar(
+        "nml raiz(t): { botao(x): { texto: \"OK\"; desconhecida: 1; }; };"
+    );
+    se (documento_esquema_fechado.ok ou
+        nao nml_teste_tem_diagnostico(documento_esquema_fechado, "NML-SEM-004")): {
+        exibir_linha("FALHA: propriedade fora de esquema fechado.");
+        retornar 59;
+    };
+
+    nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("painel", ["titulo"], falso);
+    var documento_esquema_extensivel: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(x): { titulo: \"OK\"; extra: 1; }; };"
+    );
+    se (nao documento_esquema_extensivel.ok ou
+        nao nml_teste_tem_diagnostico(documento_esquema_extensivel, "NML-SEM-008")): {
+        exibir_linha("FALHA: aviso em esquema extensivel.");
+        retornar 60;
+    };
+    nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("campo", ["valor"], verdadeiro);
+    nml_registrar_tipo_propriedade_esquema("campo", "valor", "texto");
+    var documento_tipo_propriedade_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { campo(c): { valor: 123; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_tipo_propriedade_invalido, "NML-SEM-005")): {
+        exibir_linha("FALHA: tipo de propriedade incompativel com esquema.");
+        retornar 63;
+    };
+    nml_limpar_esquemas_elementos();
+    nml_registrar_esquema_elemento("painel", [], verdadeiro);
+    nml_definir_esquemas_fechados(verdadeiro);
+    var documento_elemento_desconhecido: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(p): {}; desconhecido(x): {}; };"
+    );
+    se (nao nml_teste_tem_diagnostico(documento_elemento_desconhecido, "NML-SEM-002")): {
+        exibir_linha("FALHA: elemento nao registrado em esquema fechado.");
+        retornar 64;
+    };
+    nml_definir_esquemas_fechados(falso);
+    se (nao nml_documento_valido("nml raiz(t): { painel(p): {}; desconhecido(x): {}; };")): {
+        exibir_linha("FALHA: esquema extensivel rejeitou elemento customizado.");
+        retornar 65;
+    };
+    nml_limpar_esquemas_elementos();
+
+    var resultado_caractere_invalido: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { valor(x): $; };"
+    );
+    se (resultado_caractere_invalido.ok ou
+        resultado_caractere_invalido.diagnostic.code != "NML-LEX-001"): {
+        exibir_linha("FALHA: caractere invalido.");
+        retornar 78;
+    };
+
+    var resultado_texto_nao_terminado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { texto(x): \"sem fechar"
+    );
+    se (resultado_texto_nao_terminado.ok ou
+        resultado_texto_nao_terminado.diagnostic.code != "NML-LEX-002"): {
+        exibir_linha("FALHA: texto nao terminado.");
+        retornar 79;
+    };
+
+    var resultado_comentario_nao_terminado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { /* sem fechar"
+    );
+    se (resultado_comentario_nao_terminado.ok ou
+        resultado_comentario_nao_terminado.diagnostic.code != "NML-LEX-004"): {
+        exibir_linha("FALHA: comentario nao terminado.");
+        retornar 80;
+    };
+
+    var resultado_metadado_fora_raiz: NmlResult = nml_analisar(
+        "nml raiz(t): { janela(j): { arquivo(unico): \"interno\"; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_metadado_fora_raiz, "NML-STR-004")): {
+        exibir_linha("FALHA: metadado fora da raiz.");
+        retornar 81;
+    };
+
+    var resultado_qualificador_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { arquivo(qualquer): \"a.nml\"; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_qualificador_invalido, "NML-STR-008")): {
+        exibir_linha("FALHA: qualificador de metadado invalido.");
+        retornar 76;
+    };
+
+    nml_registrar_biblioteca("nml.ui");
+    var resultado_alias_importacao_invalido: NmlResult = nml_analisar(
+        "nml raiz(t): { importar(modulo): { biblioteca: \"nml.ui\"; como: 123; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_alias_importacao_invalido, "NML-IMP-005")): {
+        exibir_linha("FALHA: alias de importacao nao simbolico.");
+        retornar 82;
+    };
+    nml_limpar_bibliotecas_registradas();
+
+    var resultado_importacao_sem_origem: NmlResult = nml_analisar(
+        "nml raiz(t): { importar(modulo): { como: alias; }; };"
+    );
+    se (nao nml_teste_tem_diagnostico(resultado_importacao_sem_origem, "NML-IMP-005")): {
+        exibir_linha("FALHA: importacao sem origem.");
+        retornar 77;
+    };
+
+    var resultado_numero_malformado: NmlLexResult = nml_lexer_analisar(
+        "nml raiz(t): { valor(x): 1.; };"
+    );
+    se (resultado_numero_malformado.ok ou
+        resultado_numero_malformado.diagnostic.code != "NML-LEX-005"): {
+        exibir_linha("FALHA: numero decimal malformado.");
+        retornar 74;
+    };
+
+    var texto_acima_limite: texto = "x";
+    enquanto (nml_tamanho_bytes(texto_acima_limite) <= 4194304): {
+        texto_acima_limite = texto_acima_limite + texto_acima_limite;
+    };
+    var resultado_limite_arquivo: NmlLexResult = nml_lexer_analisar(texto_acima_limite);
+    se (resultado_limite_arquivo.ok ou
+        resultado_limite_arquivo.diagnostic.code != "NML-LEX-008" ou
+        resultado_limite_arquivo.diagnostic.phase != "lexico"): {
+        exibir_linha("FALHA: limite de 4 MiB e diagnostico lexico.");
+        retornar 75;
+    };
+
+    var documento_ast_origem: texto = "nml raiz(t): {" +
+        "\n  texto(rotulo, texto): \"ação\";" +
+        "\n};";
+    var resultado_ast_origem: NmlParseResult = nml_parser_resultado(documento_ast_origem);
+    se (nao resultado_ast_origem.ok): {
+        exibir_linha("FALHA: AST com origem.");
+        retornar 71;
+    };
+    var no_ast_origem: NmlNode = resultado_ast_origem.root.children[0];
+    se (resultado_ast_origem.root.start != 0 ou
+        resultado_ast_origem.root.finish != nml_tamanho_bytes(documento_ast_origem) ou
+        no_ast_origem.line != 2 ou no_ast_origem.column != 3 ou
+        no_ast_origem.start == 0 ou no_ast_origem.finish <= no_ast_origem.start ou
+        no_ast_origem.declared_type != "texto" ou no_ast_origem.inferred_type != "texto"): {
+        exibir_linha("FALHA: intervalos, localizacao ou tipos da AST.");
+        retornar 72;
+    };
+
+    var documento_diagnostico_localizacao: NmlParseResult = nml_parser_resultado(
+        "nml raiz(t): {\n texto(x): \"ok\"\n};"
+    );
+    se (documento_diagnostico_localizacao.ok ou
+        documento_diagnostico_localizacao.diagnostic.code != "NML-SYN-007" ou
+        documento_diagnostico_localizacao.diagnostic.line != 3 ou
+        documento_diagnostico_localizacao.diagnostic.column != 1): {
+        exibir_linha("FALHA: localizacao estavel do diagnostico sintatico.");
+        retornar 73;
+    };
+
+    var documento_ir_fonte: texto = "nml raiz(app): {" +
+        "painel(principal): {" +
+        "titulo: \"Inicio\";" +
+        "botao(salvar): { rotulo: \"Salvar\"; };" +
+        "};" +
+        "};";
+    var ast_ir_fonte: NmlParseResult = nml_parser_resultado(documento_ir_fonte);
+    se (nao ast_ir_fonte.ok): {
+        exibir_linha("FALHA: AST de entrada para IR.");
+        retornar 83;
+    };
+    var ir_documento_teste: NmlIRDocument = nml_ir_compilar(ast_ir_fonte.root);
+    se (nao ir_documento_teste.ok): {
+        exibir_linha("FALHA: conversao AST para IR.");
+        para (diagnostico_ir em ir_documento_teste.diagnostics): {
+            exibir_linha(diagnostico_ir.code + ": " + diagnostico_ir.message);
+        };
+        retornar 84;
+    };
+    se (ir_documento_teste.node_count != 9 ou
+        ir_documento_teste.root.id != 1 ou
+        ir_documento_teste.root.children[0].id != 2 ou
+        ir_documento_teste.root.children[0].parent_id != 1 ou         ir_documento_teste.root.children[0].children[0].id != 3): {
+        exibir_linha("FALHA: identidade, hierarquia ou contagem da IR.");
+        retornar 85;
+    };
+    se (ir_documento_teste.root.opcode != "document_root" ou
+        ir_documento_teste.root.children[0].opcode != "create_element" ou
+        ir_documento_teste.root.children[0].children[0].opcode != "child_scope"): {
+        exibir_linha("FALHA: lowering da AST para opcodes IR.");
+        retornar 104;
+    };
+    var validacao_ir_teste: NmlIRValidationResult = nml_ir_validar(ir_documento_teste.root);
+    se (nao validacao_ir_teste.ok ou validacao_ir_teste.node_count != 9): {
+        exibir_linha("FALHA: validacao estrutural da IR.");
+        retornar 86;
+    };
+    var busca_botao_ir: NmlIRLookup = nml_ir_buscar_no(ir_documento_teste.root, 6);
+    se (nao busca_botao_ir.found ou busca_botao_ir.node.kind != "element" ou         busca_botao_ir.node.name != "salvar" ou busca_botao_ir.node.value != "botao"): {
+        exibir_linha("FALHA: busca por identidade na arvore IR.");
+        retornar 87;
+    };
+    var busca_titulo_ir: NmlIRLookup = nml_ir_buscar_propriedade(
+        ir_documento_teste.root, 2, "titulo"
+    );
+    se (nao busca_titulo_ir.found ou         busca_titulo_ir.node.children[0].value != "Inicio"): {
+        exibir_linha("FALHA: preservacao e consulta de propriedades na IR.");
+        retornar 88;
+    };
+    var contexto_ir_a: NmlRuntimeResult = nml_runtime_criar(ir_documento_teste, "janela-a");
+    var contexto_ir_b: NmlRuntimeResult = nml_runtime_criar(ir_documento_teste, "janela-b");
+    se (nao contexto_ir_a.ok ou nao contexto_ir_b.ok ou         contexto_ir_a.instance.context_id == contexto_ir_b.instance.context_id ou         contexto_ir_a.instance.lifecycle != "created"): {
+        exibir_linha("FALHA: criacao e isolamento de contextos.");
+        retornar 89;
+    };
+    var ir_contagem_invalida: NmlIRDocument = ir_documento_teste;
+    ir_contagem_invalida.node_count = ir_contagem_invalida.node_count + 1;
+    var contexto_contagem_invalida: NmlRuntimeResult = nml_runtime_criar(
+        ir_contagem_invalida, "janela-contagem-invalida"
+    );
+    se (contexto_contagem_invalida.ok ou
+        contexto_contagem_invalida.diagnostics[0].code != "NML-IR-005"): {
+        exibir_linha("FALHA: contagem inconsistente da IR foi aceita.");
+        retornar 102;
+    };
+    var contexto_ir_corrompido: NmlRuntimeInstance = contexto_ir_a.instance;
+    contexto_ir_corrompido.root.parent_id = 99;
+    var preparo_ir_corrompido: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_corrompido);
+    se (preparo_ir_corrompido.ok ou
+        preparo_ir_corrompido.diagnostics[0].code != "NML-IR-004"): {
+        exibir_linha("FALHA: runtime preparou uma arvore corrompida.");
+        retornar 103;
+    };
+    var elemento_criado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        contexto_ir_a.instance, 2
+    );
+    se (nao elemento_criado.found ou elemento_criado.element.lifecycle != "created" ou
+        elemento_criado.element.tag != "painel" ou
+        nml_runtime_contar_elementos(contexto_ir_a.instance) != 2): {
+        exibir_linha("FALHA: identidade e ciclo de vida inicial dos elementos.");
+        retornar 106;
+    };
+    var busca_antes_preparo: NmlIRLookup = nml_runtime_buscar_no(contexto_ir_a.instance, 2);
+    se (busca_antes_preparo.found): {
+        exibir_linha("FALHA: contexto nao preparado liberou acesso a arvore.");
+        retornar 90;
+    };
+    var preparo_ir_a: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_a.instance);
+    var preparo_ir_b: NmlRuntimeResult = nml_runtime_preparar(contexto_ir_b.instance);
+    se (nao preparo_ir_a.ok ou nao preparo_ir_b.ok ou         preparo_ir_a.instance.lifecycle != "prepared" ou         preparo_ir_a.instance.generation != 2): {
+        exibir_linha("FALHA: transicao de ciclo de vida do runtime.");
+        retornar 91;
+    };
+    var elemento_preparado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        preparo_ir_a.instance, 2
+    );
+    se (nao elemento_preparado.found ou elemento_preparado.element.lifecycle != "prepared"): {
+        exibir_linha("FALHA: transicao de ciclo de vida do elemento.");
+        retornar 107;
+    };
+    var propriedade_runtime: NmlIRLookup = nml_runtime_buscar_propriedade(
+        preparo_ir_a.instance, 2, "titulo"
+    );
+    se (nao propriedade_runtime.found ou         propriedade_runtime.node.children[0].value != "Inicio" ou         nml_runtime_contar_nos(preparo_ir_a.instance) != 9): {
+        exibir_linha("FALHA: acesso ao runtime preparado.");
+        retornar 92;
+    };
+    var descarte_ir_a: NmlRuntimeResult = nml_runtime_descartar(preparo_ir_a.instance);
+    se (nao descarte_ir_a.ok ou descarte_ir_a.instance.lifecycle != "disposed" ou         nml_runtime_contar_nos(descarte_ir_a.instance) != 0 ou         nml_runtime_buscar_no(descarte_ir_a.instance, 2).found): {
+        exibir_linha("FALHA: descarte de contexto.");
+        retornar 93;
+    };
+    var elemento_descartado: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        descarte_ir_a.instance, 2
+    );
+    var elemento_contexto_b: NmlRuntimeElementLookup = nml_runtime_buscar_elemento(
+        preparo_ir_b.instance, 2
+    );
+    se (nao elemento_descartado.found ou elemento_descartado.element.lifecycle != "disposed" ou
+        nao elemento_contexto_b.found ou elemento_contexto_b.element.lifecycle != "prepared"): {
+        exibir_linha("FALHA: ciclo de vida isolado dos elementos.");
+        retornar 108;
+    };
+    se (nml_runtime_buscar_no(preparo_ir_b.instance, 2).found == falso): {
+        exibir_linha("FALHA: descarte de uma instancia afetou outra instancia.");
+        retornar 94;
+    };
+    var preparo_descartado: NmlRuntimeResult = nml_runtime_preparar(descarte_ir_a.instance);
+    se (preparo_descartado.ok): {
+        exibir_linha("FALHA: ciclo de vida invalido foi aceito.");
+        retornar 95;
+    };
+    var contexto_sem_id: NmlRuntimeResult = nml_runtime_criar(ir_documento_teste, "");
+    se (contexto_sem_id.ok): {
+        exibir_linha("FALHA: contexto sem identidade foi aceito.");
+        retornar 96;
+    };
+    var ir_raiz_invalida: NmlIRDocument = nml_ir_compilar(nml_node_empty());
+    se (ir_raiz_invalida.ok ou         ir_raiz_invalida.diagnostics[0].code != "NML-IR-001"): {
+        exibir_linha("FALHA: rejeicao de AST sem raiz document.");
+        retornar 97;
+    };
+    var ir_pai_invalido: NmlIRNode = ir_documento_teste.root;
+    ir_pai_invalido.parent_id = 42;
+    var validacao_pai_invalido: NmlIRValidationResult = nml_ir_validar(ir_pai_invalido);
+    se (validacao_pai_invalido.ok ou         validacao_pai_invalido.diagnostics[0].code != "NML-IR-004"): {
+        exibir_linha("FALHA: validacao de relacao pai-filho.");
+        retornar 98;
+    };
+
+    var resultado_semantico_invalido_ir: NmlResult = nml_analisar(
+        "nml raiz(t): { painel(x): {}; painel(x): {}; };"
+    );
+    var ir_documento_rejeitado: NmlIRDocument = nml_ir_compilar_resultado(
+        resultado_semantico_invalido_ir
+    );
+    se (resultado_semantico_invalido_ir.ok ou ir_documento_rejeitado.ok ou
+        ir_documento_rejeitado.diagnostics[0].code != "NML-SEM-001"): {
+        exibir_linha("FALHA: IR aceitou documento semanticamente invalido.");
+        retornar 99;
+    };
+    var resultado_tipo_ir: NmlResult = nml_analisar(
+        "nml raiz(app): { texto(rotulo, texto): \"Inicio\"; };"
+    );
+    var documento_tipo_ir: NmlIRDocument = nml_ir_compilar_resultado(resultado_tipo_ir);
+    se (nao documento_tipo_ir.ok ou
+        documento_tipo_ir.root.children[0].declared_type != "texto" ou
+        documento_tipo_ir.root.children[0].inferred_type != "texto" ou
+        documento_tipo_ir.root.children[0].children[0].value != "Inicio"): {
+        exibir_linha("FALHA: tipos declarados, inferidos e valores nao preservados.");
+        retornar 100;
+    };
+    var ir_opcode_invalido: NmlIRNode = ir_documento_teste.root;
+    ir_opcode_invalido.opcode = "opcode_invalido";
+    var validacao_opcode_invalido: NmlIRValidationResult = nml_ir_validar(ir_opcode_invalido);
+    se (validacao_opcode_invalido.ok ou
+        validacao_opcode_invalido.diagnostics[0].code != "NML-IR-005"): {
+        exibir_linha("FALHA: opcode inconsistente nao foi rejeitado.");
+        retornar 105;
+    };
+    var ir_id_duplicado: NmlIRNode = ir_documento_teste.root;
+    ir_id_duplicado.children[0].id = ir_id_duplicado.id;
+    var validacao_id_duplicado: NmlIRValidationResult = nml_ir_validar(ir_id_duplicado);
+    se (validacao_id_duplicado.ok ou
+        validacao_id_duplicado.diagnostics[0].code != "NML-IR-003"): {
+        exibir_linha("FALHA: identidade duplicada nao foi rejeitada.");
+        retornar 101;
+    };
+
+    // Testes LAY-001 a LAY-010: modelo visual e geometria deterministica.
+    var documento_layout: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "janela(principal): {" +
+        "largura: 800dp;" +
+        "altura: 600dp;" +
+        "coluna(conteudo): {" +
+        "espacamento: 10dp;" +
+        "alinhamento: \"centro\";" +
+        "texto(titulo): \"NML\";" +
+        "botao(acao): { largura: 50%; altura: 40dp; };" +
+        "};" +
+        "};" +
+        "};"
+    );
+    var documento_layout_ir: NmlIRDocument = nml_ir_compilar_resultado(documento_layout);
+    var viewport_layout: NmlLayoutViewport = NmlLayoutViewport(
+        width = 800000, height = 600000, density_milli = 1000
+    );
+    var layout_resultado: NmlLayoutResult = nml_layout_calcular_ir(
+        documento_layout_ir, viewport_layout
+    );
+    se (nao documento_layout_ir.ok ou nao layout_resultado.ok ou
+        layout_resultado.root.width != 800000 ou
+        layout_resultado.root.height != 600000 ou
+        nml_layout_contar_caixas(layout_resultado.root.children) != 1): {
+        exibir_linha("FALHA: integracao IR, viewport e geometria de layout.");
+        retornar 109;
+    };
+    var layout_repetido: NmlLayoutResult = nml_layout_calcular_ir(
+        documento_layout_ir, viewport_layout
+    );
+    se (nao layout_repetido.ok ou
+        layout_repetido.root.children[0].x != layout_resultado.root.children[0].x ou
+        layout_repetido.root.children[0].y != layout_resultado.root.children[0].y ou
+        layout_repetido.root.children[0].width != layout_resultado.root.children[0].width): {
+        exibir_linha("FALHA: layout nao deterministico.");
+        retornar 110;
+    };
+    se (nml_layout_elemento_visual("botao") == falso ou
+        nml_layout_elemento_visual("coluna") == falso ou
+        nml_layout_elemento_visual("tag_inexistente")): {
+        exibir_linha("FALHA: catalogo de elementos visuais.");
+        retornar 111;
+    };
+    var viewport_layout_invalido: NmlLayoutResult = nml_layout_calcular(
+        nml_layout_no_vazio(),
+        NmlLayoutViewport(width = 0, height = 600000, density_milli = 1000)
+    );
+    se (viewport_layout_invalido.ok ou
+        viewport_layout_invalido.diagnostics[0].code != "NML-LAY-008"): {
+        exibir_linha("FALHA: viewport invalido.");
+        retornar 112;
+    };
+    var layout_tag_invalida: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "tag_inexistente", name = "x",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "automatico", height = "automatico",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio",
+        distribution = "inicio", aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_tag_rejeitada: NmlLayoutResult = nml_layout_calcular(
+        layout_tag_invalida, viewport_layout
+    );
+    se (layout_tag_rejeitada.ok ou
+        layout_tag_rejeitada.diagnostics[0].code != "NML-LAY-003"): {
+        exibir_linha("FALHA: elemento fora do catalogo visual.");
+        retornar 113;
+    };
+
+    // LAY-006: unidade px convertida pela densidade logica do destino.
+    var layout_px: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "px",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "800px", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var resultado_px: NmlLayoutResult = nml_layout_calcular(
+        layout_px, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 2000)
+    );
+    se (nao resultado_px.ok ou resultado_px.root.width != 400000): {
+        exibir_linha("FALHA: conversao px para dp pela densidade.");
+        retornar 114;
+    };
+
+    // LAY-007: percentuais e limites minimo/maximo.
+    var layout_percentual: NmlLayoutNode = layout_px;
+    layout_percentual.width = "50%";
+    layout_percentual.height = "100dp";
+    layout_percentual.min_width = "300dp";
+    layout_percentual.max_width = "350dp";
+    var resultado_percentual: NmlLayoutResult = nml_layout_calcular(
+        layout_percentual, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 1000)
+    );
+    se (nao resultado_percentual.ok ou resultado_percentual.root.width != 350000): {
+        exibir_linha("FALHA: percentual com limite maximo.");
+        retornar 115;
+    };
+
+    // LAY-008: proporcao intrinseca e medidas automaticas.
+    var layout_proporcao: NmlLayoutNode = layout_px;
+    layout_proporcao.width = "automatico";
+    layout_proporcao.height = "100dp";
+    layout_proporcao.aspect_ratio = "2";
+    var medida_proporcao: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_proporcao, 800000, 600000, 1000, 0
+    );
+    se (nao medida_proporcao.ok ou medida_proporcao.width != 200000 ou
+        medida_proporcao.height != 100000): {
+        exibir_linha("FALHA: proporcao de dimensoes automaticas.");
+        retornar 116;
+    };
+
+    // LAY-009: margem, preenchimento, alinhamento e distribuicao deterministas.
+    var filho_linha_a: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "a",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "100dp", height = "40dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "10dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "5dp", offset_y = "0dp", children = []
+    );
+    var filho_linha_b: NmlLayoutNode = NmlLayoutNode(
+        id = 3, parent_id = 1, tag = "botao", name = "b",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "200dp", height = "40dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "10dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_linha: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "linha", name = "linha",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "800dp", height = "200dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "10dp", spacing = "10dp",
+        direction = "horizontal", alignment = "centro", distribution = "espaco_entre",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_linha_a, filho_linha_b]
+    );
+    var resultado_linha: NmlLayoutResult = nml_layout_calcular(
+        layout_linha, NmlLayoutViewport(width = 800000, height = 200000, density_milli = 1000)
+    );
+    se (nao resultado_linha.ok ou
+        resultado_linha.root.content_x != 10000 ou
+        resultado_linha.root.content_width != 780000 ou
+        resultado_linha.root.children[0].x != 25000 ou
+        resultado_linha.root.children[0].y != 80000 ou
+        resultado_linha.root.children[1].x != 580000): {
+        exibir_linha("FALHA: geometria horizontal, margens, padding e distribuicao.");
+        retornar 117;
+    };
+
+    // LAY-010: heranca de alinhamento/distribuicao e offsets locais.
+    var arvore_heranca: NmlLayoutNode = nml_layout_aplicar_heranca(
+        filho_linha_a, "centro", "fim", "0dp"
+    );
+    se (arvore_heranca.alignment != "centro" ou
+        arvore_heranca.distribution != "fim" ou
+        arvore_heranca.offset_x != "5dp"): {
+        exibir_linha("FALHA: propagacao de propriedades visuais.");
+        retornar 118;
+    };
+
+    // LAY-005: fluxo vertical, sobreposicao e medicao intrinseca por filhos.
+    var filho_coluna_a: NmlLayoutNode = NmlLayoutNode(
+        id = 12, parent_id = 11, tag = "texto", name = "a",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "20dp", height = "30dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var filho_coluna_b: NmlLayoutNode = NmlLayoutNode(
+        id = 13, parent_id = 11, tag = "texto", name = "b",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "40dp", height = "50dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_coluna: NmlLayoutNode = NmlLayoutNode(
+        id = 11, parent_id = 0, tag = "coluna", name = "coluna",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "automatico", height = "automatico",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "10dp",
+        direction = "vertical", alignment = "centro", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_coluna_a, filho_coluna_b]
+    );
+    var layout_coluna_auto: NmlLayoutNode = layout_coluna;
+    layout_coluna_auto.width = "automatico";
+    layout_coluna_auto.height = "automatico";
+    var medida_coluna: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_coluna_auto, 800000, 600000, 1000, 0
+    );
+    var resultado_coluna: NmlLayoutResult = nml_layout_calcular(
+        layout_coluna, NmlLayoutViewport(width = 800000, height = 600000, density_milli = 1000)
+    );
+    se (nao medida_coluna.ok ou medida_coluna.width != 40000 ou
+        medida_coluna.height != 90000 ou nao resultado_coluna.ok ou
+        resultado_coluna.root.width != 40000 ou resultado_coluna.root.height != 90000 ou
+        resultado_coluna.root.children[0].x != 10000 ou
+        resultado_coluna.root.children[0].y != 0 ou
+        resultado_coluna.root.children[1].x != 0 ou
+        resultado_coluna.root.children[1].y != 40000): {
+        exibir_linha("FALHA: medicao intrinseca e fluxo vertical.");
+        retornar 119;
+    };
+
+    var filho_sobreposto: NmlLayoutNode = filho_coluna_a;
+    filho_sobreposto.id = 22;
+    filho_sobreposto.parent_id = 21;
+    var layout_sobreposicao: NmlLayoutNode = NmlLayoutNode(
+        id = 21, parent_id = 0, tag = "painel", name = "sobreposicao",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "100dp", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "centro", distribution = "centro",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_sobreposto]
+    );
+    var resultado_sobreposicao: NmlLayoutResult = nml_layout_calcular(
+        layout_sobreposicao, NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_sobreposicao.ok ou
+        resultado_sobreposicao.root.children[0].x != 40000 ou
+        resultado_sobreposicao.root.children[0].y != 35000): {
+        exibir_linha("FALHA: posicionamento em sobreposicao.");
+        retornar 120;
+    };
+
+    // LAY-011: heranca de alinhamento, distribuicao e espacamento.
+    var filho_herdado: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "acao",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "20dp", height = "10dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "",
+        direction = "sobreposicao", alignment = "",
+        distribution = "", aspect_ratio = "", offset_x = "0dp",
+        offset_y = "0dp", children = []
+    );
+    var pai_heranca: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "principal",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "100%", height = "100%",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "12dp",
+        direction = "vertical", alignment = "centro",
+        distribution = "espaco_entre", aspect_ratio = "",
+        offset_x = "0dp", offset_y = "0dp", children = [filho_herdado]
+    );
+    var arvore_herdada: NmlLayoutNode = nml_layout_aplicar_heranca(
+        pai_heranca, "inicio", "inicio", "0dp"
+    );
+    se (arvore_herdada.children[0].alignment != "centro" ou
+        arvore_herdada.children[0].distribution != "espaco_entre" ou
+        arvore_herdada.children[0].spacing != "12dp"): {
+        exibir_linha("FALHA: heranca de propriedades visuais.");
+        retornar 114;
+    };
+
+    // LAY-012: medidas proporcionais e limites minimo/maximo.
+    var layout_proporcional: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "proporcional",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "50%", height = "25%",
+        min_width = "300dp", max_width = "500dp",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio",
+        distribution = "inicio", aspect_ratio = "",
+        offset_x = "0dp", offset_y = "0dp", children = []
+    );
+    var layout_proporcional_resultado: NmlLayoutResult = nml_layout_calcular(
+        layout_proporcional, viewport_layout
+    );
+    se (nao layout_proporcional_resultado.ok ou
+        layout_proporcional_resultado.root.width != 400000 ou
+        layout_proporcional_resultado.root.height != 150000): {
+        exibir_linha("FALHA: medidas proporcionais e restricoes.");
+        retornar 115;
+    };
+
+    // LAY-013: rejeitar unidades desconhecidas em medidas.
+    var layout_medida_invalida: NmlLayoutNode = layout_proporcional;
+    layout_medida_invalida.width = "10em";
+    var layout_medida_rejeitada: NmlLayoutResult = nml_layout_calcular(
+        layout_medida_invalida, viewport_layout
+    );
+    se (layout_medida_rejeitada.ok ou
+        layout_medida_rejeitada.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: unidade de layout desconhecida.");
+        retornar 116;
+    };
+
+    // LAY-014: preservar todos os elementos visuais no nivel da raiz.
+    var documento_multiplas_raizes: NmlResult = nml_analisar(
+        "nml raiz(app): { texto(primeiro): \"A\"; botao(segundo): {}; };"
+    );
+    var ir_multiplas_raizes: NmlIRDocument = nml_ir_compilar_resultado(
+        documento_multiplas_raizes
+    );
+    var layout_multiplas_raizes: NmlLayoutResult = nml_layout_calcular_ir(
+        ir_multiplas_raizes, viewport_layout
+    );
+    se (nao documento_multiplas_raizes.ok ou nao ir_multiplas_raizes.ok ou
+        nao layout_multiplas_raizes.ok ou
+        nml_layout_contar_caixas(layout_multiplas_raizes.root.children) != 2): {
+        exibir_linha("FALHA: elementos visuais no nivel raiz foram perdidos.");
+        retornar 117;
+    };
+
+    // LAY-015: padding maior que a caixa nao pode causar underflow.
+    var layout_padding_grande: NmlLayoutNode = layout_proporcional;
+    layout_padding_grande.width = "10dp";
+    layout_padding_grande.height = "10dp";
+    layout_padding_grande.min_width = "0dp";
+    layout_padding_grande.max_width = "maximo";
+    layout_padding_grande.min_height = "0dp";
+    layout_padding_grande.max_height = "maximo";
+    layout_padding_grande.padding = "20dp";
+    var layout_padding_resultado: NmlLayoutResult = nml_layout_calcular(
+        layout_padding_grande, viewport_layout
+    );
+    se (nao layout_padding_resultado.ok ou
+        layout_padding_resultado.root.content_width != 0 ou
+        layout_padding_resultado.root.content_height != 0): {
+        exibir_linha("FALHA: caixa pequena com padding maior que o espaco.");
+        retornar 118;
+    };
+
+    // LAY-016: filhos maiores que o container nao causam underflow no alinhamento.
+    var filho_excedente: NmlLayoutNode = filho_sobreposto;
+    filho_excedente.width = "120dp";
+    filho_excedente.height = "130dp";
+    var pai_excedente_centro: NmlLayoutNode = layout_sobreposicao;
+    pai_excedente_centro.alignment = "centro";
+    pai_excedente_centro.children = [filho_excedente];
+    var excedente_centro: NmlLayoutResult = nml_layout_calcular(
+        pai_excedente_centro,
+        NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    var pai_excedente_fim: NmlLayoutNode = pai_excedente_centro;
+    pai_excedente_fim.alignment = "fim";
+    var excedente_fim: NmlLayoutResult = nml_layout_calcular(
+        pai_excedente_fim,
+        NmlLayoutViewport(width = 100000, height = 100000, density_milli = 1000)
+    );
+    se (nao excedente_centro.ok ou nao excedente_fim.ok ou
+        excedente_centro.root.children[0].x != 0 ou
+        excedente_centro.root.children[0].y != 0 ou
+        excedente_fim.root.children[0].x != 0 ou
+        excedente_fim.root.children[0].y != 0): {
+        exibir_linha("FALHA: alinhamento sobreposto excedente.");
+        retornar 120;
+    };
+
+
+    // LAY-017: rejeitar precisao decimal alem dos milipontos suportados.
+    var layout_decimal_excessivo: NmlLayoutNode = layout_px;
+    layout_decimal_excessivo.width = "1.2345dp";
+    var resultado_decimal_excessivo: NmlLayoutResult = nml_layout_calcular(
+        layout_decimal_excessivo, viewport_layout
+    );
+    se (resultado_decimal_excessivo.ok ou
+        resultado_decimal_excessivo.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: precisao decimal acima de tres casas foi aceita.");
+        retornar 121;
+    };
+
+    // LAY-018: proporcao aceita somente numero positivo sem unidade.
+    var layout_proporcao_unidade: NmlLayoutNode = layout_px;
+    layout_proporcao_unidade.aspect_ratio = "2px";
+    var resultado_proporcao_unidade: NmlLayoutResult = nml_layout_calcular(
+        layout_proporcao_unidade, viewport_layout
+    );
+    se (resultado_proporcao_unidade.ok ou
+        resultado_proporcao_unidade.diagnostics[0].code != "NML-LAY-007"): {
+        exibir_linha("FALHA: proporcao com unidade foi aceita.");
+        retornar 122;
+    };
+
+    // LAY-019: limites minimo e maximo invertidos produzem diagnostico.
+    var layout_limites_invertidos: NmlLayoutNode = layout_px;
+    layout_limites_invertidos.min_width = "300dp";
+    layout_limites_invertidos.max_width = "200dp";
+    var resultado_limites_invertidos: NmlLayoutResult = nml_layout_calcular(
+        layout_limites_invertidos, viewport_layout
+    );
+    se (resultado_limites_invertidos.ok ou
+        resultado_limites_invertidos.diagnostics[0].code != "NML-LAY-011"): {
+        exibir_linha("FALHA: limites minimo e maximo invertidos nao foram rejeitados.");
+        retornar 123;
+    };
+
+    // LAY-020: offsets percentuais usam a area interna do elemento pai.
+    var filho_offset_percentual: NmlLayoutNode = NmlLayoutNode(
+        id = 2, parent_id = 1, tag = "botao", name = "offset",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "20dp", height = "10dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "sobreposicao", alignment = "", distribution = "",
+        aspect_ratio = "", offset_x = "50%", offset_y = "50%", children = []
+    );
+    var pai_offset_percentual: NmlLayoutNode = NmlLayoutNode(
+        id = 1, parent_id = 0, tag = "janela", name = "pai",
+        text_content = "", background_color = "", foreground_color = "",
+        border_color = "", border_width = "0dp", corner_radius = "0dp",
+        opacity = "1", resource_id = "",
+        width = "200dp", height = "100dp",
+        min_width = "0dp", max_width = "maximo",
+        min_height = "0dp", max_height = "maximo",
+        margin = "0dp", padding = "0dp", spacing = "0dp",
+        direction = "vertical", alignment = "inicio", distribution = "inicio",
+        aspect_ratio = "", offset_x = "0dp", offset_y = "0dp",
+        children = [filho_offset_percentual]
+    );
+    var resultado_offset_percentual: NmlLayoutResult = nml_layout_calcular(
+        pai_offset_percentual,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_offset_percentual.ok ou
+        resultado_offset_percentual.root.children[0].x != 100000 ou
+        resultado_offset_percentual.root.children[0].y != 50000): {
+        exibir_linha("FALHA: offsets percentuais nao usam a referencia do pai.");
+        retornar 124;
+    };
+
+    // LAY-021: alinhamento esticado respeita limites minimos e maximos do filho.
+    var filho_esticar: NmlLayoutNode = filho_offset_percentual;
+    filho_esticar.offset_x = "0dp";
+    filho_esticar.offset_y = "0dp";
+    filho_esticar.min_height = "30dp";
+    filho_esticar.max_height = "40dp";
+    var pai_esticar: NmlLayoutNode = pai_offset_percentual;
+    pai_esticar.direction = "horizontal";
+    pai_esticar.alignment = "esticar";
+    pai_esticar.children = [filho_esticar];
+    var resultado_esticar: NmlLayoutResult = nml_layout_calcular(
+        pai_esticar,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_esticar.ok ou
+        resultado_esticar.root.children[0].height != 40000): {
+        exibir_linha("FALHA: esticamento ignorou max_height do filho.");
+        retornar 125;
+    };
+
+    // LAY-022: distribuicao centro e fim posicionam os filhos no eixo principal.
+    var filho_distribuicao_a: NmlLayoutNode = filho_esticar;
+    filho_distribuicao_a.id = 2;
+    filho_distribuicao_a.name = "a";
+    filho_distribuicao_a.height = "10dp";
+    filho_distribuicao_a.min_height = "0dp";
+    filho_distribuicao_a.max_height = "maximo";
+    var filho_distribuicao_b: NmlLayoutNode = filho_distribuicao_a;
+    filho_distribuicao_b.id = 3;
+    filho_distribuicao_b.name = "b";
+    var pai_distribuicao: NmlLayoutNode = pai_esticar;
+    pai_distribuicao.width = "200dp";
+    pai_distribuicao.height = "100dp";
+    pai_distribuicao.alignment = "inicio";
+    pai_distribuicao.distribution = "centro";
+    pai_distribuicao.children = [filho_distribuicao_a, filho_distribuicao_b];
+    var resultado_distribuicao_centro: NmlLayoutResult = nml_layout_calcular(
+        pai_distribuicao,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    pai_distribuicao.distribution = "fim";
+    var resultado_distribuicao_fim: NmlLayoutResult = nml_layout_calcular(
+        pai_distribuicao,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_distribuicao_centro.ok ou
+        resultado_distribuicao_centro.root.children[0].x != 80000 ou
+        resultado_distribuicao_centro.root.children[1].x != 100000 ou
+        nao resultado_distribuicao_fim.ok ou
+        resultado_distribuicao_fim.root.children[0].x != 160000 ou
+        resultado_distribuicao_fim.root.children[1].x != 180000): {
+        exibir_linha("FALHA: distribuicao centro/fim no eixo principal.");
+        retornar 126;
+    };
+
+    // LAY-023: IDs duplicados em ramos distintos da arvore sao rejeitados.
+    var filho_id_duplicado_a: NmlLayoutNode = filho_distribuicao_a;
+    filho_id_duplicado_a.id = 2;
+    var filho_id_duplicado_b: NmlLayoutNode = filho_distribuicao_b;
+    filho_id_duplicado_b.id = 2;
+    var pai_ids_duplicados: NmlLayoutNode = pai_distribuicao;
+    pai_ids_duplicados.distribution = "inicio";
+    pai_ids_duplicados.children = [filho_id_duplicado_a, filho_id_duplicado_b];
+    var resultado_ids_duplicados: NmlLayoutResult = nml_layout_calcular(
+        pai_ids_duplicados,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (resultado_ids_duplicados.ok ou
+        resultado_ids_duplicados.diagnostics[0].code != "NML-LAY-002"): {
+        exibir_linha("FALHA: IDs duplicados na arvore visual foram aceitos.");
+        retornar 127;
+    };
+
+    // LAY-024: aritmetica saturada gera diagnostico em vez de overflow silencioso.
+    var layout_overflow: NmlLayoutNode = pai_offset_percentual;
+    layout_overflow.width = "maximo";
+    layout_overflow.spacing = "1000%";
+    var resultado_overflow: NmlLayoutResult = nml_layout_calcular(
+        layout_overflow,
+        NmlLayoutViewport(width = 999999999999, height = 100000, density_milli = 1000)
+    );
+    se (resultado_overflow.ok ou
+        resultado_overflow.diagnostics[0].code != "NML-LAY-010"): {
+        exibir_linha("FALHA: overflow numerico nao foi diagnosticado.");
+        retornar 128;
+    };
+
+    // LAY-025: viewport fora do intervalo numerico suportado e rejeitado.
+    var resultado_viewport_extremo: NmlLayoutResult = nml_layout_calcular(
+        layout_px,
+        NmlLayoutViewport(width = 1000000000000, height = 100000, density_milli = 1000)
+    );
+    se (resultado_viewport_extremo.ok ou
+        resultado_viewport_extremo.diagnostics[0].code != "NML-LAY-008"): {
+        exibir_linha("FALHA: viewport acima do limite numerico foi aceito.");
+        retornar 129;
+    };
+
+
+    // LAY-026: alinhamento final nos eixos transversais horizontal e vertical.
+    var filho_alinhamento_final: NmlLayoutNode = filho_offset_percentual;
+    filho_alinhamento_final.offset_x = "0dp";
+    filho_alinhamento_final.offset_y = "0dp";
+    var pai_horizontal_final: NmlLayoutNode = pai_offset_percentual;
+    pai_horizontal_final.direction = "horizontal";
+    pai_horizontal_final.alignment = "fim";
+    pai_horizontal_final.children = [filho_alinhamento_final];
+    var resultado_horizontal_final: NmlLayoutResult = nml_layout_calcular(
+        pai_horizontal_final,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    var pai_vertical_final: NmlLayoutNode = pai_offset_percentual;
+    pai_vertical_final.direction = "vertical";
+    pai_vertical_final.alignment = "fim";
+    pai_vertical_final.children = [filho_alinhamento_final];
+    var resultado_vertical_final: NmlLayoutResult = nml_layout_calcular(
+        pai_vertical_final,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_horizontal_final.ok ou
+        resultado_horizontal_final.root.children[0].y != 90000 ou
+        nao resultado_vertical_final.ok ou
+        resultado_vertical_final.root.children[0].x != 180000): {
+        exibir_linha("FALHA: alinhamento final nos fluxos horizontal e vertical.");
+        retornar 130;
+    };
+
+    // LAY-027: esticamento vertical respeita min_width e max_width.
+    var filho_esticar_largura: NmlLayoutNode = filho_alinhamento_final;
+    filho_esticar_largura.min_width = "30dp";
+    filho_esticar_largura.max_width = "40dp";
+    var pai_esticar_largura: NmlLayoutNode = pai_offset_percentual;
+    pai_esticar_largura.direction = "vertical";
+    pai_esticar_largura.alignment = "esticar";
+    pai_esticar_largura.children = [filho_esticar_largura];
+    var resultado_esticar_largura: NmlLayoutResult = nml_layout_calcular(
+        pai_esticar_largura,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_esticar_largura.ok ou
+        resultado_esticar_largura.root.children[0].width != 40000): {
+        exibir_linha("FALHA: esticamento horizontal ignorou min_width/max_width.");
+        retornar 131;
+    };
+
+    // LAY-028: proporcao tambem deriva altura automatica a partir da largura.
+    var layout_proporcao_reversa: NmlLayoutNode = layout_proporcao;
+    layout_proporcao_reversa.width = "100dp";
+    layout_proporcao_reversa.height = "automatico";
+    var medida_proporcao_reversa: NmlLayoutMeasure = nml_layout_medida_intrinseca(
+        layout_proporcao_reversa, 800000, 600000, 1000, 0
+    );
+    se (nao medida_proporcao_reversa.ok ou
+        medida_proporcao_reversa.width != 100000 ou
+        medida_proporcao_reversa.height != 50000): {
+        exibir_linha("FALHA: proporcao nao derivou altura automatica.");
+        retornar 132;
+    };
+
+    // LAY-029: margem e preenchimento percentuais usam a largura de referencia do pai.
+    var filho_padding_percentual: NmlLayoutNode = filho_alinhamento_final;
+    filho_padding_percentual.width = "50%";
+    var pai_padding_percentual: NmlLayoutNode = pai_offset_percentual;
+    pai_padding_percentual.margin = "10%";
+    pai_padding_percentual.padding = "10%";
+    pai_padding_percentual.children = [filho_padding_percentual];
+    var resultado_padding_percentual: NmlLayoutResult = nml_layout_calcular(
+        pai_padding_percentual,
+        NmlLayoutViewport(width = 200000, height = 100000, density_milli = 1000)
+    );
+    se (nao resultado_padding_percentual.ok ou
+        resultado_padding_percentual.root.x != 20000 ou
+        resultado_padding_percentual.root.content_x != 40000 ou
+        resultado_padding_percentual.root.content_width != 160000 ou
+        resultado_padding_percentual.root.children[0].width != 80000): {
+        exibir_linha("FALHA: margem, preenchimento ou dimensao percentual.");
+        retornar 133;
+    };
+
+    // LAY-030: conversao IR -> modelo visual preserva todas as propriedades de layout.
+    var documento_todas_propriedades_layout: NmlResult = nml_analisar(
+        "nml raiz(app): {" +
+        "janela(principal): {" +
+        "largura: 200dp; altura: 100dp;" +
+        "min_largura: 10dp; max_largura: 190dp;" +
+        "min_altura: 20dp; max_altura: 90dp;" +
+        "margem: 5dp; preenchimento: 8dp; espacamento: 4dp;" +
+        "direcao: \"horizontal\"; alinhamento: \"centro\";" +
+        "distribuicao: \"fim\"; proporcao: 2;" +
+        "posicao_x: 3dp; posicao_y: 6dp;" +
+        "}; };"
+    );
+    se (nao documento_todas_propriedades_layout.ok): {
+        exibir_linha("FALHA: documento de propriedades visuais foi rejeitado.");
+        para (diagnostico_propriedade_layout em documento_todas_propriedades_layout.diagnostics): {
+            exibir_linha(diagnostico_propriedade_layout.code + ": " + diagnostico_propriedade_layout.message);
+        };
+        retornar 134;
+    };
+    var ir_todas_propriedades_layout: NmlIRDocument = nml_ir_compilar_resultado(
+        documento_todas_propriedades_layout
+    );
+    se (nao ir_todas_propriedades_layout.ok ou
+        nml_ir_contar_filhos(ir_todas_propriedades_layout.root.children) == 0): {
+        exibir_linha("FALHA: IR de propriedades visuais nao foi produzida.");
+        retornar 134;
+    };
+    var modelo_todas_propriedades_layout: NmlLayoutNode = nml_layout_converter_ir(
+        ir_todas_propriedades_layout.root.children[0]
+    );
+    se (modelo_todas_propriedades_layout.width != "200dp" ou
+        modelo_todas_propriedades_layout.height != "100dp" ou
+        modelo_todas_propriedades_layout.min_width != "10dp" ou
+        modelo_todas_propriedades_layout.max_width != "190dp" ou
+        modelo_todas_propriedades_layout.min_height != "20dp" ou
+        modelo_todas_propriedades_layout.max_height != "90dp" ou
+        modelo_todas_propriedades_layout.margin != "5dp" ou
+        modelo_todas_propriedades_layout.padding != "8dp" ou
+        modelo_todas_propriedades_layout.spacing != "4dp" ou
+        modelo_todas_propriedades_layout.direction != "horizontal" ou
+        modelo_todas_propriedades_layout.alignment != "centro" ou
+        modelo_todas_propriedades_layout.distribution != "fim" ou
+        modelo_todas_propriedades_layout.aspect_ratio != "2" ou
+        modelo_todas_propriedades_layout.offset_x != "3dp" ou
+        modelo_todas_propriedades_layout.offset_y != "6dp"): {
+        exibir_linha("FALHA: conversao IR nao preservou todas as propriedades visuais.");
+        retornar 134;
+    };
+
+
+    var glyph_surface: NmlGraphicsResult = nml_graphics_superficie_criar(
+        64, 16, 64000, 16000, "#000000"
+    );
+    var glyph_rows_test: lista_texto = nml_graphics_glyph('A');
+    se (glyph_rows_test[0] != "01110"): {
+        exibir_linha("FALHA: atlas bitmap nao retornou padrao de A.");
+        retornar 180;
+    };
+    se (nml_caractere_em_byte(glyph_rows_test[0], 1) != '1' ou
+        nml_graphics_glyph(nml_caractere_em_byte("A", 0))[0] != "01110"): {
+        exibir_linha("FALHA: leitura de colunas do atlas bitmap.");
+        retornar 182;
+    };
+    var retangulo_direto_test: NmlGraphicsSurface = nml_graphics_retangulo(
+        glyph_surface.context.surface, 1, 1, 1, 1, 4294967295, 1000, 0, 0, 64, 16
+    );
+    se (retangulo_direto_test.pixels[65] != 4294967295): {
+        exibir_linha("FALHA: rasterizacao de retangulos unitarios.");
+        retornar 183;
+    };
+    se (nml_graphics_limitar_borda(4, 3, 9) != 3 ou
+        nml_graphics_limitar_borda(8, 8, 2) != 2 ou
+        nml_graphics_limitar_borda(0, 8, 2) != 0): {
+        exibir_linha("FALHA: largura de borda deve ser limitada pela geometria sem underflow.");
+        retornar 197;
+    };
+    var pixel_direto_test: NmlGraphicsSurface = nml_graphics_pixel(
+        glyph_surface.context.surface, 0, 0, 4294967295, 1000
+    );
+    se (pixel_direto_test.pixels[0] != 4294967295): {
+        exibir_linha("FALHA: escrita direta no buffer ARGB32.");
+        retornar 181;
+    };
+    se (nml_tamanho_bytes("ABRIR") != 5 ou
+        nml_caractere_em_byte("ABRIR", 0) != 'A' ou
+        nml_graphics_glyph(nml_caractere_em_byte("ABRIR", 0))[0] != "01110"): {
+        exibir_linha("FALHA: iteracao de bytes de texto nao fornece caractere ASCII.");
+        retornar 184;
+    };
+    var glyph_a: NmlGraphicsSurface = nml_graphics_texto(
+        glyph_surface.context.surface, "ABRIR", 0, 0, 64000, 16000,
+        4294967295, 1000, 0, 0, 64, 16
+    );
+    var glyph_surface_b: NmlGraphicsResult = nml_graphics_superficie_criar(
+        64, 16, 64000, 16000, "#000000"
+    );
+    var glyph_b: NmlGraphicsSurface = nml_graphics_texto(
+        glyph_surface_b.context.surface, "FEITO", 0, 0, 64000, 16000,
+        4294967295, 1000, 0, 0, 64, 16
+    );
+    se (nml_graphics_contar_cor(glyph_a, 4294967295) == 0 ou
+        nml_graphics_contar_diferencas(glyph_a, glyph_b) == 0): {
+        exibir_linha("FALHA: rasterizador bitmap de texto nao produziu glifos distintos.");
+        retornar 179;
+    };
+
+    // GFX-001..GFX-012: aplicacao NML, rasterizacao, recursos, entrada e ZenithOS.
+    var demo_nml: NmlResult = nml_analisar_arquivo(
+        "testes/fixtures/aplicacao_demo_nativa.nml", "testes/fixtures"
+    );
+    var demo_ir: NmlIRDocument = nml_ir_compilar_resultado(demo_nml);
+    var demo_layout: NmlLayoutResult = nml_layout_calcular_ir(
+        demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000)
+    );
+    se (nao demo_nml.ok ou nao demo_ir.ok ou nao demo_layout.ok): {
+        exibir_linha("FALHA: aplicacao demonstrativa nao chegou ao layout nativo.");
+        retornar 160;
+    };
+    var demo_janela: NmlLayoutBox = demo_layout.root.children[0];
+    var demo_botao: NmlLayoutBox = demo_janela.children[1];
+    se (demo_botao.tag != "botao" ou demo_botao.text_content != "ABRIR" ou
+        demo_botao.background_color != "#2F80ED"): {
+        exibir_linha("FALHA: lowering de texto e estilo para a arvore de renderizacao.");
+        retornar 161;
+    };
+    var style_ir_demo: texto = substituir_texto(
+        ler_arquivo("testes/fixtures/estilo_nsl.ir"),
+        "|42|",
+        "|" + nml_texto_de_u64(demo_botao.id) + "|"
+    );
+    var layout_com_nsl: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
+        demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000),
+        style_ir_demo
+    );
+    var botao_com_nsl: NmlLayoutBox = layout_com_nsl.root.children[0].children[1];
+    se (nao layout_com_nsl.ok ou botao_com_nsl.background_color != "#3157D5" ou botao_com_nsl.corner_radius != "12dp"): {
+        exibir_linha("FALHA: Style-IR NSL nao foi associada ao elemento NML antes do layout.");
+        retornar 191;
+    };
+    var superficie_nsl: NmlGraphicsResult = nml_graphics_superficie_criar(
+        160, 96, 160000, 96000, "#000000"
+    );
+    var render_nsl: NmlGraphicsResult = nml_graphics_renderizar(
+        layout_com_nsl, superficie_nsl.context
+    );
+    se (nao render_nsl.ok ou nml_graphics_contar_cor(
+        render_nsl.context.surface, nml_graphics_cor("#3157D5", 0)
+    ) == 0): {
+        exibir_linha("FALHA: Style-IR NSL nao chegou ao rasterizador da NML.");
+        retornar 192;
+    };
+    var style_ir_v2: texto = substituir_texto(
+        ler_arquivo("testes/fixtures/estilo_nsl_v2.ir"),
+        "|42|",
+        "|" + nml_texto_de_u64(demo_botao.id) + "|"
+    );
+    var parse_style_ir_v2: NmlExternalStyleParseResult = nml_external_style_desserializar(style_ir_v2);
+    se (nao parse_style_ir_v2.ok): {
+        exibir_linha("FALHA: consumidor NML rejeitou Style-IR v2 com tabelas especializadas.");
+        retornar 194;
+    };
+    var layout_com_nsl_v2: NmlLayoutResult = nml_layout_calcular_ir_com_estilos(
+        demo_ir, NmlLayoutViewport(width = 160000, height = 96000, density_milli = 1000),
+        style_ir_v2
+    );
+    var botao_com_nsl_v2: NmlLayoutBox = layout_com_nsl_v2.root.children[0].children[1];
+    se (nao layout_com_nsl_v2.ok ou botao_com_nsl_v2.background_color != "#3157D5" ou
+        botao_com_nsl_v2.corner_radius != "12dp" ou
+        botao_com_nsl_v2.width != 120000 ou botao_com_nsl_v2.height != 48000): {
+        exibir_linha("FALHA: Style-IR v2 nao foi aplicada ao layout NML.");
+        retornar 195;
+    };
+    var superficie_nsl_v2: NmlGraphicsResult = nml_graphics_superficie_criar(
+        160, 96, 160000, 96000, "#000000"
+    );
+    var render_nsl_v2: NmlGraphicsResult = nml_graphics_renderizar(
+        layout_com_nsl_v2, superficie_nsl_v2.context
+    );
+    se (nao render_nsl_v2.ok ou nml_graphics_contar_cor(
+        render_nsl_v2.context.surface, nml_graphics_cor("#3157D5", 0)
+    ) == 0): {
+        exibir_linha("FALHA: Style-IR v2 nao chegou ao rasterizador CPU.");
+        retornar 196;
+    };
+    var style_ir_invalida: NmlExternalStyleParseResult = nml_external_style_desserializar(
+        "NSL-STYLE-IR|1|1|1\nN|1|2|botao|@botao.confirmar|0|1\nP|1|cor_fundo|texto|#FF0000|9|regra|1\n"
+    );
+    se (style_ir_invalida.ok): {
+        exibir_linha("FALHA: parser NML aceitou prioridade invalida na Style-IR.");
+        retornar 193;
+    };
+    var demo_superficie: NmlGraphicsResult = nml_graphics_superficie_criar(
+        160, 96, 160000, 96000, "#000000"
+    );
+    var demo_recurso: NmlGraphicsResult = nml_graphics_recurso_registrar(
+        demo_superficie.context, "icone-demo", 2, 2,
+        [4294901760, 4278255360, 4278190335, 4294967040]
+    );
+    var demo_render: NmlGraphicsResult = nml_graphics_renderizar(
+        demo_layout, demo_recurso.context
+    );
+    var azul_demo: u64 = nml_graphics_cor("#2F80ED", 0);
+    se (nao demo_superficie.ok ou nao demo_recurso.ok ou nao demo_render.ok ou
+        nml_graphics_contar_cor(demo_render.context.surface, azul_demo) == 0): {
+        exibir_linha("FALHA: rasterizacao da janela e do botao.");
+        retornar 162;
+    };
+    se (nml_graphics_contar_cor(demo_render.context.surface, 4294967295) == 0): {
+        exibir_linha("FALHA: renderizacao de glifos e bordas claras.");
+        retornar 163;
+    };
+    var demo_imagem: NmlLayoutBox = demo_janela.children[2];
+    se (demo_imagem.resource_id != "icone-demo" ou
+        nml_graphics_contar_cor(demo_render.context.surface, 4294901760) == 0): {
+        exibir_linha("FALHA: registro e composicao de recurso de imagem.");
+        retornar 164;
+    };
+    var demo_frame: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
+        demo_render.context.surface, 160, 1
+    );
+    se (nao demo_frame.ok ou demo_frame.frame.lifecycle != "ready" ou
+        demo_frame.frame.width != 160 ou demo_frame.frame.height != 96 ou
+        nml_graphics_contar_pixels(demo_frame.frame.pixels) != 15360): {
+        exibir_linha("FALHA: adaptacao de frame para ABI do ZenithOS.");
+        retornar 165;
+    };
+    var demo_backend: NmlGraphicsResult = nml_graphics_backend_definir_zenithos(
+        demo_render.context, 160, 1
+    );
+    var demo_backend_frame: NmlZenithOSFrameResult = nml_graphics_backend_frame(
+        demo_backend.context
+    );
+    se (nao demo_backend.ok ou nao demo_backend_frame.ok ou
+        demo_backend.context.backend_kind != "zenithos_framebuffer" ou
+        demo_backend_frame.frame.abi_size != 40 ou
+        demo_backend_frame.frame.abi_version != 1 ou
+        demo_backend_frame.frame.pixel_count != 15360): {
+        exibir_linha("FALHA: contrato do backend ZenithOS nao corresponde ao ABI.");
+        retornar 185;
+    };
+    var superficie_grande: NmlGraphicsResult = nml_graphics_superficie_criar(
+        320, 200, 320, 200, "#101010"
+    );
+    var frame_grande: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
+        superficie_grande.context.surface, 320, 1
+    );
+    se (nao superficie_grande.ok ou
+        nml_graphics_contar_pixels(superficie_grande.context.surface.pixels) != 64000 ou
+        nao frame_grande.ok ou frame_grande.frame.pixel_count != 64000 ou
+        frame_grande.frame.pixels[0] != superficie_grande.context.surface.pixels[0]): {
+        exibir_linha("FALHA: superficie de alta resolucao e frame devem preservar pixels.");
+        retornar 189;
+    };
+    var backend_dimensao_invalida: NmlGraphicsResult = nml_graphics_backend_configurar_zenithos(
+        demo_render.context, 161, 96, 160, 1
+    );
+    var backend_fora_zenith: NmlGraphicsResult = nml_graphics_backend_iniciar_zenithos(
+        demo_render.context
+    );
+    se (backend_dimensao_invalida.ok ou backend_fora_zenith.ok): {
+        exibir_linha("FALHA: validacao de dimensoes GOP ou deteccao de host incorreta.");
+        retornar 187;
+    };
+    var demo_recurso_descartado: NmlGraphicsResult = nml_graphics_recurso_descartar(
+        demo_render.context, "icone-demo"
+    );
+    var demo_recurso_encerrado: NmlGraphicsResource = demo_recurso_descartado.context.resources[0];
+    se (nao demo_recurso_descartado.ok ou
+        demo_recurso_encerrado.lifecycle != "disposed" ou
+        nml_graphics_contar_pixels(demo_recurso_encerrado.pixels) != 0): {
+        exibir_linha("FALHA: ciclo de vida individual do recurso grafico.");
+        retornar 186;
+    };
+    var demo_frame_rgb: NmlZenithOSFrameResult = nml_zenithos_frame_preparar(
+        demo_render.context.surface, 160, 0
+    );
+    se (nao demo_frame_rgb.ok ou
+        demo_frame_rgb.frame.pixels[0] == demo_frame.frame.pixels[0]): {
+        exibir_linha("FALHA: conversao de formato de pixel GOP RGB.");
+        retornar 166;
+    };
+    var centro_botao_x: u64 = nml_graphics_mapear_x(
+        demo_botao.x + demo_botao.width / 2, demo_render.context.surface
+    );
+    var centro_botao_y: u64 = nml_graphics_mapear_y(
+        demo_botao.y + demo_botao.height / 2, demo_render.context.surface
+    );
+    var demo_hit: NmlGraphicsHitResult = nml_graphics_hit_test(
+        demo_layout, demo_render.context, centro_botao_x, centro_botao_y
+    );
+    se (nao demo_hit.found ou demo_hit.element_id != demo_botao.id ou
+        demo_hit.tag != "botao"): {
+        exibir_linha("FALHA: hit testing do controle no topo da composicao.");
+        retornar 167;
+    };
+    var demo_runtime: NmlRuntimeResult = nml_runtime_criar(demo_ir, "demo-grafico");
+    var demo_runtime_preparado: NmlRuntimeResult = nml_runtime_preparar(demo_runtime.instance);
+    var demo_reatividade: NmlReactiveResult = nml_reactive_contexto_criar(
+        demo_runtime_preparado.instance
+    );
+    var demo_signal: NmlReactiveResult = nml_reactive_sinal_criar(
+        demo_reatividade.context, 1000, "rotulo_acao", "ABRIR"
+    );
+    var demo_propriedade: NmlReactiveResult = nml_reactive_propriedade_registrar(
+        demo_signal.context, demo_botao.id, "texto", "ABRIR"
+    );
+    var demo_leitura: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        demo_propriedade.context, 1000, demo_botao.id, "texto"
+    );
+    var demo_handler: NmlReactiveResult = nml_reactive_handler_registrar(
+        demo_leitura.context, demo_botao.id, "clique", "usar_payload", 1000, ""
+    );
+    var demo_tecla: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_handler.context,
+        NmlGraphicsInput(
+            kind = "tecla", x = 0, y = 0,
+            element_id = demo_botao.id, payload = "Enter"
+        )
+    );
+    var demo_pointer_down: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_tecla.context,
+        NmlGraphicsInput(
+            kind = "pointer_down", x = centro_botao_x, y = centro_botao_y,
+            element_id = 0, payload = ""
+        )
+    );
+    var demo_pointer_move: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_pointer_down.context,
+        NmlGraphicsInput(
+            kind = "pointer_move", x = centro_botao_x, y = centro_botao_y,
+            element_id = 0, payload = ""
+        )
+    );
+    var demo_entrada: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_pointer_move.context,
+        NmlGraphicsInput(
+            kind = "pointer_up", x = centro_botao_x, y = centro_botao_y,
+            element_id = 0, payload = "FEITO"
+        )
+    );
+    var demo_pointer_fora: NmlGraphicsInputResult = nml_graphics_entrada_processar(
+        demo_layout, demo_render.context, demo_entrada.context,
+        NmlGraphicsInput(
+            kind = "pointer_up", x = 0, y = 0,
+            element_id = 0, payload = ""
+        )
+    );
+    var demo_poll_host: NmlGraphicsInputResult = nml_graphics_backend_entrada_zenithos(
+        demo_layout, demo_render.context, demo_entrada.context, demo_botao.id
+    );
+    se (demo_poll_host.ok ou
+        demo_poll_host.diagnostics[0].code != "NML-GFX-019"): {
+        exibir_linha("FALHA: polling de entrada deve rejeitar hosts fora do ZenithOS.");
+        retornar 188;
+    };
+    var demo_estado_atualizado: NmlReactiveResult = nml_reactive_atualizar(
+        demo_entrada.context
+    );
+    var demo_layout_reativo: NmlLayoutResult = nml_graphics_layout_reativo(
+        demo_layout, demo_estado_atualizado.context
+    );
+    var demo_superficie_antes_update: NmlGraphicsSurface = nml_graphics_superficie_clonar(
+        demo_render.context.surface
+    );
+    var demo_render_reativo: NmlGraphicsResult = nml_graphics_renderizar_reativo(
+        demo_layout, demo_render.context, demo_estado_atualizado.context
+    );
+    se (nao demo_runtime_preparado.ok ou nao demo_reatividade.ok ou
+        nao demo_signal.ok ou nao demo_propriedade.ok ou nao demo_leitura.ok ou
+        nao demo_handler.ok ou nao demo_tecla.ok): {
+        exibir_linha("FALHA: preparacao do contexto de interacao da aplicacao.");
+        retornar 168;
+    };
+    se (nao demo_tecla.ok ou demo_tecla.event_kind != "tecla" ou
+        nao demo_pointer_down.ok ou demo_pointer_down.event_kind != "pressionar" ou
+        nao demo_pointer_move.ok ou demo_pointer_move.event_kind != "mover" ou
+        nao demo_entrada.ok ou demo_entrada.event_kind != "clique" ou
+        nao demo_pointer_fora.ok ou demo_pointer_fora.target_element_id != 0): {
+        exibir_linha("FALHA: eventos de teclado e clique nao preservam o tipo normalizado.");
+        para (diag_gfx_entrada em demo_entrada.diagnostics): {
+            exibir_linha(diag_gfx_entrada.code + ": " + diag_gfx_entrada.message);
+        };
+        retornar 171;
+    };
+    se (nao demo_estado_atualizado.ok ou
+        nml_reactive_buscar_sinal(demo_estado_atualizado.context, 1000).signal.value != "FEITO"): {
+        exibir_linha("FALHA: handler nao alterou o Signal com o payload.");
+        retornar 172;
+    };
+    se (nml_reactive_buscar_propriedade(
+            demo_estado_atualizado.context, demo_botao.id, "texto"
+        ).property.value != "FEITO" ou
+        nml_reactive_contar_textos(demo_estado_atualizado.context.updated_elements) != 1): {
+        exibir_linha("FALHA: Signal nao invalidou a propriedade visual.");
+        retornar 173;
+    };
+    se (nao demo_layout_reativo.ok ou
+        demo_layout_reativo.root.children[0].children[1].text_content != "FEITO"): {
+        exibir_linha("FALHA: propriedade reativa nao foi aplicada a arvore visual.");
+        retornar 174;
+    };
+    se (nao demo_render_reativo.ok): {
+        exibir_linha("FALHA: backend nao concluiu o redesenho incremental.");
+        retornar 175;
+    };
+    se (nml_graphics_contar_diferencas(
+            demo_superficie_antes_update, demo_render_reativo.context.surface
+        ) == 0): {
+        var demo_render_full_reativo: NmlGraphicsResult = nml_graphics_renderizar(
+            demo_layout_reativo, demo_render.context
+        );
+        se (nml_graphics_contar_diferencas(
+                demo_superficie_antes_update, demo_render_full_reativo.context.surface
+            ) == 0): {
+            exibir_linha("FALHA: rasterizacao de texto nao diferencia os glifos reativos.");
+            retornar 176;
+        };
+        exibir_linha("FALHA: redraw incremental nao aplicou a regiao invalida.");
+        retornar 177;
+    };
+    var demo_render_descartado: NmlGraphicsResult = nml_graphics_descartar(
+        demo_render_reativo.context
+    );
+    se (nao demo_render_descartado.ok ou
+        demo_render_descartado.context.lifecycle != "disposed" ou
+        nml_graphics_contar_pixels(demo_render_descartado.context.surface.pixels) != 0): {
+        exibir_linha("FALHA: descarte de recursos graficos.");
+        retornar 169;
+    };
+    se (nml_graphics_cor("#GGGGGG", 123) != 123 ou
+        nml_graphics_blend(4294967295, 4278190080, 128) == 4294967295 ou
+        nml_graphics_blend(4294967295, 4278190080, 128) == 4278190080): {
+        exibir_linha("FALHA: validacao de cor ou composicao alfa.");
+        retornar 170;
+    };
+
+    // SIG-001..SIG-012: estados, dependencias, invalidacao e atualizacao incremental.
+    var documento_reativo: NmlResult = nml_analisar(
+        "nml raiz(app): { janela(principal): { botao(acao): {}; texto(rotulo): \"0\"; }; };"
+    );
+    var ir_reativa: NmlIRDocument = nml_ir_compilar_resultado(documento_reativo);
+    var runtime_reativo_criado: NmlRuntimeResult = nml_runtime_criar(ir_reativa, "teste-reativo");
+    var runtime_reativo_preparado: NmlRuntimeResult = nml_runtime_preparar(runtime_reativo_criado.instance);
+    var reatividade_criada: NmlReactiveResult = nml_reactive_contexto_criar(runtime_reativo_preparado.instance);
+    se (nao documento_reativo.ok ou nao ir_reativa.ok ou
+        nao runtime_reativo_preparado.ok ou nao reatividade_criada.ok): {
+        exibir_linha("FALHA: criacao de contexto reativo.");
+        retornar 140;
+    };
+    var contexto_reativo: NmlReactiveContext = reatividade_criada.context;
+    var signal_a: NmlReactiveResult = nml_reactive_sinal_criar(contexto_reativo, 1, "estado", "0");
+    var signal_b: NmlReactiveResult = nml_reactive_sinal_criar(signal_a.context, 2, "derivado", "0");
+    var propriedade_reativa: NmlReactiveResult = nml_reactive_propriedade_registrar(
+        signal_b.context, 6, "conteudo", "0"
+    );
+    se (nao signal_a.ok ou nao signal_b.ok ou nao propriedade_reativa.ok): {
+        exibir_linha("FALHA: registro de Signals e propriedade reativa.");
+        retornar 141;
+    };
+    var dependencia_signal: NmlReactiveResult = nml_reactive_dependencia_adicionar(
+        propriedade_reativa.context, 1, 2, 0, ""
+    );
+    var leitura_signal: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        dependencia_signal.context, 1, 6, "conteudo"
+    );
+    var leitura_repetida: NmlReactiveReadResult = nml_reactive_sinal_ler(
+        leitura_signal.context, 1, 6, "conteudo"
+    );
+    var dependencia_propriedade: NmlReactiveContext = leitura_repetida.context;
+    se (nao dependencia_signal.ok ou nao leitura_signal.ok ou
+        nao leitura_repetida.ok ou leitura_signal.value != "0"): {
+        exibir_linha("FALHA: leitura nao registrou dependencia reativa.");
+        retornar 142;
+    };
+    var ciclo_signal: NmlReactiveResult = nml_reactive_dependencia_adicionar(
+        dependencia_propriedade, 2, 1, 0, ""
+    );
+    se (ciclo_signal.ok ou ciclo_signal.diagnostics[0].code != "NML-SIG-004"): {
+        exibir_linha("FALHA: dependencia circular nao foi rejeitada.");
+        retornar 143;
+    };
+    var estado_alterado: NmlReactiveResult = nml_reactive_sinal_definir(
+        dependencia_propriedade, 1, "1"
+    );
+    var signal_derivado: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
+        estado_alterado.context, 2
+    );
+    var propriedade_pendente: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+        estado_alterado.context, 6, "conteudo"
+    );
+    se (nao estado_alterado.ok ou signal_derivado.signal.value != "1" ou
+        nao propriedade_pendente.property.dirty ou
+        propriedade_pendente.property.value != "0" ou
+        propriedade_pendente.property.pending_value != "1"): {
+        exibir_linha("FALHA: invalidacao e propagacao incremental.");
+        retornar 144;
+    };
+    var ciclo_reativo: NmlReactiveResult = nml_reactive_atualizar(estado_alterado.context);
+    var propriedade_aplicada: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+        ciclo_reativo.context, 6, "conteudo"
+    );
+    se (nao ciclo_reativo.ok ou propriedade_aplicada.property.value != "1" ou
+        propriedade_aplicada.property.dirty ou
+        nml_reactive_contar_textos(ciclo_reativo.context.updated_elements) != 1 ou
+        ciclo_reativo.context.updated_elements[0] != "6"): {
+        exibir_linha("FALHA: ciclo de atualizacao ou escopo incremental.");
+        retornar 145;
+    };
+    var versao_antes_sem_alteracao: u64 = nml_reactive_buscar_sinal(
+        ciclo_reativo.context, 1
+    ).signal.version;
+    var sem_alteracao: NmlReactiveResult = nml_reactive_sinal_definir(
+        ciclo_reativo.context, 1, "1"
+    );
+    se (nao sem_alteracao.ok ou
+        nml_reactive_buscar_sinal(sem_alteracao.context, 1).signal.version != versao_antes_sem_alteracao ou
+        nml_reactive_contar_textos(sem_alteracao.context.dirty_elements) != 0): {
+        exibir_linha("FALHA: alteracao de valor identico gerou invalidacao.");
+        retornar 146;
+    };
+    var alteracao_intermediaria: NmlReactiveResult = nml_reactive_sinal_definir(
+        sem_alteracao.context, 1, "2"
+    );
+    var alteracao_revertida: NmlReactiveResult = nml_reactive_sinal_definir(
+        alteracao_intermediaria.context, 1, "1"
+    );
+    var propriedade_revertida: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+        alteracao_revertida.context, 6, "conteudo"
+    );
+    se (nao alteracao_intermediaria.ok ou nao alteracao_revertida.ok ou
+        propriedade_revertida.property.dirty ou
+        propriedade_revertida.property.pending_value != propriedade_revertida.property.value ou
+        nml_reactive_contar_textos(alteracao_revertida.context.dirty_elements) != 0): {
+        exibir_linha("FALHA: alteracoes agrupadas nao foram coalescidas.");
+        retornar 150;
+    };
+    var somente_leitura: NmlReactiveResult = nml_reactive_definir_somente_leitura(
+        alteracao_revertida.context, verdadeiro
+    );
+    var escrita_bloqueada: NmlReactiveResult = nml_reactive_sinal_definir(
+        somente_leitura.context, 1, "2"
+    );
+    se (nao somente_leitura.ok ou escrita_bloqueada.ok ou
+        escrita_bloqueada.diagnostics[0].code != "NML-SIG-005"): {
+        exibir_linha("FALHA: escrita em contexto somente leitura.");
+        retornar 147;
+    };
+    var contexto_gravavel: NmlReactiveResult = nml_reactive_definir_somente_leitura(
+        somente_leitura.context, falso
+    );
+    var handler_registrado: NmlReactiveResult = nml_reactive_handler_registrar(
+        contexto_gravavel.context, 2, "clique", "usar_payload", 1, ""
+    );
+    var evento_emitido: NmlReactiveResult = nml_reactive_evento_emitir(
+        handler_registrado.context, 4, "clique", "clicado"
+    );
+    var segundo_evento_emitido: NmlReactiveResult = nml_reactive_evento_emitir(
+        evento_emitido.context, 4, "clique", "confirmado"
+    );
+    var evento_atualizado: NmlReactiveResult = nml_reactive_atualizar(segundo_evento_emitido.context);
+    var estado_do_evento: NmlReactiveSignalLookup = nml_reactive_buscar_sinal(
+        evento_atualizado.context, 1
+    );
+    var propriedade_do_evento: NmlReactivePropertyLookup = nml_reactive_buscar_propriedade(
+        evento_atualizado.context, 6, "conteudo"
+    );
+    se (nao contexto_gravavel.ok ou nao handler_registrado.ok ou
+        nao evento_emitido.ok ou nao segundo_evento_emitido.ok ou
+        nao evento_atualizado.ok ou
+        estado_do_evento.signal.value != "confirmado" ou
+        propriedade_do_evento.property.value != "confirmado" ou
+        evento_atualizado.context.processed_events != 2): {
+        exibir_linha("FALHA: evento, handler, propagacao e ciclo de atualizacao.");
+        retornar 148;
+    };
+    var reatividade_descartada: NmlReactiveResult = nml_reactive_descartar(evento_atualizado.context);
+    var escrita_apos_descarte: NmlReactiveResult = nml_reactive_sinal_definir(
+        reatividade_descartada.context, 1, "3"
+    );
+    se (nao reatividade_descartada.ok ou
+        reatividade_descartada.context.lifecycle != "disposed" ou
+        escrita_apos_descarte.ok ou
+        escrita_apos_descarte.diagnostics[0].code != "NML-SIG-006"): {
+        exibir_linha("FALHA: ciclo de vida de Signals e handlers.");
+        retornar 149;
+    };
+
+    exibir_linha("NML_TESTES_OK");
+    retornar 0;
+};
+
+
+publico funcao nml_teste_tem_diagnostico(resultado: NmlResult, codigo: texto) -> booleano: {
+    para (diagnostico_teste em resultado.diagnostics): {
+        se (diagnostico_teste.code == codigo): {
+            retornar verdadeiro;
+        };
+    };
+    retornar falso;
+};
