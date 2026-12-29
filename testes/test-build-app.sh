@@ -6,8 +6,8 @@ NSL_BIN="${NSL_BIN:-nsl}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 bash -x "$ROOT/tools/build-app.sh" \
-  "$ROOT/tests/integration/fixtures/cli.nml" \
-  "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" \
+  "$ROOT/testes/integration/fixtures/cli.nml" \
+  "${NSL_FIXTURE:-$ROOT/external/NSL/testes/fixtures/app.nsl}" \
   cartao "$TMP/demo.nmlapp" - 800 600 paisagem 1000
 tar -tzf "$TMP/demo.nmlapp" > "$TMP/contents"
 grep -Fq './app.nml' "$TMP/contents"
@@ -33,7 +33,7 @@ assert manifest["nsl"] == "app.nsl"
 assert manifest["styled_elements"] == 2
 PY
 mkdir -p "$TMP/project"
-cp "$ROOT/tests/integration/fixtures/cli.nml" "$TMP/project/app.nml"
+cp "$ROOT/testes/integration/fixtures/cli.nml" "$TMP/project/app.nml"
 cat > "$TMP/project/components.nml" <<'NML'
 nml raiz(componentes): {
     recurso(icone): {
@@ -50,10 +50,10 @@ if grep -q '|importar|' "$TMP/project/elements.txt"; then
   echo "Diretiva importar foi exposta como elemento visual." >&2
   exit 1
 fi
-cp "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}" "$TMP/project/theme.nsl"
+cp "${NSL_FIXTURE:-$ROOT/external/NSL/testes/fixtures/app.nsl}" "$TMP/project/theme.nsl"
 mkdir -p "$TMP/project/assets"
-cp "$ROOT/tests/integration/fixtures/assets/logo.svg" "$TMP/project/assets/logo.svg"
-cp "$ROOT/tests/integration/fixtures/assets/component.svg" "$TMP/project/assets/component.svg"
+cp "$ROOT/testes/integration/fixtures/assets/logo.svg" "$TMP/project/assets/logo.svg"
+cp "$ROOT/testes/integration/fixtures/assets/component.svg" "$TMP/project/assets/component.svg"
 cat > "$TMP/project/rules.nsl" <<'RULES'
 nsl visual(regras): {
     regra(titulo-principal, @texto.titulo): {
@@ -61,8 +61,8 @@ nsl visual(regras): {
     };
 };
 RULES
-cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/base.nsl" "$TMP/project/base.nsl"
-cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/tests/fixtures/app.nsl}")/alt.nsl" "$TMP/project/alt.nsl"
+cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/testes/fixtures/app.nsl}")/base.nsl" "$TMP/project/base.nsl"
+cp "$(dirname "${NSL_FIXTURE:-$ROOT/external/NSL/testes/fixtures/app.nsl}")/alt.nsl" "$TMP/project/alt.nsl"
 cat > "$TMP/project/project.nsl" <<'MANIFEST'
 nsl programa-base(teste): {
     arquivo(unico): "app.nml";
