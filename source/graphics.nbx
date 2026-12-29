@@ -40,12 +40,33 @@ publico estrutura NmlGraphicsContext: {
     surface: NmlGraphicsSurface,
     resources: lista_NmlGraphicsResource,
     backend_kind: texto,
+    render_level: texto,
     target_width: u64,
     target_height: u64,
     target_stride: u64,
     target_format: u64,
     lifecycle: texto,
     generation: u64;
+};
+
+publico estrutura NmlGraphicsBackendCapabilities: {
+    cpu_software: booleano,
+    gpu_integrada: booleano,
+    gpu_dedicada: booleano,
+    vulkan_loader: booleano,
+    vulkan_renderer: booleano,
+    device_name: texto,
+    driver_name: texto;
+};
+
+publico estrutura NmlGraphicsBackendSelection: {
+    ok: booleano,
+    requested_level: texto,
+    selected_level: texto,
+    api: texto,
+    fallback: booleano,
+    reason: texto,
+    diagnostics: lista_NmlDiagnostic;
 };
 
 publico estrutura NmlGraphicsResult: {
@@ -118,7 +139,7 @@ publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
 publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     retornar NmlGraphicsContext(
         surface = nml_graphics_superficie_vazia(),
-        resources = [], backend_kind = "invalid", target_width = 0,
+        resources = [], backend_kind = "invalid", render_level = "none", target_width = 0,
         target_height = 0, target_stride = 0, target_format = 0,
         lifecycle = "invalid", generation = 0
     );
@@ -247,6 +268,95 @@ publico funcao anexar_valor_lista_u32(
     retornar anexar_valor_lista_u32(destino, valor);
 };
 
+publico funcao nml_graphics_backend_capacidades_cpu() -> NmlGraphicsBackendCapabilities: {
+    retornar NmlGraphicsBackendCapabilities(
+        cpu_software = verdadeiro,
+        gpu_integrada = falso,
+        gpu_dedicada = falso,
+        vulkan_loader = falso,
+        vulkan_renderer = falso,
+        device_name = "CPU",
+        driver_name = "software"
+    );
+};
+
+publico funcao nml_graphics_backend_selecionar(
+    nivel: texto,
+    capacidades: NmlGraphicsBackendCapabilities,
+    permitir_fallback: booleano
+) -> NmlGraphicsBackendSelection: {
+    se (nivel == "auto"): {
+        se (capacidades.vulkan_loader e capacidades.vulkan_renderer e capacidades.gpu_dedicada): {
+            retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+                selected_level = "gpu_dedicada", api = "vulkan", fallback = falso,
+                reason = "GPU dedicada Vulkan disponivel.", diagnostics = []);
+        };
+        se (capacidades.vulkan_loader e capacidades.vulkan_renderer e capacidades.gpu_integrada): {
+            retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+                selected_level = "gpu_integrada", api = "vulkan", fallback = falso,
+                reason = "GPU integrada Vulkan disponivel.", diagnostics = []);
+        };
+        se (capacidades.cpu_software): {
+            retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+                selected_level = "cpu", api = "software", fallback = falso,
+                reason = "CPU selecionada; nenhum backend GPU compativel foi informado.", diagnostics = []);
+        };
+    };
+    se (nivel == "cpu" e capacidades.cpu_software): {
+        retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+            selected_level = "cpu", api = "software", fallback = falso,
+            reason = "Renderizacao por software solicitada.", diagnostics = []);
+    };
+    se (nivel == "gpu_integrada" e capacidades.vulkan_loader e
+        capacidades.vulkan_renderer e capacidades.gpu_integrada): {
+        retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+            selected_level = "gpu_integrada", api = "vulkan", fallback = falso,
+            reason = "GPU integrada Vulkan solicitada.", diagnostics = []);
+    };
+    se (nivel == "gpu_dedicada" e capacidades.vulkan_loader e
+        capacidades.vulkan_renderer e capacidades.gpu_dedicada): {
+        retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+            selected_level = "gpu_dedicada", api = "vulkan", fallback = falso,
+            reason = "GPU dedicada Vulkan solicitada.", diagnostics = []);
+    };
+    se (permitir_fallback e capacidades.cpu_software): {
+        retornar NmlGraphicsBackendSelection(ok = verdadeiro, requested_level = nivel,
+            selected_level = "cpu", api = "software", fallback = verdadeiro,
+            reason = "Nivel GPU indisponivel; fallback seguro para CPU.", diagnostics = []);
+    };
+    retornar NmlGraphicsBackendSelection(ok = falso, requested_level = nivel,
+        selected_level = "none", api = "none", fallback = falso,
+        reason = "Nivel solicitado indisponivel no host atual.",
+        diagnostics = [nml_graphics_diagnostico(
+            "NML-GFX-030", "Nivel de renderizacao indisponivel: " + nivel + "."
+        )]);
+};
+
+publico funcao nml_graphics_superficie_criar_nivel(
+    largura: u64,
+    altura: u64,
+    largura_logica: u64,
+    altura_logica: u64,
+    cor_limpeza: texto,
+    nivel: texto,
+    permitir_fallback: booleano
+) -> NmlGraphicsResult: {
+    var capacidades: NmlGraphicsBackendCapabilities = nml_graphics_backend_capacidades_cpu();
+    var selecao: NmlGraphicsBackendSelection = nml_graphics_backend_selecionar(
+        nivel, capacidades, permitir_fallback
+    );
+    se (nao selecao.ok): {
+        retornar NmlGraphicsResult(ok = falso, context = nml_graphics_contexto_vazio(),
+            diagnostics = selecao.diagnostics);
+    };
+    var resultado: NmlGraphicsResult = nml_graphics_superficie_criar(
+        largura, altura, largura_logica, altura_logica, cor_limpeza
+    );
+    se (nao resultado.ok): { retornar resultado; };
+    resultado.context.render_level = selecao.selected_level;
+    retornar resultado;
+};
+
 publico funcao nml_graphics_superficie_criar(
     largura: u64,
     altura: u64,
@@ -279,7 +389,7 @@ publico funcao nml_graphics_superficie_criar(
     retornar NmlGraphicsResult(
         ok = verdadeiro,
         context = NmlGraphicsContext(
-            surface = superficie, resources = [], backend_kind = "software_surface",
+            surface = superficie, resources = [], backend_kind = "software_surface", render_level = "cpu",
             target_width = largura, target_height = altura,
             target_stride = largura, target_format = 1,
             lifecycle = "active", generation = 1
