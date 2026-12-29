@@ -1,0 +1,338 @@
+// Modulo lexer da implementacao NML.
+importar ast(nml_alfabetico);
+importar ast(nml_car_para_texto);
+importar ast(nml_caractere_em_byte);
+importar ast(nml_diagnostic);
+importar ast(nml_digito);
+importar ast(nml_espaco);
+importar ast(nml_identificador_continuacao);
+importar ast(nml_tamanho_bytes_car);
+importar ast(nml_token);
+importar ast(NmlDiagnostic);
+importar ast(NmlLexResult);
+
+global variavel nml_lex_codigo: texto = "";
+global variavel nml_lex_total: u64 = 0;
+global variavel nml_lex_posicao: u64 = 0;
+global variavel nml_lex_linha: u64 = 1;
+global variavel nml_lex_coluna: u64 = 1;
+global variavel nml_lex_tokens: lista_NmlToken = [];
+global variavel nml_lex_falhou: booleano = falso;
+global variavel nml_lex_diagnostico: NmlDiagnostic = nml_diagnostic("", "erro", "", 0, 0);
+
+publico funcao nml_lex_tem_atual() -> booleano: {
+    retornar nml_lex_posicao < nml_lex_total;
+};
+
+publico funcao nml_lex_tem_proximo() -> booleano: {
+    se (nao nml_lex_tem_atual()): { retornar falso; };
+    retornar nml_lex_posicao + nml_tamanho_bytes_car(
+        nml_caractere_em_byte(nml_lex_codigo, nml_lex_posicao)
+    ) < nml_lex_total;
+};
+
+publico funcao nml_lex_atual() -> car: {
+    retornar nml_caractere_em_byte(nml_lex_codigo, nml_lex_posicao);
+};
+
+publico funcao nml_lex_proximo() -> car: {
+    retornar nml_caractere_em_byte(
+        nml_lex_codigo,
+        nml_lex_posicao + nml_tamanho_bytes_car(nml_lex_atual())
+    );
+};
+
+publico funcao nml_lex_avancar() -> car: {
+    var atual: car = nml_lex_atual();
+    var largura: u64 = nml_tamanho_bytes_car(atual);
+    nml_lex_posicao = nml_lex_posicao + largura;
+    se (atual == '\r'): {
+        nml_lex_linha = nml_lex_linha + 1;
+        nml_lex_coluna = 1;
+        se (nml_lex_tem_atual() e nml_lex_atual() == '\n'): {
+            nml_lex_posicao = nml_lex_posicao + 1;
+        };
+    };
+    senao: {
+        se (atual == '\n'): {
+            nml_lex_linha = nml_lex_linha + 1;
+            nml_lex_coluna = 1;
+        };
+        senao: {
+            nml_lex_coluna = nml_lex_coluna + 1;
+        };
+    };
+    retornar atual;
+};
+
+publico funcao nml_lex_falhar(codigo: texto, mensagem: texto, linha: u64, coluna: u64) -> vazio: {
+    se (nao nml_lex_falhou): {
+        nml_lex_falhou = verdadeiro;
+        nml_lex_diagnostico = nml_diagnostic(codigo, "erro", mensagem, linha, coluna);
+        nml_lex_diagnostico.phase = "lexico";
+    };
+};
+
+publico funcao nml_lex_adicionar(
+    tipo: texto,
+    valor: texto,
+    linha: u64,
+    coluna: u64,
+    inicio: u64
+) -> vazio: {
+    nml_lex_tokens = nml_lex_tokens + [
+        nml_token(tipo, valor, linha, coluna, inicio, nml_lex_posicao)
+    ];
+};
+
+publico funcao nml_lex_palavra_reservada(valor: texto) -> booleano: {
+    combinar valor: {
+        caso "nml": { retornar verdadeiro; };
+        caso "raiz": { retornar verdadeiro; };
+        caso "se": { retornar verdadeiro; };
+        caso "senao": { retornar verdadeiro; };
+        caso "para": { retornar verdadeiro; };
+        caso "em": { retornar verdadeiro; };
+        caso "verdadeiro": { retornar verdadeiro; };
+        caso "falso": { retornar verdadeiro; };
+        caso "nulo": { retornar verdadeiro; };
+        caso "e": { retornar verdadeiro; };
+        caso "ou": { retornar verdadeiro; };
+        caso "nao": { retornar verdadeiro; };
+        caso "importar": { retornar verdadeiro; };
+        padrao: { retornar falso; };
+    };
+};
+
+publico funcao nml_lex_espacos() -> vazio: {
+    enquanto (nml_lex_tem_atual() e nml_espaco(nml_lex_atual())): {
+        nml_lex_avancar();
+    };
+};
+
+publico funcao nml_lex_comentario() -> booleano: {
+    se (nml_lex_atual() != '/'): { retornar falso; };
+    se (nao nml_lex_tem_proximo()): { retornar falso; };
+    se (nml_lex_proximo() == '/'): {
+        nml_lex_avancar();
+        nml_lex_avancar();
+        enquanto (nml_lex_tem_atual() e nml_lex_atual() != '\n' e nml_lex_atual() != '\r'): {
+            nml_lex_avancar();
+        };
+        retornar verdadeiro;
+    };
+    se (nml_lex_proximo() == '*'): {
+        var linha_inicio: u64 = nml_lex_linha;
+        var coluna_inicio: u64 = nml_lex_coluna;
+        nml_lex_avancar();
+        nml_lex_avancar();
+        enquanto (nml_lex_tem_atual()): {
+            se (nml_lex_atual() == '*' e nml_lex_tem_proximo() e nml_lex_proximo() == '/'): {
+                nml_lex_avancar();
+                nml_lex_avancar();
+                retornar verdadeiro;
+            };
+            nml_lex_avancar();
+        };
+        nml_lex_falhar("NML-LEX-004", "Comentario de bloco nao terminado.", linha_inicio, coluna_inicio);
+        retornar verdadeiro;
+    };
+    retornar falso;
+};
+
+publico funcao nml_lex_identificador() -> vazio: {
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
+    var valor: texto = "";
+    enquanto (nml_lex_tem_atual() e nml_identificador_continuacao(nml_lex_atual())): {
+        valor = valor + nml_car_para_texto(nml_lex_avancar());
+    };
+    se (nml_lex_palavra_reservada(valor)): {
+        nml_lex_adicionar("palavra", valor, linha_inicio, coluna_inicio, inicio);
+    };
+    senao: {
+        nml_lex_adicionar("identificador", valor, linha_inicio, coluna_inicio, inicio);
+    };
+};
+
+publico funcao nml_lex_numero() -> vazio: {
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
+    var valor: texto = "";
+    var tipo: texto = "inteiro";
+    enquanto (nml_lex_tem_atual() e nml_digito(nml_lex_atual())): {
+        valor = valor + nml_car_para_texto(nml_lex_avancar());
+    };
+    se (nml_lex_tem_atual() e nml_lex_atual() == '.' e
+        (nao nml_lex_tem_proximo() ou nao nml_digito(nml_lex_proximo()))): {
+        nml_lex_falhar("NML-LEX-005", "Numero decimal exige digitos depois do ponto.", linha_inicio, coluna_inicio);
+        retornar;
+    };
+    se (nml_lex_tem_proximo() e nml_lex_atual() == '.' e nml_digito(nml_lex_proximo())): {
+        tipo = "decimal";
+        valor = valor + nml_car_para_texto(nml_lex_avancar());
+        enquanto (nml_lex_tem_atual() e nml_digito(nml_lex_atual())): {
+            valor = valor + nml_car_para_texto(nml_lex_avancar());
+        };
+    };
+    se (nml_lex_tem_atual() e nml_lex_atual() == '%'): {
+        tipo = "dimensao";
+        valor = valor + nml_car_para_texto(nml_lex_avancar());
+    };
+    senao: {
+        var sufixo: texto = "";
+        enquanto (nml_lex_tem_atual() e nml_alfabetico(nml_lex_atual())): {
+            sufixo = sufixo + nml_car_para_texto(nml_lex_avancar());
+        };
+        se (sufixo == "px" ou sufixo == "dp"): {
+            tipo = "dimensao";
+            valor = valor + sufixo;
+        };
+        senao: {
+            se (sufixo == "ms" ou sufixo == "s"): {
+                tipo = "duracao";
+                valor = valor + sufixo;
+            };
+            senao: {
+                se (sufixo != ""): {
+                    nml_lex_falhar("NML-LEX-006", "Unidade numerica desconhecida: " + sufixo, linha_inicio, coluna_inicio);
+                };
+            };
+        };
+    };
+    nml_lex_adicionar(tipo, valor, linha_inicio, coluna_inicio, inicio);
+};
+
+publico funcao nml_lex_texto() -> vazio: {
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
+    var valor: texto = "";
+    nml_lex_avancar();
+    enquanto (nml_lex_tem_atual() e nao nml_lex_falhou): {
+        var atual: car = nml_lex_avancar();
+        se (atual == '"'): {
+            nml_lex_adicionar("texto", valor, linha_inicio, coluna_inicio, inicio);
+            retornar;
+        };
+        se (atual == '\n' ou atual == '\r'): {
+            nml_lex_falhar("NML-LEX-002", "Texto nao pode conter quebra de linha literal.", linha_inicio, coluna_inicio);
+            retornar;
+        };
+        se (atual == '\\'): {
+            se (nao nml_lex_tem_atual()): {
+                nml_lex_falhar("NML-LEX-003", "Escape incompleto.", linha_inicio, coluna_inicio);
+                retornar;
+            };
+            var escape: car = nml_lex_avancar();
+            combinar escape: {
+                caso 'n': { valor = valor + "\n"; };
+                caso 'r': { valor = valor + "\r"; };
+                caso 't': { valor = valor + "\t"; };
+                caso '"': { valor = valor + nml_car_para_texto('"'); };
+                caso '\\': { valor = valor + "\\"; };
+                padrao: {
+                    nml_lex_falhar("NML-LEX-003", "Escape desconhecido.", linha_inicio, coluna_inicio);
+                };
+            };
+        };
+        senao: {
+            valor = valor + nml_car_para_texto(atual);
+        };
+    };
+    se (nao nml_lex_falhou): {
+        nml_lex_falhar("NML-LEX-002", "Texto nao terminado.", linha_inicio, coluna_inicio);
+    };
+};
+
+publico funcao nml_lex_simbolo() -> vazio: {
+    var linha_inicio: u64 = nml_lex_linha;
+    var coluna_inicio: u64 = nml_lex_coluna;
+    var inicio: u64 = nml_lex_posicao;
+    var valor: texto = nml_car_para_texto(nml_lex_avancar());
+    se (nml_lex_tem_atual()): {
+        var par: texto = valor + nml_car_para_texto(nml_lex_atual());
+        se (par == "==" ou par == "!=" ou par == "<=" ou par == ">="): {
+            valor = valor + nml_car_para_texto(nml_lex_avancar());
+        };
+    };
+    se (valor == ":" ou valor == ";" ou valor == "," ou valor == "." ou
+        valor == "(" ou valor == ")" ou valor == "[" ou valor == "]" ou
+        valor == "{" ou valor == "}"): {
+        nml_lex_adicionar("pontuacao", valor, linha_inicio, coluna_inicio, inicio);
+        retornar;
+    };
+    se (valor == "@" ou valor == "+" ou valor == "-" ou valor == "*" ou
+        valor == "/" ou valor == "%" ou valor == "=" ou valor == "==" ou
+        valor == "!=" ou valor == "<" ou valor == ">" ou valor == "<=" ou
+        valor == ">=" ou valor == "!"): {
+        nml_lex_adicionar("operador", valor, linha_inicio, coluna_inicio, inicio);
+        retornar;
+    };
+    nml_lex_falhar("NML-LEX-001", "Caractere invalido: " + valor, linha_inicio, coluna_inicio);
+};
+
+publico funcao nml_lexer_tokenizar(codigo: texto) -> booleano: {
+    nml_lex_codigo = codigo;
+    nml_lex_total = nml_tamanho_bytes(codigo);
+    nml_lex_posicao = 0;
+    nml_lex_linha = 1;
+    nml_lex_coluna = 1;
+    nml_lex_tokens = [];
+    nml_lex_falhou = falso;
+    nml_lex_diagnostico = nml_diagnostic("", "erro", "", 0, 0);
+
+    se (nml_lex_total > 4194304): {
+        nml_lex_falhou = verdadeiro;
+        nml_lex_diagnostico = nml_diagnostic("NML-LEX-008", "erro", "Documento excede o limite de 4 MiB.", 1, 1);
+        nml_lex_diagnostico.phase = "lexico";
+        retornar falso;
+    };
+
+    enquanto (nml_lex_tem_atual() e nao nml_lex_falhou): {
+        nml_lex_espacos();
+        se (nao nml_lex_tem_atual()): {
+            parar;
+        };
+
+        se (nml_lex_comentario()): {
+            continuar;
+        };
+
+        var atual: car = nml_lex_atual();
+        se (nml_letra(atual)): {
+            nml_lex_identificador();
+        };
+        senao: {
+            se (nml_digito(atual)): {
+                nml_lex_numero();
+            };
+            senao: {
+                se (atual == '"'): {
+                    nml_lex_texto();
+                };
+                senao: {
+                    nml_lex_simbolo();
+                };
+            };
+        };
+    };
+
+    se (nml_lex_falhou): {
+        retornar falso;
+    };
+
+    nml_lex_tokens = nml_lex_tokens + [
+        nml_token("fim", "", nml_lex_linha, nml_lex_coluna, nml_lex_posicao, nml_lex_posicao)
+    ];
+    retornar verdadeiro;
+};
+
+
+
+publico funcao nml_lexer_analisar(codigo: texto) -> NmlLexResult: {
+ var valido: booleano = nml_lexer_tokenizar(codigo);
+ retornar NmlLexResult(ok = valido, tokens = nml_lex_tokens, diagnostic = nml_lex_diagnostico);
+};
