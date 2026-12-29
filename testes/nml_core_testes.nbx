@@ -16,6 +16,7 @@ importar graphics(nml_graphics_blend);
 importar graphics(nml_graphics_contar_cor);
 importar graphics(nml_graphics_contar_diferencas);
 importar graphics(nml_graphics_contar_pixels);
+importar graphics(nml_graphics_superficie_pixel_ler);
 importar graphics(nml_graphics_cor);
 importar graphics(nml_graphics_descartar);
 importar graphics(nml_graphics_entrada_processar);
@@ -1983,7 +1984,7 @@ publico funcao principal() -> i32: {
     );
     se (nao demo_frame.ok ou demo_frame.frame.lifecycle != "ready" ou
         demo_frame.frame.width != 160 ou demo_frame.frame.height != 96 ou
-        nml_graphics_contar_pixels(demo_frame.frame.pixels) != 15360): {
+        demo_frame.frame.pixel_count != 15360): {
         exibir_linha("FALHA: adaptacao de frame para ABI do ZenithOS.");
         retornar 165;
     };
@@ -2008,9 +2009,9 @@ publico funcao principal() -> i32: {
         superficie_grande.context.surface, 320, 1
     );
     se (nao superficie_grande.ok ou
-        nml_graphics_contar_pixels(superficie_grande.context.surface.pixels) != 64000 ou
+        nml_graphics_contar_pixels(superficie_grande.context.surface) != 64000 ou
         nao frame_grande.ok ou frame_grande.frame.pixel_count != 64000 ou
-        frame_grande.frame.pixels[0] != superficie_grande.context.surface.pixels[0]): {
+        frame_grande.frame.pixels[0] != nml_graphics_superficie_pixel_ler(superficie_grande.context.surface, 0)): {
         exibir_linha("FALHA: superficie de alta resolucao e frame devem preservar pixels.");
         retornar 189;
     };
@@ -2030,7 +2031,7 @@ publico funcao principal() -> i32: {
     var demo_recurso_encerrado: NmlGraphicsResource = demo_recurso_descartado.context.resources[0];
     se (nao demo_recurso_descartado.ok ou
         demo_recurso_encerrado.lifecycle != "disposed" ou
-        nml_graphics_contar_pixels(demo_recurso_encerrado.pixels) != 0): {
+        demo_recurso_encerrado.pixel_count != 0): {
         exibir_linha("FALHA: ciclo de vida individual do recurso grafico.");
         retornar 186;
     };
@@ -2186,7 +2187,7 @@ publico funcao principal() -> i32: {
     );
     se (nao demo_render_descartado.ok ou
         demo_render_descartado.context.lifecycle != "disposed" ou
-        nml_graphics_contar_pixels(demo_render_descartado.context.surface.pixels) != 0): {
+        nml_graphics_contar_pixels(demo_render_descartado.context.surface) != 0): {
         exibir_linha("FALHA: descarte de recursos graficos.");
         retornar 169;
     };
