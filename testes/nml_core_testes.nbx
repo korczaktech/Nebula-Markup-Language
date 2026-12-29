@@ -7,8 +7,6 @@ importar ast(NmlLexResult);
 importar ast(NmlNode);
 importar ast(NmlParseResult);
 importar ast(NmlResult);
-importar cli(nml_cli_contar_argumentos);
-importar cli(nml_cli_executar);
 importar graphics(nml_graphics_backend_configurar_zenithos);
 importar graphics(nml_graphics_backend_definir_zenithos);
 importar graphics(nml_graphics_backend_entrada_zenithos);
@@ -117,11 +115,7 @@ importar validator(nml_registrar_biblioteca);
 importar validator(nml_registrar_esquema_elemento);
 importar validator(nml_registrar_funcao);
 importar validator(nml_registrar_tipo_propriedade_esquema);
-importar sistema(exibir_linha);
-
 publico funcao principal() -> i32: {
-    var argumentos: lista_texto = obter_argumentos_cli();
-    se (nml_cli_contar_argumentos(argumentos) > 0): { retornar nml_cli_executar(argumentos); };
     var documento_valido: texto = "nml raiz(aplicacao): {" +
         "arquivo(unico): \"aplicacao.nml\";" +
         "versao(unico): \"1.0.0\";" +
