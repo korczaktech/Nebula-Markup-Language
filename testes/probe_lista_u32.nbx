@@ -1,4 +1,4 @@
-estrutura NmlProbeU32Surface: {
+publico estrutura NmlProbeU32Surface: {
     width: u64,
     height: u64,
     logical_width: u64,
