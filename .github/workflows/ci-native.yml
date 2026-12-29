@@ -23,6 +23,7 @@ jobs:
           mkdir -p external/NebulaCompiler
           git -C external/NebulaCompiler init
           git -C external/NebulaCompiler remote add origin https://github.com/korczaktech/Nebula.git
+          # Nebula revision includes the checked u32-to-u64 ABI conversion.
           git -C external/NebulaCompiler fetch --depth 1 origin 0f71250d94c05be9d7162977eaf9096362d5ad97
           git -C external/NebulaCompiler checkout --detach FETCH_HEAD
           cd external/NebulaCompiler
