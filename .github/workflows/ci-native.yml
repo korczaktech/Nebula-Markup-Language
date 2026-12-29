@@ -49,7 +49,7 @@ jobs:
           env -i "$RUNNER_TEMP/nml" check testes/integration/fixtures/cli.nml
           "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
           env -i "$RUNNER_TEMP/nml" style-check testes/integration/fixtures/cli.nml "$RUNNER_TEMP/app.nslir"
-          NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/testes/fixtures/app.nsl" bash testes/test-build-app.sh
+          NML_BIN="$RUNNER_TEMP/nml" NSL_BIN="$RUNNER_TEMP/nsl" NSL_FIXTURE="$GITHUB_WORKSPACE/external/NSL/tests/fixtures/app.nsl" bash testes/test-build-app.sh
           cp -a external/NSL/source/nsl_*.nbx source/
           nebula check source/nml_integrated_runtime.nbx
           nebula check testes/nml_core_testes.nbx
