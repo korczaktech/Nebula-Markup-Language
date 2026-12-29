@@ -1,0 +1,16 @@
+estrutura NmlProbeU32Surface: {
+    clear_color: u32,
+    pixels: lista_u32;
+};
+
+publico funcao nml_probe_u32_surface_vazia() -> NmlProbeU32Surface: {
+    var cor: u32 = 0;
+    var pixels: lista_u32 = [cor];
+    pixels = [];
+    retornar NmlProbeU32Surface(clear_color = cor, pixels = pixels);
+};
+
+publico funcao principal() -> i32: {
+    var superficie: NmlProbeU32Surface = nml_probe_u32_surface_vazia();
+    retornar 0;
+};
