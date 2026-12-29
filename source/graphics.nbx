@@ -191,7 +191,7 @@ funcao nml_graphics_buffer_pixel_escrever(id: u64, indice: u64, pixel: u32) -> b
     retornar verdadeiro;
 };
 
-funcao nml_graphics_buffer_descartar(id: u64): vazio {
+funcao nml_graphics_buffer_descartar(id: u64) -> vazio {
     var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
     se (buffer.lifecycle != "active"): { retornar; };
     var pixel_vazio: u32 = 0;
