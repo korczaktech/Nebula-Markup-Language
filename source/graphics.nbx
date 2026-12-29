@@ -23,7 +23,8 @@ publico estrutura NmlGraphicsSurface: {
     logical_width: u64,
     logical_height: u64,
     clear_color: u32,
-    pixels: lista_u32,
+    buffer_id: u64,
+    pixel_count: u64,
     generation: u64,
     lifecycle: texto;
 };
@@ -32,9 +33,19 @@ publico estrutura NmlGraphicsResource: {
     id: texto,
     width: u64,
     height: u64,
-    pixels: lista_u32,
+    buffer_id: u64,
+    pixel_count: u64,
     lifecycle: texto;
 };
+
+estrutura NmlGraphicsBuffer: {
+    id: u64,
+    pixels: lista_u32,
+    pixel_count: u64,
+    lifecycle: texto;
+};
+
+global variavel nml_graphics_buffers: lista_NmlGraphicsBuffer = [];
 
 publico estrutura NmlGraphicsContext: {
     surface: NmlGraphicsSurface,
@@ -129,14 +140,95 @@ publico funcao nml_graphics_diagnostico(codigo: texto, mensagem: texto) -> NmlDi
     retornar d;
 };
 
+funcao nml_graphics_buffer_contar() -> u64: {
+    var total: u64 = 0;
+    para (buffer em nml_graphics_buffers): { total = total + 1; };
+    retornar total;
+};
+
+funcao nml_graphics_buffer_lista_contar(pixels: lista_u32) -> u64: {
+    var total: u64 = 0;
+    para (pixel em pixels): { total = total + 1; };
+    retornar total;
+};
+
+funcao nml_graphics_buffer_criar(pixels: lista_u32) -> u64: {
+    var id: u64 = nml_graphics_buffer_contar() + 1;
+    var buffer: NmlGraphicsBuffer = NmlGraphicsBuffer(
+        id = id, pixels = pixels, pixel_count = nml_graphics_buffer_lista_contar(pixels),
+        lifecycle = "active"
+    );
+    nml_graphics_buffers = nml_graphics_buffers + [buffer];
+    retornar id;
+};
+
+funcao nml_graphics_buffer_obter(id: u64) -> NmlGraphicsBuffer: {
+    var zero: u64 = 0;
+    var pixel_vazio: u32 = 0;
+    var pixels_vazios: lista_u32 = [pixel_vazio];
+    pixels_vazios = [];
+    se (id == 0 ou id > nml_graphics_buffer_contar()): {
+        retornar NmlGraphicsBuffer(id = zero, pixels = pixels_vazios, pixel_count = zero, lifecycle = "invalid");
+    };
+    var buffer: NmlGraphicsBuffer = nml_graphics_buffers[id - 1];
+    se (buffer.lifecycle != "active"): {
+        retornar NmlGraphicsBuffer(id = zero, pixels = pixels_vazios, pixel_count = zero, lifecycle = "invalid");
+    };
+    retornar buffer;
+};
+
+funcao nml_graphics_buffer_pixel_ler(id: u64, indice: u64) -> u32: {
+    var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
+    se (buffer.lifecycle != "active" ou indice >= buffer.pixel_count): { retornar 0; };
+    retornar buffer.pixels[indice];
+};
+
+funcao nml_graphics_buffer_pixel_escrever(id: u64, indice: u64, pixel: u32) -> booleano: {
+    var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
+    se (buffer.lifecycle != "active" ou indice >= buffer.pixel_count): { retornar falso; };
+    buffer.pixels[indice] = pixel;
+    nml_graphics_buffers[id - 1] = buffer;
+    retornar verdadeiro;
+};
+
+funcao nml_graphics_buffer_descartar(id: u64): vazio {
+    var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
+    se (buffer.lifecycle != "active"): { retornar; };
+    var pixel_vazio: u32 = 0;
+    var pixels_vazios: lista_u32 = [pixel_vazio];
+    pixels_vazios = [];
+    buffer.pixels = pixels_vazios;
+    buffer.pixel_count = 0;
+    buffer.lifecycle = "disposed";
+    nml_graphics_buffers[id - 1] = buffer;
+};
+
+funcao nml_graphics_buffer_clonar(id: u64) -> u64: {
+    var origem: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
+    se (origem.lifecycle != "active"): { retornar 0; };
+    var pixel_vazio: u32 = 0;
+    var pixels: lista_u32 = [pixel_vazio];
+    pixels = [];
+    para (pixel em origem.pixels): { pixels = pixels + [pixel]; };
+    retornar nml_graphics_buffer_criar(pixels);
+};
+
+funcao nml_graphics_buffer_contar_cor(id: u64, cor: u32) -> u64: {
+    var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
+    var total: u64 = 0;
+    para (pixel em buffer.pixels): {
+        se (pixel == cor): { total = total + 1; };
+    };
+    retornar total;
+};
+
 publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
     var zero_u64: u64 = 0;
     var cor_vazia: u32 = 0;
-    var pixels_vazios: lista_u32 = [cor_vazia];
-    pixels_vazios = [];
     retornar NmlGraphicsSurface(
         width = zero_u64, height = zero_u64, logical_width = zero_u64, logical_height = zero_u64,
-        clear_color = cor_vazia, pixels = pixels_vazios, generation = zero_u64, lifecycle = "invalid"
+        clear_color = cor_vazia, buffer_id = zero_u64, pixel_count = zero_u64,
+        generation = zero_u64, lifecycle = "invalid"
     );
 };
 
@@ -149,10 +241,8 @@ publico funcao nml_graphics_contexto_vazio() -> NmlGraphicsContext: {
     );
 };
 
-publico funcao nml_graphics_contar_pixels(valores: lista_u32) -> u64: {
-    var total: u64 = 0;
-    para (valor em valores): { total = total + 1; };
-    retornar total;
+publico funcao nml_graphics_contar_pixels(superficie: NmlGraphicsSurface) -> u64: {
+    retornar superficie.pixel_count;
 };
 
 publico funcao nml_graphics_hex(c: car) -> u32: {
@@ -405,7 +495,7 @@ publico funcao nml_graphics_recurso_registrar(
 ) -> NmlGraphicsResult: {
     se (contexto.lifecycle != "active" ou id == "" ou largura == 0 ou altura == 0 ou
         largura > 4096 ou altura > 4096 ou largura * altura > 4194304 ou
-        nml_graphics_contar_pixels(pixels) != largura * altura): {
+        nml_graphics_buffer_lista_contar(pixels) != largura * altura): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico("NML-GFX-002", "Recurso grafico invalido ou contexto encerrado.")]);
     };
@@ -416,8 +506,10 @@ publico funcao nml_graphics_recurso_registrar(
         };
     };
     var atualizado: NmlGraphicsContext = contexto;
+    var buffer_id: u64 = nml_graphics_buffer_criar(pixels);
     atualizado.resources = atualizado.resources + [NmlGraphicsResource(
-        id = id, width = largura, height = altura, pixels = pixels, lifecycle = "active"
+        id = id, width = largura, height = altura, buffer_id = buffer_id,
+        pixel_count = largura * altura, lifecycle = "active"
     )];
     atualizado.generation = atualizado.generation + 1;
     retornar NmlGraphicsResult(ok = verdadeiro, context = atualizado, diagnostics = []);
@@ -431,10 +523,8 @@ publico funcao nml_graphics_recurso_buscar(
         se (recurso.id == id e recurso.lifecycle == "active"): { retornar recurso; };
     };
     var zero_u64: u64 = 0;
-    var pixel_vazio: u32 = 0;
-    var pixels_vazios: lista_u32 = [pixel_vazio];
-    pixels_vazios = [];
-    retornar NmlGraphicsResource(id = "", width = zero_u64, height = zero_u64, pixels = pixels_vazios, lifecycle = "invalid");
+    retornar NmlGraphicsResource(id = "", width = zero_u64, height = zero_u64,
+        buffer_id = zero_u64, pixel_count = zero_u64, lifecycle = "invalid");
 };
 
 publico funcao nml_graphics_mapear_x(valor: u64, superficie: NmlGraphicsSurface) -> u64: {
@@ -457,13 +547,13 @@ publico funcao nml_graphics_pixel(
         retornar atualizado;
     };
     var indice: u64 = y * superficie.width + x;
-    se (indice >= nml_graphics_contar_pixels(superficie.pixels)): { retornar atualizado; };
+    se (indice >= superficie.pixel_count): { retornar atualizado; };
     var alpha: u32 = opacidade;
     se (alpha > 1000): { alpha = 1000; };
     alpha = alpha * 255 / 1000;
-    atualizado.pixels[indice] = nml_graphics_blend(
-        cor, superficie.pixels[indice], alpha
-    );
+    var pixel_atual: u32 = nml_graphics_buffer_pixel_ler(superficie.buffer_id, indice);
+    var pixel_resultante: u32 = nml_graphics_blend(cor, pixel_atual, alpha);
+    nml_graphics_buffer_pixel_escrever(superficie.buffer_id, indice, pixel_resultante);
     retornar atualizado;
 };
 
@@ -636,9 +726,10 @@ publico funcao nml_graphics_imagem(
                 var origem_x: u64 = (px - x) * recurso.width / largura;
                 var origem_y: u64 = (py - y) * recurso.height / altura;
                 var indice: u64 = origem_y * recurso.width + origem_x;
-                se (indice < nml_graphics_contar_pixels(recurso.pixels)): {
+                se (indice < recurso.pixel_count): {
+                    var pixel_recurso: u32 = nml_graphics_buffer_pixel_ler(recurso.buffer_id, indice);
                     atualizado = nml_graphics_pixel(
-                        atualizado, px, py, recurso.pixels[indice], opacidade
+                        atualizado, px, py, pixel_recurso, opacidade
                     );
                 };
             };
@@ -764,8 +855,8 @@ publico funcao nml_graphics_renderizar(
     var atualizado: NmlGraphicsContext = contexto;
     var superficie: NmlGraphicsSurface = contexto.surface;
     var indice: u64 = 0;
-    enquanto (indice < nml_graphics_contar_pixels(superficie.pixels)): {
-        superficie.pixels[indice] = superficie.clear_color;
+    enquanto (indice < superficie.pixel_count): {
+        nml_graphics_buffer_pixel_escrever(superficie.buffer_id, indice, superficie.clear_color);
         indice = indice + 1;
     };
     superficie = nml_graphics_render_no(
@@ -988,7 +1079,9 @@ publico funcao nml_zenithos_frame_preparar(
         enquanto (x < stride): {
             var pixel: u32 = 4278190080;
             se (x < superficie.width): {
-                pixel = superficie.pixels[y * superficie.width + x];
+                pixel = nml_graphics_buffer_pixel_ler(
+                    superficie.buffer_id, y * superficie.width + x
+                );
                 se (formato_pixel == 0): {
                     var r: u32 = nml_graphics_canal(pixel, 0);
                     var g: u32 = nml_graphics_canal(pixel, 1);
@@ -1139,8 +1232,10 @@ publico funcao nml_graphics_recurso_descartar(
     para (recurso em contexto.resources): {
         se (recurso.id == id e recurso.lifecycle == "active"): {
             var encerrado: NmlGraphicsResource = recurso;
+            nml_graphics_buffer_descartar(encerrado.buffer_id);
+            encerrado.buffer_id = 0;
+            encerrado.pixel_count = 0;
             encerrado.lifecycle = "disposed";
-            encerrado.pixels = [];
             recursos = recursos + [encerrado];
             encontrado = verdadeiro;
         }; senao: {
@@ -1163,8 +1258,13 @@ publico funcao nml_graphics_descartar(contexto: NmlGraphicsContext) -> NmlGraphi
         retornar NmlGraphicsResult(ok = verdadeiro, context = contexto, diagnostics = []);
     };
     var atualizado: NmlGraphicsContext = contexto;
-    atualizado.surface.pixels = [];
+    nml_graphics_buffer_descartar(atualizado.surface.buffer_id);
+    atualizado.surface.buffer_id = 0;
+    atualizado.surface.pixel_count = 0;
     atualizado.surface.lifecycle = "disposed";
+    para (recurso em atualizado.resources): {
+        nml_graphics_buffer_descartar(recurso.buffer_id);
+    };
     atualizado.resources = [];
     atualizado.lifecycle = "disposed";
     atualizado.generation = atualizado.generation + 1;
@@ -1251,10 +1351,7 @@ publico funcao nml_graphics_superficie_clonar(
     superficie: NmlGraphicsSurface
 ) -> NmlGraphicsSurface: {
     var copia: NmlGraphicsSurface = superficie;
-    copia.pixels = [];
-    para (pixel em superficie.pixels): {
-        copia.pixels = copia.pixels + [pixel];
-    };
+    copia.buffer_id = nml_graphics_buffer_clonar(superficie.buffer_id);
     retornar copia;
 };
 
@@ -1262,11 +1359,7 @@ publico funcao nml_graphics_contar_cor(
     superficie: NmlGraphicsSurface,
     cor: u32
 ) -> u64: {
-    var total: u64 = 0;
-    para (pixel em superficie.pixels): {
-        se (pixel == cor): { total = total + 1; };
-    };
-    retornar total;
+    retornar nml_graphics_buffer_contar_cor(superficie.buffer_id, cor);
 };
 
 publico funcao nml_graphics_contar_diferencas(
@@ -1274,12 +1367,13 @@ publico funcao nml_graphics_contar_diferencas(
     depois: NmlGraphicsSurface
 ) -> u64: {
     se (antes.width != depois.width ou antes.height != depois.height): {
-        retornar nml_graphics_contar_pixels(depois.pixels);
+        retornar depois.pixel_count;
     };
     var total: u64 = 0;
     var indice: u64 = 0;
-    enquanto (indice < nml_graphics_contar_pixels(antes.pixels)): {
-        se (antes.pixels[indice] != depois.pixels[indice]): {
+    enquanto (indice < antes.pixel_count): {
+        se (nml_graphics_buffer_pixel_ler(antes.buffer_id, indice) !=
+            nml_graphics_buffer_pixel_ler(depois.buffer_id, indice)): {
             total = total + 1;
         };
         indice = indice + 1;
