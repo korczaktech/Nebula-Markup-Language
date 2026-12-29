@@ -178,8 +178,9 @@ funcao nml_graphics_buffer_obter(id: u64) -> NmlGraphicsBuffer: {
 };
 
 funcao nml_graphics_buffer_pixel_ler(id: u64, indice: u64) -> u32: {
+    var zero: u32 = 0;
     var buffer: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
-    se (buffer.lifecycle != "active" ou indice >= buffer.pixel_count): { retornar 0; };
+    se (buffer.lifecycle != "active" ou indice >= buffer.pixel_count): { retornar zero; };
     retornar buffer.pixels[indice];
 };
 
@@ -204,8 +205,9 @@ funcao nml_graphics_buffer_descartar(id: u64) -> vazio {
 };
 
 funcao nml_graphics_buffer_clonar(id: u64) -> u64: {
+    var zero: u64 = 0;
     var origem: NmlGraphicsBuffer = nml_graphics_buffer_obter(id);
-    se (origem.lifecycle != "active"): { retornar 0; };
+    se (origem.lifecycle != "active"): { retornar zero; };
     var pixel_vazio: u32 = 0;
     var pixels: lista_u32 = [pixel_vazio];
     pixels = [];
@@ -249,7 +251,8 @@ publico funcao nml_graphics_superficie_pixel_ler(
     superficie: NmlGraphicsSurface,
     indice: u64
 ) -> u32: {
-    se (indice >= superficie.pixel_count): { retornar 0; };
+    var zero: u32 = 0;
+    se (indice >= superficie.pixel_count): { retornar zero; };
     retornar nml_graphics_buffer_pixel_ler(superficie.buffer_id, indice);
 };
 
