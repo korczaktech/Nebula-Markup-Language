@@ -1,4 +1,5 @@
 // Modulo cli da implementacao NML.
+importar ast(nml_texto_de_u64);
 importar ast(nml_caractere_em_byte);
 importar ast(nml_contar_nos);
 importar ast(nml_diagnostic);
