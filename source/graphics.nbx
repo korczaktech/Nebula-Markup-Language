@@ -130,9 +130,11 @@ publico funcao nml_graphics_diagnostico(codigo: texto, mensagem: texto) -> NmlDi
 };
 
 publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
+    var cor_vazia: u32 = 0;
+    var pixels_vazios: lista_u32 = [];
     retornar NmlGraphicsSurface(
         width = 0, height = 0, logical_width = 0, logical_height = 0,
-        clear_color = 0, pixels = [], generation = 0, lifecycle = "invalid"
+        clear_color = cor_vazia, pixels = pixels_vazios, generation = 0, lifecycle = "invalid"
     );
 };
 
@@ -261,13 +263,6 @@ publico funcao anexar_valor_lista_u64(
     retornar anexar_valor_lista_u64(destino, valor);
 };
 
-publico funcao anexar_valor_lista_u32(
-    destino: lista_u32,
-    valor: u32
-) -> lista_u32: {
-    retornar anexar_valor_lista_u32(destino, valor);
-};
-
 publico funcao nml_graphics_backend_capacidades_cpu() -> NmlGraphicsBackendCapabilities: {
     retornar NmlGraphicsBackendCapabilities(
         cpu_software = verdadeiro,
@@ -378,7 +373,7 @@ publico funcao nml_graphics_superficie_criar(
     var total: u64 = largura * altura;
     var indice: u64 = 0;
     enquanto (indice < total): {
-        pixels = anexar_valor_lista_u32(pixels, fundo);
+        pixels = pixels + [fundo];
         indice = indice + 1;
     };
     var superficie: NmlGraphicsSurface = NmlGraphicsSurface(
@@ -1251,7 +1246,7 @@ publico funcao nml_graphics_superficie_clonar(
     var copia: NmlGraphicsSurface = superficie;
     copia.pixels = [];
     para (pixel em superficie.pixels): {
-        copia.pixels = anexar_valor_lista_u32(copia.pixels, pixel);
+        copia.pixels = copia.pixels + [pixel];
     };
     retornar copia;
 };
