@@ -1,6 +1,0 @@
-importar sistema(exibir_linha);
-
-funcao principal() -> i32: {
-    exibir_linha("NML_EXECUCAO_OK");
-    retornar 0;
-};
