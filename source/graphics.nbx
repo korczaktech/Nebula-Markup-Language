@@ -131,23 +131,24 @@ publico funcao nml_graphics_contar_pixels(valores: lista_u32) -> u64: {
 };
 
 publico funcao nml_graphics_hex(c: car) -> u32: {
-    se (c == '0'): { retornar 0; };
-    se (c == '1'): { retornar 1; };
-    se (c == '2'): { retornar 2; };
-    se (c == '3'): { retornar 3; };
-    se (c == '4'): { retornar 4; };
-    se (c == '5'): { retornar 5; };
-    se (c == '6'): { retornar 6; };
-    se (c == '7'): { retornar 7; };
-    se (c == '8'): { retornar 8; };
-    se (c == '9'): { retornar 9; };
-    se (c == 'a' ou c == 'A'): { retornar 10; };
-    se (c == 'b' ou c == 'B'): { retornar 11; };
-    se (c == 'c' ou c == 'C'): { retornar 12; };
-    se (c == 'd' ou c == 'D'): { retornar 13; };
-    se (c == 'e' ou c == 'E'): { retornar 14; };
-    se (c == 'f' ou c == 'F'): { retornar 15; };
-    retornar 99;
+    var resultado: u32 = 99;
+    se (c == '0'): { resultado = 0; };
+    se (c == '1'): { resultado = 1; };
+    se (c == '2'): { resultado = 2; };
+    se (c == '3'): { resultado = 3; };
+    se (c == '4'): { resultado = 4; };
+    se (c == '5'): { resultado = 5; };
+    se (c == '6'): { resultado = 6; };
+    se (c == '7'): { resultado = 7; };
+    se (c == '8'): { resultado = 8; };
+    se (c == '9'): { resultado = 9; };
+    se (c == 'a' ou c == 'A'): { resultado = 10; };
+    se (c == 'b' ou c == 'B'): { resultado = 11; };
+    se (c == 'c' ou c == 'C'): { resultado = 12; };
+    se (c == 'd' ou c == 'D'): { resultado = 13; };
+    se (c == 'e' ou c == 'E'): { resultado = 14; };
+    se (c == 'f' ou c == 'F'): { resultado = 15; };
+    retornar resultado;
 };
 
 publico funcao nml_graphics_contar_valores_u64(valores: lista_u64) -> u64: {
@@ -225,6 +226,11 @@ publico funcao nml_graphics_blend(origem: u32, destino: u32, alpha: u32) -> u32:
     var b: u32 = (nml_graphics_canal(origem, 2) * alpha +
         nml_graphics_canal(destino, 2) * inverso) / 255;
     retornar 4278190080 + r * 65536 + g * 256 + b;
+};
+
+publico funcao nml_graphics_u32_para_u64(valor: u32) -> u64: {
+    var convertido: u64 = valor;
+    retornar convertido;
 };
 
 publico funcao anexar_valor_lista_u64(
@@ -878,7 +884,7 @@ publico funcao nml_zenithos_frame_preparar(
                     pixel = 4278190080 + b * 65536 + g * 256 + r;
                 };
             };
-            pixels = anexar_valor_lista_u64(pixels, pixel);
+            pixels = anexar_valor_lista_u64(pixels, nml_graphics_u32_para_u64(pixel));
             x = x + 1;
         };
         y = y + 1;
@@ -937,7 +943,7 @@ publico funcao nml_graphics_backend_iniciar_zenithos(
     contexto: NmlGraphicsContext
 ) -> NmlGraphicsResult: {
     var info: lista_u64 = graphics_info();
-    se (nml_graphics_contar_pixels(info) != 5 ou info[0] != 0): {
+    se (nml_graphics_contar_valores_u64(info) != 5 ou info[0] != 0): {
         retornar NmlGraphicsResult(ok = falso, context = contexto,
             diagnostics = [nml_graphics_diagnostico(
                 "NML-GFX-015", "Nao foi possivel consultar o framebuffer do ZenithOS."
