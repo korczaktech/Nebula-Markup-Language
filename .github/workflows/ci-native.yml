@@ -53,18 +53,18 @@ jobs:
           cp source/main.nbx source/nml_main.nbx
           cp -a external/NSL/source/nsl_*.nbx source/
           nebula check source/nml_integrated_runtime.nbx
-          nebula check source/nml_integrated_runtime_test.nbx
+          nebula check testes/nml_integrated_runtime_test.nbx
           set +e
-          integrated_output="$(nebula run source/nml_integrated_runtime_test.nbx 2>&1)"
+          integrated_output="$(nebula run testes/nml_integrated_runtime_test.nbx 2>&1)"
           integrated_status=$?
           set -e
           echo "$integrated_output"
           if [[ "$integrated_status" -ne 0 ]]; then exit "$integrated_status"; fi
           echo "$integrated_output" | grep -q "NML_INTEGRATED_FRAME_OK"
-          nebula check source/integrated_demo.nbx
+          nebula check examples/integrated/integrated_demo.nbx
           integrated_demo_c="$RUNNER_TEMP/nml-integrated-demo.c"
           integrated_demo_bin="$RUNNER_TEMP/nml-integrated-demo"
-          nebula emit-c source/integrated_demo.nbx -o "$integrated_demo_c" --no-opt
+          nebula emit-c examples/integrated/integrated_demo.nbx -o "$integrated_demo_c" --no-opt
           cc -std=c11 -O2 "$integrated_demo_c" -o "$integrated_demo_bin" -lm
           set +e
           integrated_demo_output="$("$integrated_demo_bin" 2>&1)"
