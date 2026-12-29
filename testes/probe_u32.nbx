@@ -1,0 +1,19 @@
+// Probe de compatibilidade dos tipos u32 usados pelo framebuffer NML.
+publico funcao nml_teste_u32_retorno(valor: u32) -> u32: {
+    var retorno: u32 = 99;
+    retorno = valor;
+    retornar retorno;
+};
+
+publico funcao nml_teste_u32_para_u64(valor: u32) -> u64: {
+    var alargado: u64 = valor;
+    retornar alargado;
+};
+
+publico funcao principal() -> i32: {
+    var origem: u32 = 7;
+    var copia: u32 = nml_teste_u32_retorno(origem);
+    var alargado: u64 = nml_teste_u32_para_u64(origem);
+    se (copia != 7 ou alargado != 7): { retornar 1; };
+    retornar 0;
+};
