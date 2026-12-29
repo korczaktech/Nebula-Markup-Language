@@ -1,0 +1,5 @@
+nml raiz(componentes): {
+    recurso(icone): {
+        caminho: "assets/component.svg";
+    };
+};
