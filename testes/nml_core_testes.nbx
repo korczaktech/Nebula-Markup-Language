@@ -2348,6 +2348,27 @@ publico funcao principal() -> i32: {
         retornar 149;
     };
 
+    var capacidades_render: NmlGraphicsBackendCapabilities = nml_graphics_backend_capacidades_cpu();
+    var selecao_auto: NmlGraphicsBackendSelection = nml_graphics_backend_selecionar(
+        "auto", capacidades_render, falso
+    );
+    var gpu_sem_fallback: NmlGraphicsBackendSelection = nml_graphics_backend_selecionar(
+        "gpu_integrada", capacidades_render, falso
+    );
+    var gpu_com_fallback: NmlGraphicsBackendSelection = nml_graphics_backend_selecionar(
+        "gpu_dedicada", capacidades_render, verdadeiro
+    );
+    var superficie_cpu_nivel: NmlGraphicsResult = nml_graphics_superficie_criar_nivel(
+        2, 2, 2, 2, "#000000", "cpu", falso
+    );
+    se (nao selecao_auto.ok ou selecao_auto.selected_level != "cpu" ou
+        gpu_sem_fallback.ok ou nao gpu_com_fallback.ok ou
+        gpu_com_fallback.selected_level != "cpu" ou nao gpu_com_fallback.fallback ou
+        nao superficie_cpu_nivel.ok ou superficie_cpu_nivel.context.render_level != "cpu"): {
+        exibir_linha("FALHA: selecao de nivel grafico e fallback de CPU.");
+        retornar 150;
+    };
+
     exibir_linha("NML_TESTES_OK");
     retornar 0;
 };
@@ -2361,3 +2382,8 @@ publico funcao nml_teste_tem_diagnostico(resultado: NmlResult, codigo: texto) ->
     };
     retornar falso;
 };
+importar graphics(nml_graphics_backend_capacidades_cpu);
+importar graphics(nml_graphics_backend_selecionar);
+importar graphics(nml_graphics_superficie_criar_nivel);
+importar graphics(NmlGraphicsBackendCapabilities);
+importar graphics(NmlGraphicsBackendSelection);
