@@ -7,6 +7,8 @@ importar ast(nml_digito);
 importar ast(nml_espaco);
 importar ast(nml_identificador_continuacao);
 importar ast(nml_tamanho_bytes_car);
+importar ast(nml_tamanho_bytes);
+importar ast(nml_letra);
 importar ast(nml_token);
 importar ast(NmlDiagnostic);
 importar ast(NmlLexResult);
