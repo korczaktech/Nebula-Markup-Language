@@ -34,27 +34,29 @@ NML é uma linguagem de marcação da Korczak Technologies para descrever interf
 
 ## Implementação
 
-A implementação da NML está em `source/main.nbx`, escrita em Nebula e separada da linguagem NML. Ela reúne a fundação da linguagem e as quatro etapas do motor nativo. Ela fornece:
+O entrypoint da CLI está em `source/main.nbx`. O núcleo da NML foi separado em módulos Nebula por responsabilidade:
 
-- lexer com comentários, strings, escapes, números e unidades;
-- parser com AST hierárquica, posições de origem e tipo inferido;
-- validação estrutural, tipos declarados e expressões;
-- escopos e resolução de referências por identificador e caminho;
-- registro de bibliotecas, funções e esquemas de elementos (fechados ou extensíveis);
-- resolução recursiva de arquivos importados, aliases de módulos, detecção de ciclos e confinamento à raiz;
-- verificação de dependências, ciclos e contratos de parâmetros de componentes;
-- validação de caminhos relativos de recursos;
-- diagnósticos com código, fase, severidade, arquivo e localização, além de limites de entrada e AST;
-- árvore visual com layout determinístico e propriedades visuais;
-- Signals, dependências, eventos, handlers e atualização incremental;
-- rasterizador ARGB32 por software, texto bitmap, composição alfa e recursos de imagem;
-- hit testing e encaminhamento de eventos de ponteiro/teclado;
-- adaptador de frame GOP e contrato de apresentação do ZenithOS;
-- entrada PS/2 normalizada pelo ZenithOS, com teclado, movimento do ponteiro e botões do mouse.
+| Módulo | Responsabilidade |
+|---|---|
+| `ast.nbx` | Nós, resultados, diagnósticos e utilitários da AST |
+| `lexer.nbx` | Análise léxica e tokens |
+| `parser.nbx` | Parser e resultados sintáticos |
+| `validator.nbx` | Validação semântica, esquemas e registros |
+| `modules.nbx` | Imports, resolução de arquivos e módulos |
+| `ir.nbx` | Compilação, validação e consultas da NML-IR |
+| `runtime.nbx` | Instâncias e ciclo de vida declarativo |
+| `reactive.nbx` | Signals, dependências, eventos e handlers |
+| `layout.nbx` | Árvore visual, medição e layout |
+| `graphics.nbx` | Superfícies, rasterização, recursos, hit testing e apresentação |
+| `styles.nbx` | Integração e aplicação da Style-IR |
+| `cli.nbx` | Comandos de validação, inspeção e renderização |
+| `zenith.nbx` | Integração gráfica específica com ZenithOS |
 
-APIs principais: `nml_lexer_analisar`, `nml_parser_resultado`, `nml_analisar_sintaxe`, `nml_analisar`, `nml_analisar_arquivo`, registro de bibliotecas, funções e esquemas, `nml_ir_compilar_resultado`, `nml_ir_validar`, consultas da IR, `nml_runtime_criar`, `nml_runtime_preparar`, `nml_runtime_descartar`, `nml_reactive_contexto_criar`, `nml_reactive_sinal_criar`, `nml_reactive_sinal_ler`, `nml_reactive_sinal_definir`, `nml_reactive_dependencia_adicionar`, `nml_reactive_propriedade_registrar`, `nml_reactive_evento_emitir`, `nml_reactive_handler_registrar`, `nml_reactive_eventos_processar`, `nml_reactive_atualizar`, `nml_reactive_descartar`, `nml_graphics_superficie_criar`, `nml_graphics_renderizar`, `nml_graphics_renderizar_reativo`, `nml_graphics_hit_test`, `nml_graphics_entrada_processar`, `nml_graphics_backend_definir_zenithos`, `nml_graphics_backend_frame`, `nml_graphics_backend_apresentar` e `nml_graphics_backend_entrada_zenithos` e `nml_zenithos_renderizar_arquivo`, `nml_integrated_frame`.
+Os adaptadores de plataforma ficam separados: `source/sistema.nbx`, `source/runtime_texto.nbx` e `source/zenith_graphics.nbx`. A biblioteca padrão e o conversor web também permanecem em módulos próprios.
 
-A Fase 2 está concluída: a NML possui IR e runtime declarativo, árvore visual com layout determinístico, Signals, estados, dependências, eventos, handlers, rasterização nativa, recursos gráficos, hit testing, atualização incremental e integração de apresentação com o framebuffer do ZenithOS.
+A pasta `source/` contém somente implementação. Exemplos executáveis ficam em `examples/`; testes automatizados, fixtures e scripts de validação ficam em `testes/`. A suíte principal do núcleo está em `testes/nml_core_testes.nbx`.
+
+A implementação fornece lexer, parser, AST, validação semântica, resolução de módulos, IR, runtime declarativo, Signals, layout, rasterização por software, recursos gráficos, hit testing e integração com o framebuffer do ZenithOS. As capacidades e limitações específicas de cada subsistema estão descritas nos documentos técnicos.
 
 ## Instalação independente
 
