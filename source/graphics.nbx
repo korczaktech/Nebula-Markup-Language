@@ -131,7 +131,8 @@ publico funcao nml_graphics_diagnostico(codigo: texto, mensagem: texto) -> NmlDi
 
 publico funcao nml_graphics_superficie_vazia() -> NmlGraphicsSurface: {
     var cor_vazia: u32 = 0;
-    var pixels_vazios: lista_u32 = [];
+    var pixels_vazios: lista_u32 = [cor_vazia];
+    pixels_vazios = [];
     retornar NmlGraphicsSurface(
         width = 0, height = 0, logical_width = 0, logical_height = 0,
         clear_color = cor_vazia, pixels = pixels_vazios, generation = 0, lifecycle = "invalid"
@@ -369,7 +370,8 @@ publico funcao nml_graphics_superficie_criar(
         );
     };
     var fundo: u32 = nml_graphics_cor(cor_limpeza, 4278190080);
-    var pixels: lista_u32 = [];
+    var pixels: lista_u32 = [fundo];
+    pixels = [];
     var total: u64 = largura * altura;
     var indice: u64 = 0;
     enquanto (indice < total): {
