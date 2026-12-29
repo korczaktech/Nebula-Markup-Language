@@ -24,6 +24,7 @@ global variavel nml_esquema_ambiente_fechado: booleano = falso;
 global variavel nml_componentes_registrados: lista_NmlNode = [];
 global variavel nml_componentes_visitados: lista_texto = [];
 global variavel nml_componentes_ativos: lista_texto = [];
+global variavel nml_import_aliases: lista_NmlNode = [];
 
 publico funcao nml_registrar_biblioteca(nome: texto) -> vazio: {
     se (nome != "" e nao nml_validacao_contem(nml_bibliotecas_registradas, nome)): {
@@ -1057,4 +1058,13 @@ publico funcao nml_validar(documento: NmlNode) -> lista_NmlDiagnostic: {
     nml_validacao_no(documento, documento.children, [escopo_raiz]);
     nml_validacao_componentes_analisar(documento);
     retornar nml_validacao_diagnosticos;
+};
+
+
+publico funcao nml_validacao_aliases_adicionar(alias: NmlNode) -> vazio: {
+    nml_import_aliases = nml_import_aliases + [alias];
+};
+
+publico funcao nml_validacao_aliases_limpar() -> vazio: {
+    nml_import_aliases = [];
 };
