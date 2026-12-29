@@ -1,13 +1,24 @@
 estrutura NmlProbeU32Surface: {
+    width: u64,
+    height: u64,
+    logical_width: u64,
+    logical_height: u64,
     clear_color: u32,
-    pixels: lista_u32;
+    pixels: lista_u32,
+    generation: u64,
+    lifecycle: texto;
 };
 
 publico funcao nml_probe_u32_surface_vazia() -> NmlProbeU32Surface: {
+    var zero: u64 = 0;
     var cor: u32 = 0;
     var pixels: lista_u32 = [cor];
+    pixels = pixels + [cor];
     pixels = [];
-    retornar NmlProbeU32Surface(clear_color = cor, pixels = pixels);
+    retornar NmlProbeU32Surface(
+        width = zero, height = zero, logical_width = zero, logical_height = zero,
+        clear_color = cor, pixels = pixels, generation = zero, lifecycle = "invalid"
+    );
 };
 
 publico funcao principal() -> i32: {
