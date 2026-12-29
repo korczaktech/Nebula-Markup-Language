@@ -212,4 +212,10 @@ publico funcao nml_analisar_arquivo(caminho: texto, raiz_permitida: texto) -> Nm
     retornar NmlResult(
         ok = nao nml_diagnosticos_tem_erros(diagnosticos),
         root = documento,
-publico funcao nml_import_documentos_obter() -> lista_NmlNode: { retornar nml_import_documentos; };
+        diagnostics = diagnosticos
+    );
+};
+
+publico funcao nml_import_documentos_obter() -> lista_NmlNode: {
+    retornar nml_import_documentos;
+};
