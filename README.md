@@ -99,10 +99,10 @@ Para o ZenithOS, a API nml_zenithos_renderizar_arquivo carrega um documento NML 
 
 ## Demonstração nativa
 
-- [Aplicação Nebula que executa a NML no ZenithOS](source/zenith_demo.nbx)
+- [Aplicação Nebula que executa a NML no ZenithOS](examples/zenith_demo.nbx)
 - [Documento de interface da demonstração](examples/zenith_demo.nml)
 
-O workflow do ZenithOS compila essa aplicação com o compilador Nebula, gera um ELF freestanding, incorpora o executável ao kernel e o executa como processo de user space. A demonstração atual valida a apresentação de um frame estático no framebuffer. A integração de eventos, Signals e estados dinâmicos é exercitada separadamente em `source/integrated_demo.nbx` sobre a superfície CPU; a captura de entrada e o event loop do ZenithOS ainda precisam ser conectados a esse ciclo.
+O workflow do ZenithOS compila essa aplicação com o compilador Nebula, gera um ELF freestanding, incorpora o executável ao kernel e o executa como processo de user space. A demonstração atual valida a apresentação de um frame estático no framebuffer. A integração de eventos, Signals e estados dinâmicos é exercitada separadamente em `examples/integrated/integrated_demo.nbx` sobre a superfície CPU; a captura de entrada e o event loop do ZenithOS ainda precisam ser conectados a esse ciclo.
 
 O renderer, parser, IR, layout e reatividade continuam implementados em Nebula. O pequeno runtime C do executável é somente uma camada freestanding de ABI/memória para o código C gerado pelo compilador; não é um renderer nem um backend C da linguagem NML.
 
@@ -124,7 +124,7 @@ Entregas em módulos Nebula separados:
 - `source/stdlib_cores.nbx`: validação e normalização hexadecimal;
 - `source/stdlib_recursos.nbx`: resolução de recursos locais confinada à raiz autorizada;
 - `source/web.nbx`: conversão estática explícita para HTML5/CSS e gravação de `index.html` + `nml.css`;
-- `source/fase3_testes.nbx`: testes automatizados da biblioteca e conversor;
+- `testes/fase3_testes.nbx`: testes automatizados da biblioteca e conversor;
 - `source/site_web_build.nbx` e `.github/workflows/pages.yml`: build e publicação manual do site estático;
 - `examples/site_web.nml`: exemplo de documento preparado para GitHub Pages.
 
@@ -135,7 +135,7 @@ Integração com sistema operacional freestanding: [ZenithOS](docs/ZENITHOS-FREE
 
 ### Runtime integrado com Nebula e NSL
 
-O módulo `source/nml_integrated_runtime.nbx` oferece `nml_integrated_frame`, que coordena processamento reativo, layout com Style-IR v2 e renderização incremental/completa usando o contexto gráfico compartilhado da NML. A demonstração `source/integrated_demo.nbx` exercita lógica Nebula, evento NML, atualização de Signal, redraw incremental com alteração de pixels e redraw completo após mudança de estado NSL. O workflow `integration-runtime.yml` compila e executa essa aplicação como um binário nativo único.
+O módulo `source/nml_integrated_runtime.nbx` oferece `nml_integrated_frame`, que coordena processamento reativo, layout com Style-IR v2 e renderização incremental/completa usando o contexto gráfico compartilhado da NML. A demonstração `examples/integrated/integrated_demo.nbx` exercita lógica Nebula, evento NML, atualização de Signal, redraw incremental com alteração de pixels e redraw completo após mudança de estado NSL. O workflow `integration-runtime.yml` compila e executa essa aplicação como um binário nativo único.
 
 Preview estático no Linux: `nml preview app.nml app.nslir 1280 800 preview.ppm` gera o PPM e abre o visualizador padrão quando `xdg-open` está disponível.
 
