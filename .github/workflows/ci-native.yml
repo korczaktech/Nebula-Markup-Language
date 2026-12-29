@@ -46,6 +46,8 @@ jobs:
       - name: Build standalone NML compiler
         run: |
           "$RUNNER_TEMP/nebula" check testes/probe_u32.nbx
+          "$RUNNER_TEMP/nebula" check testes/probe_lista_u32.nbx
+          "$RUNNER_TEMP/nebula" run testes/probe_lista_u32.nbx
           "$RUNNER_TEMP/nebula" run testes/probe_u32.nbx
           "$RUNNER_TEMP/nebula" emit-c testes/probe_u32.nbx -o "$RUNNER_TEMP/probe_u32.c"
           cc -std=c11 -O2 "$RUNNER_TEMP/probe_u32.c" -o "$RUNNER_TEMP/probe_u32" -lm
