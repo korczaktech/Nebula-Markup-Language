@@ -47,11 +47,11 @@ jobs:
         run: |
           nebula check source/nsl_runtime.nbx
           nebula check source/nml_integrated_runtime.nbx
-          nebula check source/integrated_demo.nbx
+          nebula check examples/integrated/integrated_demo.nbx
       - name: Compilar aplicação integrada como executável único
         run: |
           mkdir -p build
-          nebula emit-c source/integrated_demo.nbx -o build/integrated_demo.c --no-opt
+          nebula emit-c examples/integrated/integrated_demo.nbx -o build/integrated_demo.c --no-opt
           cc -std=c11 -O2 build/integrated_demo.c -o build/integrated_demo -lm
       - name: Executar teste ponta a ponta de runtime, eventos, Signals e estilos dinâmicos
         run: |
