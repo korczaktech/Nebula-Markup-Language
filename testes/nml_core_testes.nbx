@@ -1962,7 +1962,7 @@ publico funcao principal() -> i32: {
     var demo_render: NmlGraphicsResult = nml_graphics_renderizar(
         demo_layout, demo_recurso.context
     );
-    var azul_demo: u64 = nml_graphics_cor("#2F80ED", 0);
+    var azul_demo: u32 = nml_graphics_cor("#2F80ED", 0);
     se (nao demo_superficie.ok ou nao demo_recurso.ok ou nao demo_render.ok ou
         nml_graphics_contar_cor(demo_render.context.surface, azul_demo) == 0): {
         exibir_linha("FALHA: rasterizacao da janela e do botao.");
