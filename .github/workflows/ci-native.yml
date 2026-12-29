@@ -46,6 +46,10 @@ jobs:
       - name: Build standalone NML compiler
         run: |
           "$RUNNER_TEMP/nebula" check testes/probe_u32.nbx
+          "$RUNNER_TEMP/nebula" run testes/probe_u32.nbx
+          "$RUNNER_TEMP/nebula" emit-c testes/probe_u32.nbx -o "$RUNNER_TEMP/probe_u32.c"
+          cc -std=c11 -O2 "$RUNNER_TEMP/probe_u32.c" -o "$RUNNER_TEMP/probe_u32" -lm
+          "$RUNNER_TEMP/probe_u32"
           NEBULA="$RUNNER_TEMP/nebula" bash tools/build-cli.sh "$RUNNER_TEMP/nml"
           env -i "$RUNNER_TEMP/nml" check testes/integration/fixtures/cli.nml
           "$RUNNER_TEMP/nsl" compile external/NSL/tests/fixtures/app.nsl cartao 2 botao - - 800 600 paisagem 1000 > "$RUNNER_TEMP/app.nslir"
