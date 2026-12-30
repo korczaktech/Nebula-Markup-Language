@@ -185,6 +185,27 @@ publico funcao nml_cli_mostrar_diagnosticos(diagnosticos: lista_NmlDiagnostic) -
     };
 };
 
+funcao nml_cli_web_elemento_renderizavel(no: NmlNode) -> booleano: {
+    se (no.kind != "element"): { retornar falso; };
+    se (no.value == "importar" ou no.value == "conversao" ou
+        no.value == "estado" ou no.value == "signal" ou no.value == "componente" ou
+        no.value == "instancia" ou no.value == "externo" ou no.value == "plataforma" ou
+        no.value == "animacao" ou no.value == "rota" ou no.value == "tela" ou
+        no.value == "adaptacao"): { retornar falso; };
+    retornar verdadeiro;
+};
+publico funcao nml_cli_emitir_elementos_web(no: NmlNode, id: u64) -> u64: {
+    var proximo: u64 = id;
+    se (nml_cli_web_elemento_renderizavel(no)): {
+        exibir_linha("NML-WEB-ELEMENT|" + nml_texto_de_u64(id) + "|" + no.value + "|" + no.name);
+        proximo = id + 1;
+    };
+    para (filho em no.children): {
+        proximo = nml_cli_emitir_elementos_web(filho, proximo);
+    };
+    retornar proximo;
+};
+
 publico funcao nml_cli_emitir_elementos(no: NmlNode, id: u64) -> u64: {
     var proximo: u64 = id + 1;
     se (no.kind == "element" e nao nml_layout_declaracao_sem_layout(no.value)): {
@@ -236,6 +257,12 @@ publico funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
         nml_cli_emitir_elementos(documento_elementos.root, 1);
         retornar 0;
     };
+    se (total == 2 e argumentos[0] == "web-elements"): {
+        var documento_elementos_web: NmlResult = nml_cli_documento(argumentos[1]);
+        se (nao documento_elementos_web.ok): { retornar 1; };
+        nml_cli_emitir_elementos_web(documento_elementos_web.root, 1);
+        retornar 0;
+    };
     se (total == 2 e argumentos[0] == "resources"): {
         var documento_recursos: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_recursos.ok): { retornar 1; };
@@ -268,6 +295,6 @@ publico funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     se (total == 5 e argumentos[0] == "render"): {
         retornar nml_cli_renderizar_ppm(argumentos[1], argumentos[2], argumentos[3], argumentos[4]);
     };
-    exibir_linha("NML CLI: build <projeto.nsl> <estilo> <saida.nmlapp> | check <arquivo.nml> | elements <arquivo.nml> | resources <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
+    exibir_linha("NML CLI: build <projeto.nsl> <estilo> <saida.nmlapp> | check <arquivo.nml> | elements <arquivo.nml> | web-elements <arquivo.nml> | resources <arquivo.nml> | style-check <arquivo.nml> <arquivo.nslir> | render <arquivo.nml> <arquivo.nslir|-> <largura> <altura>");
     retornar 2;
 };
