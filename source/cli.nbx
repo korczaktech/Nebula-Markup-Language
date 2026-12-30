@@ -260,7 +260,10 @@ publico funcao nml_cli_executar(argumentos: lista_texto) -> i32: {
     se (total == 2 e argumentos[0] == "web-elements"): {
         var documento_elementos_web: NmlResult = nml_cli_documento(argumentos[1]);
         se (nao documento_elementos_web.ok): { retornar 1; };
-        nml_cli_emitir_elementos_web(documento_elementos_web.root, 1);
+        var proximo_elemento_web: u64 = 1;
+        para (no_web em documento_elementos_web.root.children): {
+            proximo_elemento_web = nml_cli_emitir_elementos_web(no_web, proximo_elemento_web);
+        };
         retornar 0;
     };
     se (total == 2 e argumentos[0] == "resources"): {
