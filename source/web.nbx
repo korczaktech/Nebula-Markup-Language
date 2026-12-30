@@ -260,7 +260,8 @@ funcao nml_web_renderizar_no(no: NmlNode) -> texto: {
     nml_web_css_elemento(no, classe);
     var tag: texto = nml_web_tag(no);
     var html: texto = "<" + tag + " id=\"" + classe +
-        "\" data-nml-name=\"" + nml_web_escapar(no.name) + "\" class=\"" + classe + "\"";
+        "\" data-nml-name=\"" + nml_web_escapar(no.name) + "\" data-nsl-id=\"" + nml_web_numero(nml_web_identificador_atual) +
+        "\" class=\"" + classe + "\"";
     se (no.value == "imagem"): {
         var origem: texto = nml_web_valor(no, "origem");
         se (origem == "" ou comeca_com(origem, "/") ou
@@ -391,7 +392,7 @@ publico funcao nml_web_converter_fonte(fonte: texto) -> NmlWebResult: {
     var html: texto = "<!doctype html>\n<html lang=\"pt-BR\">\n<head>\n" +
         "<meta charset=\"utf-8\">\n" +
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-        "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n" +
+        "<title>" + nml_web_escapar(titulo_pagina) + "</title>\n<link rel=\"stylesheet\" href=\"nml.css\">\n<link rel=\"stylesheet\" href=\"nsl.css\">\n" +
         "</head>\n<body>\n" + corpo + "\n</body>\n</html>\n";
     retornar NmlWebResult(
         ok = verdadeiro, html = html, css = nml_web_css_atual, diagnostics = []
